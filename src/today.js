@@ -18,6 +18,7 @@ function itemMenu(e,dk,x,y){
     (e.title||'').length>48?{header:e.title}:null,
     {label:'Edit',icon:'edit',onclick:()=>openItem(e,dk)},
     e.kind==='task'&&!e.done?{label:'Help me start',icon:'spark',onclick:()=>smHelpStart(r)}:null,
+    e.kind==='task'&&typeof trDepth==='function'?{label:trDepth(r)==='deep'?'Mark as light':'Mark as deep work',icon:'layers',onclick:()=>{r.depth=trDepth(r)==='deep'?'light':'deep';put(r,{silent:true});toast(r.depth==='deep'?'Marked as deep work':'Marked as light');}}:null,
     ['block','allday','task'].includes(e.kind)?{label:'Copy',icon:'copy',onclick:()=>calCopy(e)}:null,
     ['task','block','allday','habit'].includes(e.kind)&&r&&r.title!=null?{label:'Rename',icon:'edit',onclick:()=>{const row=document.querySelector(`.trow[data-id="${CSS.escape(e.id)}"] .tt`)||document.querySelector(`[data-k="t:${CSS.escape(r.id)}"] .tt`);if(row){const t=[...row.childNodes].reverse().find(n=>n.nodeType===3)||row;const sp=document.createElement('span');row.replaceChildren(sp);renameInPlace(sp,r);}else askFields({title:'Rename',req:true,D:{t:r.title},fields:[F('t','Name','text')],save:v=>{const t=String(v.t||'').trim();if(t){r.title=t;put(r);App.refresh();}}});}}:null,
     e.kind==='task'&&App.state.view==='tasks'?{label:'Select',icon:'check',onclick:()=>{App.state.taskSel=new Set([r.id]);App.refresh();}}:null,
@@ -140,7 +141,7 @@ function viewToday(root){
   /* v363 · Noticed joins Suggestions */let notice=null;if(isToday){try{notice=noticedCard();}catch(e){console.warn(e);}}
   const look=[];
   const qw=quietWkd(dk)||modeQuiet();
-  const also=[];const aRow=(t,sub,fn)=>qw?null:also.push(Row({onclick:fn},el('span',{class:'grow'},el('b',{},t),sub?el('small',{},sub):null),RowEnd('chevron')));
+  const also=[];const aRow=(t,sub,fn)=>qw||(typeof trSugBlocked==='function'&&(trSugBlocked(t)||((App.state._sugHide||{})[t]===todayK())))?null:also.push(Row({onclick:()=>{try{trSug(t,'acted');}catch(e){}fn&&fn();},menu:typeof trSugItems==='function'?()=>trSugItems(t):null},el('span',{class:'grow'},el('b',{},t),sub?el('small',{},sub):null),RowEnd('chevron')));
   if(isToday&&s.checkinCard&&reviewPeriod(dk)&&sel.getDay()===(s.reviewDay??0)&&s.checkinDone!==dk&&!(s.onboardedAt&&Date.now()-s.onboardedAt<6*864e5))aRow('Weekly review','A few minutes on the week behind and ahead',()=>App.go('review'));
   if(isToday){const gz=goalPulseCard();if(gz)extras.push(gz);
     const g=get.all('goal').find(x=>goalCheckDue(x)&&App.state.goalLater!==x.id+todayK());if(g)aRow(`Check in on ${g.title}`,'How is this going?',()=>{const inst=openSheet({title:'Goal check-in',left:{label:'Close'},build:b=>{const c=goalCheckCard();if(c){c.style.boxShadow='none';c.style.padding='0';b.append(c);b.addEventListener('click',e=>{if(e.target.closest('.chip'))setTimeout(()=>inst.close(),150);});}}});});

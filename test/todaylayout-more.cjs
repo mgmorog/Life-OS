@@ -255,3 +255,13 @@ global.__todayMore.push(async({ev,ok,today,setL,W})=>{
   await ev(()=>window.__lifeos.t.setSettings({todayJump:true}));
   ok('v363 no per-row overlap tags',await ev(()=>!document.querySelector('.ovtag')));
 });
+global.__todayMore.push(async({ev,ok,today})=>{
+  const hr=new Date().getHours();
+  await ev(()=>{const L=window.__lifeos;L.remove('day-'+L.todayK());L.t.setSettings({trkCard:true,trk:{}});});await today();
+  ok('v367 check-in card shows when a prompt is due',hr<8||hr>=20||await ev(()=>!!document.querySelector('#view .cicard')));
+  ok('v367 check-in card shows at most three questions',await ev(()=>document.querySelectorAll('#view .cicard .cirow').length<=3));
+  await ev(()=>window.__lifeos.t.setSettings({trkCard:false}));await today();
+  ok('v367 check-in card can be switched off',await ev(()=>!document.querySelector('#view .cicard')));
+  await ev(()=>window.__lifeos.t.setSettings({trkCard:true}));
+  await ev(()=>{const L=window.__lifeos;L.t.setSettings({sugNo:{}});});
+});

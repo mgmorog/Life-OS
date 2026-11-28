@@ -659,7 +659,8 @@ function viewList(root,id){
       if(box.children.length)page.append(box);}
     else{if(addRow)box.append(addRow);if(box.children.length)page.append(box);page.append(...afterAdd);}};
   /* v363 · a grocery list with no sections of its own is shown by aisle */const aisleOn=!editing&&!lsel&&!l.sections.length&&l.aisles!==false&&open.length>=3&&(/grocer|shopping|supermarket|market|food/i.test(l.title)||open.filter(i=>aisleOf(i.t)!=='Other').length>=open.length*.6);
-  if(aisleOn){const order=[...AISLES.map(a=>a[0]),'Other'],g=new Map();open.forEach(i=>{const a=aisleOf(i.t);if(!g.has(a))g.set(a,[]);g.get(a).push(i);});const top=el('div',{class:'list'});if(addRow)top.append(addRow);page.append(top,...afterAdd);
+  const byStore=aisleOn&&(get.settings().stores||[]).length>=2&&typeof trStoreOf==='function';
+  if(aisleOn){const order=byStore?[...get.settings().stores.map(x=>x.store),'Anywhere']:[...AISLES.map(a=>a[0]),'Other'],g=new Map();open.forEach(i=>{const a=byStore?(trStoreOf(i.t)||'Anywhere'):aisleOf(i.t);if(!g.has(a))g.set(a,[]);g.get(a).push(i);});const top=el('div',{class:'list'});if(addRow)top.append(addRow);page.append(top,...afterAdd);
     order.filter(a=>g.has(a)).forEach(a=>{const L=g.get(a);page.append(el('div',{class:'osech aisleh'},el('span',{class:'lbl'},a),el('span',{class:'small muted tnum'},String(L.length))),el('div',{class:'list'},L.map(row)));});}
   else{block(null);l.sections.forEach(block);}
   if(lsel){const its=l.items.filter(i=>lsel.has(i.id||i.t)),n=its.length,need=()=>{if(!n)toast('Tap items to select them');return !!n;};

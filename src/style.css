@@ -4768,3 +4768,14 @@ textarea.capmirred{position:relative;z-index:1;background:transparent!important}
 /* ===== v364 · smarter round 2 ===== */
 .smfit{margin:var(--s2) 0;flex-wrap:wrap}.smfit .grow{min-width:60%}
 .prepcard{border-left:3px solid var(--accent)}
+/* v367 · Check in card */
+.cicard .bl{display:flex;align-items:center;justify-content:space-between}
+.ciset{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink3);background:none;border:0}
+.cirow{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.cirow:first-of-type{border-top:0}
+.ciq{font-size:var(--fs-sm,14px);color:var(--ink2)}
+.cichips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip.cichip{min-height:36px;padding:0 14px;border-radius:999px;transition:background .25s ease,color .25s ease,transform .2s ease}
+.chip.cichip.on{background:var(--accent-soft,#e8f5ec);color:var(--accent-ink,#1d6b3a);border-color:transparent}
+.chip.cichip:active{transform:scale(.97)}
+.depthtag{font-size:11px;color:var(--ink3);margin-left:6px}

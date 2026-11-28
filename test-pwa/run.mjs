@@ -239,6 +239,13 @@ try {
    const pva = await call('get_plan_vs_actual', {}); ok('plan versus actual', pva.capacity >= 1 && pva.by_weekday.length === 7);
    const jr = await call('add_journal', { text: 'Long run this morning, tired after 3', mood: 'Good' }); ok('voice journal entry', jr.ok);
    const sd = await call('get_shutdown', {}); ok('shut down the day', Array.isArray(sd.left));
+   const ld = await call('log_day', { energy: 'Low', bed: '23:30', wake: '6:45', mood: 'Okay', stress: 'High', stress_why: ['Work'], rating: 3, where: 'office', work_start: '08:15' }); ok('log the day', ld.ok && ld.logged.length >= 7 && !!S.T.records.find(x => x.id === 'day-' + tday && x.data.kind === 'daylog' && x.data.wake === '06:45'));
+   const dc = await call('add_decision', { title: 'Take the manager role', chose: 'Yes', weighed: 'Pay, team, commute' }); ok('note a decision with a look-back', dc.ok && dc.look_back > tday);
+   const aw = await call('set_away', { from: tday, kind: 'off', note: 'Long weekend' }); ok('mark an away day', aw.ok && !!S.T.records.find(x => x.data && x.data.kind === 'away' && x.data.type === 'off'));
+   const sa = await call('set_about', { hardest_work: 'morning', meeting_limit: 4, never_suggest: 'No calls on Fridays', season_priorities: ['Career', 'Health'] }); ok('save About you', sa.ok && sa.saved.length === 4);
+   await wait(() => S.T.records.find(x => x.id === 'settings' && x.data.meetMax === 4), 9000);
+   const pf = await call('get_profile', {}); ok('profile carries About you', pf.about && pf.about.work_style.hardest_work === 'morning' && pf.about.meeting_limit_per_day === 4 && pf.about.never_suggest.includes('No calls on Fridays') && pf.about.away_days.length === 1);
+   const cx = await call('get_context', { days: 7 }); ok('context: days, patterns and decisions', cx.days && cx.days[0].mood === 'Okay' && cx.decisions.length === 1);
    const prop = await call('propose_changes', { summary: 'Next week draft', changes: [{ tool: 'add_task', arguments: { title: 'Prep the board memo', date: tday } }] });
    ok('propose changes holds them for approval', prop.waiting_for_approval && !S.T.records.find(x => x.data && x.data.title === 'Prep the board memo'));
    await A.page.evaluate(() => window.lifeosPWA.refresh()); const pid = prop.proposal;

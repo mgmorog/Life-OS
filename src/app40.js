@@ -56,7 +56,7 @@ function triageSheet(list,dk,all){const L=(list||[]).map(x=>x&&(x.rec||x)).filte
 /* ---------- Today: tomorrow, once you've shut down ---------- */
 function tomorrowCard(tk){const s=get.settings();if(s.shutdownAt!==tk||todayK()!==tk)return null;const tm=addK(tk,1),it=dayItems(tm),first=(it.timed||[]).filter(e=>e.kind!=='habit').sort((a,b)=>a.time-b.time)[0];let t3=[];try{t3=t3Get(tm).map(x=>get.id(x.id)).filter(Boolean).map(t=>t.title);}catch(e){}
   const w=typeof wxCache==='function'?wxCache():null,rows=[];if(first)rows.push(['First up',`${fmtT(first.time)} · ${first.title}`]);rows.push(['Top 3',t3.length?t3.join(', '):'Not picked yet']);if(w&&s.weather&&w.tHi!=null)rows.push(['Weather',`${WX_CODE(w.tCode)[0]}, high ${w.tHi}°`]);
-  return el('section',{class:'card tmcard'},el('div',{class:'bl'},el('span',{class:'lbl'},`Tomorrow · ${DOW[fromK(tm).getDay()]}`),el('small',{class:'muted'},'Rest well')),el('div',{class:'list'},rows.map(([l,v])=>Row({as:'div'},el('span',{class:'grow'},el('small',{},l),el('b',{style:'font-weight:500'},v))))),!t3.length?Button('Pick tomorrow’s Top 3',{variant:'link',size:'sm',onclick:()=>goDay(tm)}):null);}
+  return el('section',{class:'card tmcard'},el('div',{class:'bl'},el('span',{class:'lbl'},`Tomorrow · ${DOW[fromK(tm).getDay()]}`),el('small',{class:'muted'},'Rest well')),el('div',{class:'list'},rows.map(([l,v])=>Row({as:'div'},el('span',{class:'grow'},el('small',{},l),el('b',{style:'font-weight:500'},v))))),el('div',{class:'abfb'},Button('Draft with Claude',{variant:'secondary',size:'sm',onclick:()=>c3Tomorrow()}),!t3.length?Button('Pick tomorrow’s Top 3',{variant:'link',size:'sm',onclick:()=>goDay(tm)}):null));}
 
 /* ---------- Today: drag a task onto a day in the week strip ---------- */
 function wkDayAt(x,y){let hit=null;document.querySelectorAll('#week-strip button[data-dk]').forEach(b=>{const r=b.getBoundingClientRect();if(r.width&&x>=r.left-4&&x<=r.right+4&&y>=r.top-6&&y<=r.bottom+6)hit=b;});return hit;}
@@ -96,7 +96,7 @@ function doneByArea(page,items){const by=new Map();items.forEach(x=>{const a=x.a
 
 /* ---------- Spending: budget circles ---------- */
 function budgetCircles(plan,list){const B=Object.assign({},get.settings().budgets||{},plan||{}),withB=Object.keys(B).filter(c=>+B[c]>0);if(!withB.length)return null;const cats=[...withB,...SPEND_CATS.filter(c=>!withB.includes(c)&&list.some(x=>catOf(x)===c))];
-  return el('div',{class:'bcgrid'},cats.map(c=>{const sp=sumBy(list.filter(x=>catOf(x)===c),'amount'),b=+B[c]||0,r=b?sp/b:0;return el('button',{class:'bcell'+(r>1?' over':'')+(sVal('spCat',null)===c?' sel':''),onclick:()=>sSet('spCat',sVal('spCat',null)===c?null:c)},el('span',{class:'bring',style:`--pp:${Math.min(100,Math.round(r*100))}%`},el('b',{class:'tnum'},b?`${Math.round(r*100)}%`:'–')),el('span',{class:'grow'},el('b',{},c),el('small',{class:'tnum'},b?`${money0(sp)} of ${money0(b)}`:`${money0(sp)} · no budget`)));}));}
+  return el('div',{class:'bcgrid'},cats.map(c=>{const sp=sumBy(list.filter(x=>catOf(x)===c),'amount'),b=+B[c]||0,r=b?sp/b:0;return el('button',{class:'bcell'+(r>1?' over':'')+(sVal('spCat',null)===c?' sel':''),onclick:()=>sSet('spCat',sVal('spCat',null)===c?null:c)},el('span',{class:'bring',style:`--pp:${Math.min(100,Math.round(r*100))}%`},el('b',{class:'tnum'},b?`${Math.round(r*100)}%`:'–')),el('span',{class:'grow'},el('b',{},c),el('small',{class:'tnum'},b?`${money0(sp)} of ${money0(b)}`:`${money0(sp)} · no budget`),b&&r>=.85?el('span',{class:'bwhy',role:'button',tabindex:0,onclick:e=>{e.stopPropagation();c3BudgetWhy(c);}},'Why? Ask Claude'):null));}));}
 
 /* ---------- Lists: shopping mode ---------- */
 let shopLock=null;
@@ -142,6 +142,7 @@ function sundayPlan(){let step=0,inst;const tk=todayK(),nx=fromK(tk).getDay()===
 function studioNudges(P,st){const out=[],tk=todayK(),wd=fromK(tk).getDay();
   if(st.mode==='w'){const wkKeys=P.slots.map(s=>s.id),blocks=get.all('block').filter(b=>wkKeys.includes(b.date)&&!(b.repeat&&b.repeat.type!=='never')).length,last=get.all('block').filter(b=>b.date>=addK(wkKeys[0],-7)&&b.date<wkKeys[0]&&!(b.repeat&&b.repeat.type!=='never')).length;
     if(!blocks&&last>=3&&wkKeys[0]>tk)out.push(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'This week is empty'),el('small',{},`Last week had ${last} time blocks.`)),Button('Copy last week',{variant:'secondary',size:'sm',onclick:()=>copyLastWeek(P)})));}
+  if((wd===0||wd===1)&&get.all('goal').some(g=>!g.finished&&!g.archived)&&get.settings().c3GoalWk!==todayK())out.push(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'Steps for your goals'),el('small',{},'Claude proposes this week’s steps, on days with room.')),Button('Propose',{variant:'secondary',size:'sm',onclick:c3GoalWeek})));
   if((wd===0||wd===6||(wd===1&&nowMin()<12*60))&&get.settings().sundayPlan!==k(wd===1?weekStartOf(today()):addD(weekStartOf(today()),7)))out.push(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'Sunday plan'),el('small',{},'Look back, pick a focus, place what needs a day.')),Button('Start',{variant:'primary',size:'sm',onclick:sundayPlan})));
   return out;}
 

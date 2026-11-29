@@ -4982,3 +4982,11 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--tabbar-h,84px) + 80px)}
 .cichips.circ{margin-top:var(--s2);align-items:flex-start}
 .cichips.circ .cichip{justify-content:flex-start!important;align-items:center!important;padding:0!important;gap:6px!important;border-radius:0!important}
 .cichips.circ .cichip{gap:4px!important;font-size:12px!important;line-height:1.1!important}
+/* ---------- v371 · Claude, smarter ---------- */
+.c3spark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--selected);color:var(--action-text);margin-right:6px;vertical-align:-4px}
+.c3letter{font-size:15px;line-height:1.55;white-space:pre-wrap;margin:0 0 var(--s3)}
+.c3card .list{margin-top:var(--s2)}
+.c3brief .lbl{display:inline-flex;align-items:center}
+.capchip.c3chip{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--selected);color:var(--action-text);font:inherit;font-weight:500}
+.bwhy{display:block;margin-top:2px;font-size:11.5px;color:var(--action-text);text-decoration:underline;text-underline-offset:2px}
+.c3jp{display:inline-flex;margin-bottom:var(--s2)}

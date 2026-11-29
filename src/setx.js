@@ -38,6 +38,7 @@ function setRecentList(){let L=[];try{L=JSON.parse(localStorage.getItem(SETX_RK)
   setSeg=(g,label,sub,opts,val,fn)=>sg0(g,label,sub,opts,val,v=>{const o=opts.find(x=>x[0]===v);setRecentNote(label,o?o[1]:v);fn(v);});}
 /* search: a switch that matches is shown live, so it can be flipped from the results */
 function setxLive(ids){const out=new Map();ids.forEach(id=>{try{const S=App.state,keep={view:S.view,params:S.params,setFocus:S.setFocus};const r=el('div',{});viewSetPage(r,id);Object.assign(S,keep);r.querySelectorAll('.sw').forEach(sw=>{const row=sw.closest('.li,[class*="row"],div');const b=row&&row.querySelector('.grow b');if(b&&!out.has(id+'|'+b.textContent.trim()))out.set(id+'|'+b.textContent.trim(),row);});}catch(e){console.warn('setxLive',id,e);}});return out;}
+function c3SetRow(q){return Row({style:'',onclick:()=>c3SettingsByWords(q)},el('span',{class:'c3spark',html:ic('spark',IC.sm)}),el('span',{class:'grow'},el('b',{style:'font-weight:500'},'Ask Claude to change it'),el('small',{},`“${q}”`)),RowEnd('chevron'));}
 function setxResultRow(l,id,goPage,live){const row=live.get(id+'|'+l);const where=setWhere(l,id);if(row){row.classList.add('setlive');const sm=row.querySelector('.grow small');if(sm)sm.textContent=where;else{const g=row.querySelector('.grow');if(g)g.append(el('small',{},where));}return row;}
   return Row({style:'',onclick:()=>{App.state.setQ='';App.state.setFocus=l;goPage(id);}},el('span',{class:'grow'},el('b',{style:'font-weight:500'},l),el('small',{},where)),RowEnd('chevron'));}
 

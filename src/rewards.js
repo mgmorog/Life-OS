@@ -57,6 +57,7 @@ function viewDone(root){const S=App.state,tk=todayK(),per=S.donePer||'week';
   page.append(pageHead('Done',`${items.length} ${word}${cmp}`,{back:'More',to:'more',icon:'check'}));
   page.append(el('div',{style:'margin-bottom:var(--s3)'},seg([['week','This week'],['month','Month'],['all','90 days']],per,v=>{S.donePer=v;App.refresh();})));
   if(!items.length){page.append(el('div',{class:'list'},emptyState(per==='week'?'Nothing finished yet this week':'Nothing finished yet','Tick off a task or check in a habit and it lands here.')));root.append(page);return;}
+  /* v369 · by life area (default) or by day */const dby=S.doneBy||'area';page.append(el('div',{class:'chips',style:'margin-bottom:var(--s3)'},[['area','By life area'],['day','By day']].map(([v,l])=>el('button',{class:'chip'+(dby===v?' on':''),'aria-pressed':String(dby===v),onclick:()=>{S.doneBy=v;App.refresh();}},l))));if(dby==='area'){doneByArea(page,items);root.append(page);return;}
   const by=new Map();items.forEach(x=>{if(!by.has(x.d))by.set(x.d,[]);by.get(x.d).push(x);});
   let shown=0;for(const [d,l] of by){if(shown>=300)break;shown+=l.length;
     page.append(lblRow(d===tk?'Today':relDay(d),String(l.length)),el('div',{class:'list'},l.map(x=>Row({onclick:x.go,cls:'rwdone'},el('span',{class:'tickp on','aria-hidden':'true',html:ic('check',IC.xs)}),el('span',{class:'grow'},el('b',{style:'font-weight:500'},x.title),el('small',{},[x.type,x.area,x.at&&d===k(x.at)?fmtT(x.at.getHours()*60+x.at.getMinutes()):null].filter(Boolean).join(' · ')))))));}

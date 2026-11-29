@@ -265,3 +265,10 @@ global.__todayMore.push(async({ev,ok,today})=>{
   await ev(()=>window.__lifeos.t.setSettings({trkCard:true}));
   await ev(()=>{const L=window.__lifeos;L.t.setSettings({sugNo:{}});});
 });
+global.__todayMore.push(async({ev,ok,today})=>{
+  await ev(()=>{const L=window.__lifeos;L.t.setSettings({shutdownAt:L.todayK()});});await today();
+  ok('v369 after shutdown, Today leads with tomorrow',await ev(()=>!!document.querySelector('#view .tmcard')&&/Tomorrow ·/.test(document.querySelector('#view .tmcard').innerText)));
+  await ev(()=>{const L=window.__lifeos;L.t.setSettings({shutdownAt:null});});await today();
+  ok('v369 no tomorrow card before shutdown',await ev(()=>!document.querySelector('#view .tmcard')));
+  ok('v369 week strip days are drop targets',await ev(()=>document.querySelectorAll('#week-strip button[data-dk]').length>=7));
+});

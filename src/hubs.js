@@ -154,7 +154,7 @@ function viewAreas(root){
   page.append(pageHead('Life areas',null,{icon:'heart',actions:IconButton('Manage life areas',{cls:'green',html:ic('gear',IC.lg),onclick:()=>App.go('setpage',{id:'areas'})})}));
   const S=App.state,used=a=>{const c=areaRecords(a);return c.tasks.length+c.habits.length+c.goals.length+c.projects.length+c.resources.length>0||get.all('entry').some(x=>x.hub===a&&!isCfg(x))||toolsOf(a).some(t=>!t.hide&&toolOn(a,t.id));};
   const quiet=areas.filter(a=>!used(a)),shown=S.areasAll?areas:areas.filter(used);const nexts=areaNexts();
-  page.append(el('div',{class:'list'},shown.map(a=>{const c=areaRecords(a),n=c.tasks.length+c.habits.length+c.goals.length+c.projects.length+get.all('entry').filter(x=>x.hub===a&&!isCfg(x)).length;const nx=nexts[a];return Row({style:'',onclick:()=>App.go('area',{name:a})},IconTile(null,{html:ic(areaIcon(a),IC.md)}),el('span',{class:'grow'},el('b',{style:'font-size:var(--fs-headline)'},a),nx?el('small',{},nx):null),RowEnd('chevron'));})));
+  /* v369 · a grid of circles: each ring is this week's progress */page.append(areasGrid(shown));
   if(quiet.length)page.append(Button([S.areasAll?'Hide areas you haven’t started':`${quiet.length} more area${quiet.length===1?'':'s'} you haven’t started`,el('span',{style:'display:grid;'+(S.areasAll?'transform:rotate(-90deg)':'transform:rotate(90deg)'),html:ic('chevr',IC.xs)})],{variant:'link',style:'margin:var(--nudge) var(--s1) 0',onclick:()=>{S.areasAll=!S.areasAll;App.refresh();}}));
   {const loose=get.all('resource').filter(r=>!r.area&&!r.archived);if(loose.length)page.append(lblRow('Resources without an area'),Caption('Give each one a life area and it moves there.',{as:'p',style:'margin:calc(var(--nudge) * -1) var(--s1) var(--s2)'}),el('div',{class:'list'},loose.map(r=>resRow(r))));}
   root.append(page);
@@ -169,6 +169,7 @@ function viewArea(root,name){
   if(!name){viewAreas(root);return;}
   markGs('area');
   if(name==='Health')viewHealth(root);else if(name==='Travel')viewTravel(root);else if(DASH_SPECS[name])viewDash(root,name);else viewDashPlain(root,name);
+  /* v369 · three numbers for this week, pause and color */try{const pg0=root.querySelector('.page'),h0=pg0&&pg0.querySelector('.pghead,.pagehead,header,h1');const nums=areaNumbers(name);if(pg0){const anchor=h0?(h0.closest('.page>*')||h0):null;if(anchor&&anchor.parentElement===pg0)anchor.after(nums);else pg0.prepend(nums);}}catch(e){console.warn(e);}
   /* v282 · Inbox ideas given this life area wait at the bottom of its page */
   const ideas=get.all('idea').filter(i=>i.area===name&&!(i.snooze&&i.snooze>todayK())),pg=root.querySelector('.page');
   if(ideas.length&&pg)pg.append(SectionLabel(`Ideas · ${ideas.length}`),el('div',{class:'list'},ideas.map(i=>Row({onclick:()=>captureSheet(i)},el('span',{class:'grow'},el('b',{style:'font-weight:500'},typeof ideaTitle==='function'?ideaTitle(i):i.title),el('small',{},`In Inbox · ${shortAgo(i.createdAt)}`)),RowEnd('chevron')))));

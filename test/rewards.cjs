@@ -116,7 +116,7 @@ const SHOTS=process.env.SHOTS||'';
   // 15 · a new badge after the first run gets the message
   await ev(()=>{const r=RW.rec();r.slot=null;delete r.badges.review1;delete r.seen.review1;L.put(r,{silent:true});L.create('review',{period:'week',week:K(-7),title:'t',stats:{done:8,planned:10}});document.getElementById('toast').textContent='';});
   await ev(()=>RW.check());await W(900);
-  ok('15 a new badge is announced',await ev(()=>/Badge earned/.test(document.getElementById('toast').textContent)));
+  ok('15 a new badge is announced',await ev(()=>/Badge: |palette unlocked/.test(document.getElementById('toast').textContent)));
 
   // 16 · year story
   await ev(()=>RW.story(new Date().getFullYear()));await W(800);await shot('story');

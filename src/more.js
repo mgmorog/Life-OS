@@ -7,7 +7,7 @@ const PLACES={
 };
 /* v325 · the page you came from, even when it's the same kind of page */
 function sameSpot(a,b){if(!a||!b||a.view!==b.view)return false;try{return JSON.stringify(a.params||{})===JSON.stringify(b.params||{});}catch(e){return true;}}
-const backBtn=(label='More',to='more')=>{const st=App.state.stack||[];let i=st.length-1;while(i>=0&&sameSpot(st[i],App.state))i--;const top=st[i];if(top&&top.t)label=top.t;return el('button',{class:'back',onclick:()=>App.back(to),html:ic('chevl',IC.md)+`<span class="clip">${esc(label)}</span>`});};
+const backBtn=(label='More',to='more')=>{const st=App.state.stack||[];let i=st.length-1;while(i>=0&&sameSpot(st[i],App.state))i--;const top=st[i];if(top&&top.t)label=top.t;/* v370 · Settings goes back to the tab you came from */if(App.state.view==='prefs'){const TB={today:'Today',studio:'Studio',calendar:'Calendar',more:'More'};let j=i;while(j>=0&&!(st[j]&&TB[st[j].v||st[j].view]))j--;const tv=j>=0?(st[j].v||st[j].view):'more';return el('button',{class:'back',onclick:()=>App.go(tv),html:ic('chevl',IC.md)+`<span class="clip">${TB[tv]||'More'}</span>`});}return el('button',{class:'back',onclick:()=>App.back(to),html:ic('chevl',IC.md)+`<span class="clip">${esc(label)}</span>`});};
 function pageHead(title,sub,{back='More',to='more',actions=null,icon=null}={}){return PageHeader({back:{label:back,to},title,subtitle:sub,actions});}
 function placeCount(id){
   const tk=todayK();

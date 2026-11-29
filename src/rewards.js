@@ -205,7 +205,7 @@ function rwCheck({quiet=false}={}){if(App.state.loading)return;const r=rwRec(),b
   if(r.frz.n>fz0&&!first&&rwOn('rwFreeze'))msgs.push([1,`You earned a streak freeze · ${r.frz.n} saved`,()=>App.go('setpage',{id:'rewards'})]);
   /* badges */
   const c=rwCtx(r,r.bests,lv);RW_BADGES.forEach(([id,n,,, test,pal])=>{if(r.badges[id])return;let ok=false;try{ok=test(c);}catch(e){}if(!ok)return;r.badges[id]=tk;
-    if(first)r.seen[id]=1;else if(rwOn('rwBadges')){const p=pal&&RW_PALS.find(x=>x[0]===pal);msgs.push([4,`Badge earned: ${n}${p?` · ${p[1]} palette unlocked`:''}`,()=>App.go('reviews')]);}});
+    if(first)r.seen[id]=1;else if(rwOn('rwBadges')){const p=pal&&RW_PALS.find(x=>x[0]===pal);msgs.push([4,[el('span',{class:'tmedal','aria-hidden':'true',html:ic('medal',IC.xs)}),p?`${p[1]} palette unlocked`:`Badge: ${n}`],()=>App.go('reviews')]);}});
   r.init=true;
   /* one reward message a day; the rest wait in Reviews */
   if(msgs.length&&!quiet&&rwOn()&&r.slot!==tk&&App.state._painted&&!document.hidden){msgs.sort((a,b)=>b[0]-a[0]);const [,txt,go]=msgs[0];r.slot=tk;setTimeout(()=>toast(txt,null,null,{force:true,open:go||(()=>App.go('reviews'))}),400);}

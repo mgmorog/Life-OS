@@ -59,7 +59,7 @@ function listBody(body,C){const tk=todayK(),n=C.listN||45;let shown=0;const box=
 
 /* ---------- 30 · up next, at the top ---------- */
 function calUpNext(){const tk=todayK(),now=nowMin();for(const dk of [tk,addK(tk,1)]){const e=dayItems(dk,{filters:true}).timed.find(x=>x.kind!=='habit'&&!x.done&&!x.cont&&x.time!=null&&(dk!==tk||x.time+(x.dur||30)>now));if(!e)continue;
-    const mins=dk===tk?e.time-now:null,when=mins==null?`Tomorrow, ${fmtT(e.time)}`:mins<=0?'Now':mins<60?`In ${mins} min`:`In ${Math.floor(mins/60)} h${mins%60?` ${mins%60} min`:''}`;
+    const mins=dk===tk?e.time-now:null,when=mins==null?`Tomorrow, ${fmtT(e.time)}`:mins<=0?'Now':mins<60?`In ${mins} min`:`In ${fmtLeft(mins)}`;
     return el('button',{class:'upnext',onclick:()=>openItem(e,dk)},el('span',{class:'unk'},when),el('span',{class:'unt clip'},e.title),el('span',{class:'uns clip'},[mins!=null?fmtT(e.time):null,e.rec&&e.rec.place?String(e.rec.place).split(',')[0]:null].filter(Boolean).join(' · ')));}return null;}
 
 /* ---------- 13, 28 · details as a card, with a map and the weather for places ---------- */

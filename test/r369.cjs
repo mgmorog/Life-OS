@@ -43,7 +43,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   // 21 · list rings
   await go('lists');ok('21 lists show a ring',await ev(()=>document.querySelectorAll('.lring').length>=2));
   // 22 · trackers in place
-  await go('trackers');ok('22 trackers log in place',await ev(()=>document.querySelectorAll('.trstep').length>=1));
+  await go('trackers');ok('22 trackers log in place',await ev(()=>document.querySelectorAll('.trcard').length>=1&&[...document.querySelectorAll('.trcard button')].some(b=>b.textContent==='Log')));
   // 23 · Done by area
   await go('done');ok('23 Done groups by life area',await ev(()=>/By life area/.test(document.querySelector('#view').innerText)&&/Career|Home|Health/.test([...document.querySelectorAll('#view .lblrow,#view .sh2, #view [class*=lbl]')].map(n=>n.textContent).join(' '))));
   // 24 · budget circles

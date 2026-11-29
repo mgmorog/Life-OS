@@ -192,6 +192,7 @@ try {
    ok('a code works only once', (await fetch(BASE + '/api/oauth?x=token', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grant_type: 'authorization_code', code, code_verifier: ver }) })).status === 400);
    let at = tok.access_token; const mcp = async (method, params, id = 1) => { const x = await fetch(BASE + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: 'Bearer ' + at }, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }) }); return x.status === 200 ? (await x.json()) : { status: x.status }; };
    const call = async (name, args) => { const x = await mcp('tools/call', { name, arguments: args }); return x.result ? (x.result.structuredContent || x.result) : x; };
+   const callRaw = async (name, args) => { const x = await mcp('tools/call', { name, arguments: args }); return x.result || x; };
    const init = await mcp('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test' } });
    ok('MCP initialize', init.result && init.result.serverInfo.name === 'life-os' && /Life OS/.test(init.result.instructions));
    const tl = await mcp('tools/list', {});
@@ -242,10 +243,18 @@ try {
    const ld = await call('log_day', { energy: 'Low', bed: '23:30', wake: '6:45', mood: 'Okay', stress: 'High', stress_why: ['Work'], rating: 3, where: 'office', work_start: '08:15' }); ok('log the day', ld.ok && ld.logged.length >= 7 && !!S.T.records.find(x => x.id === 'day-' + tday && x.data.kind === 'daylog' && x.data.wake === '06:45'));
    const dc = await call('add_decision', { title: 'Take the manager role', chose: 'Yes', weighed: 'Pay, team, commute' }); ok('note a decision with a look-back', dc.ok && dc.look_back > tday);
    const aw = await call('set_away', { from: tday, kind: 'off', note: 'Long weekend' }); ok('mark an away day', aw.ok && !!S.T.records.find(x => x.data && x.data.kind === 'away' && x.data.type === 'off'));
-   const sa = await call('set_about', { hardest_work: 'morning', meeting_limit: 4, never_suggest: 'No calls on Fridays', season_priorities: ['Career', 'Health'] }); ok('save About you', sa.ok && sa.saved.length === 4);
+   const sa = await call('set_about', { hardest_work: 'morning', meeting_limit: 4, never_suggest: 'No calls on Fridays', season_priorities: ['Career', 'Health'] }); ok('About you waits for an OK by default', sa.ok && sa.waiting_for_ok === true);
+   const propA = S.T.records.filter(x => x.data && x.data.kind === 'claudeprop' && x.data.status === 'pending' && /About you/.test(x.data.summary || '')).pop(); ok('held as a proposal', !!propA);
+   const apA = await A.page.evaluate(id => window.lifeosPWA.applyProposal(id), propA && propA.id); ok('approving it saves About you', apA && apA.applied === 1);
    await wait(() => S.T.records.find(x => x.id === 'settings' && x.data.meetMax === 4), 9000);
    const pf = await call('get_profile', {}); ok('profile carries About you', pf.about && pf.about.work_style.hardest_work === 'morning' && pf.about.meeting_limit_per_day === 4 && pf.about.never_suggest.includes('No calls on Fridays') && pf.about.away_days.length === 1);
    const cx = await call('get_context', { days: 7 }); ok('context: days, patterns and decisions', cx.days && cx.days[0].mood === 'Okay' && cx.decisions.length === 1);
+   await A.page.evaluate(() => window.__lifeos.t.setSettings({ claudeAccess: { share: { checkins: false, decisions: false }, about: 'read' } }));
+   await wait(() => S.T.records.find(x => x.id === 'settings' && x.data.claudeAccess && x.data.claudeAccess.share), 9000);
+   const cx2 = await call('get_context', { days: 7 }); ok('check-ins and decisions can be hidden from Claude', cx2.days && !cx2.days[0].mood && cx2.days[0].where === 'office' && !cx2.decisions);
+   const sr = await callRaw('set_about', { meeting_limit: 2 }); ok('Only read blocks set_about', sr && sr.isError === true);
+   await A.page.evaluate(() => window.__lifeos.t.setSettings({ claudeAccess: {} }));
+   await wait(() => S.T.records.find(x => x.id === 'settings' && x.data.claudeAccess && !x.data.claudeAccess.share), 9000);
    const prop = await call('propose_changes', { summary: 'Next week draft', changes: [{ tool: 'add_task', arguments: { title: 'Prep the board memo', date: tday } }] });
    ok('propose changes holds them for approval', prop.waiting_for_approval && !S.T.records.find(x => x.data && x.data.title === 'Prep the board memo'));
    await A.page.evaluate(() => window.lifeosPWA.refresh()); const pid = prop.proposal;

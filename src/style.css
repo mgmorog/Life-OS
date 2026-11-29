@@ -4779,3 +4779,25 @@ textarea.capmirred{position:relative;z-index:1;background:transparent!important}
 .chip.cichip.on{background:var(--accent-soft,#e8f5ec);color:var(--accent-ink,#1d6b3a);border-color:transparent}
 .chip.cichip:active{transform:scale(.97)}
 .depthtag{font-size:11px;color:var(--ink3);margin-left:6px}
+/* v368 · Settings home: finish About you */
+.card.abfin{display:flex;flex-direction:column;gap:var(--s3);margin-bottom:var(--s4)}
+.abfh{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.abfh b{font-weight:600}.abfh small{color:var(--ink-3)}
+.abfin .list{margin:0;box-shadow:none;border:0;background:transparent}
+.abfin .list>*{padding-inline:0}
+.abtick{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.5px solid var(--line-strong,var(--ink-4));margin-right:var(--s3);transition:background .3s ease,border-color .3s ease}
+.abtick.on{background:var(--action);border-color:var(--action);color:#fff}
+.abfb{display:flex;align-items:center;gap:var(--s3)}
+/* header icons picker */
+.hdpick{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.hdpick .chip{min-height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;transition:background .25s ease,color .25s ease}
+.hdpick .chip.on{background:var(--action);color:#fff;border-color:transparent}
+.hdpick .hdn{display:grid}
+/* protected time on Calendar */
+.protband{position:absolute;left:52px;right:0;background:color-mix(in srgb,var(--action) 7%,transparent);border-left:2px solid color-mix(in srgb,var(--action) 45%,transparent);pointer-events:none;z-index:var(--z-base);border-radius:0 8px 8px 0}
+.tlcol .protband{left:0}
+.protband span{position:absolute;right:6px;top:3px;font-size:var(--fs-small);color:var(--action-text);opacity:.8}
+.tlcol .protband span{display:none}
+.anpin{display:inline-grid;vertical-align:-2px;margin-right:3px;opacity:.75}
+/* search results you can flip right there */
+.setlive .grow small{color:var(--ink-3)}

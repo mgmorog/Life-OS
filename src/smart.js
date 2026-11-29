@@ -13,7 +13,7 @@ const SM_TODAY=[
  ['low','Running low','Things you buy on a rhythm','Moments'],
  ['weekend','Weekend ideas','Friday evenings','Moments'],
  ['email','Forwarded email','Turn emailed ideas into tasks','Moments']];
-const smOn=k=>get.settings()['sm_'+k]!==false;
+const smOn=k=>{const s=get.settings();/* v368 · each lives in one place: slip follows Why it moved, batching follows About you */if(k==='slip')return (s.trk||{}).moved!==false;if(k==='batch')return (s.workStyle||{}).batch!=='spread'&&s.sm_batch!==false;return s['sm_'+k]!==false;};
 function smTodayToggles(g,ctx,s,grp){SM_TODAY.filter(x=>x[3]===grp).forEach(([k2,l,sub])=>setToggle(ctx,g,null,l,sub,s['sm_'+k2]!==false,v=>setSettings({['sm_'+k2]:v})));}
 SET_INDEX.push(...SM_TODAY.map(([,l])=>[l,'today']),['Overnight replan','smart'],['Fill in from similar tasks','smart'],['Autopilot log','autolog'],['Bunch small reminders','notify'],['Evening nudge only for streaks','notify'],['Low-energy mode','today']);
 SET_PAGES.push(['autolog','Autopilot log','','undo']);

@@ -381,7 +381,7 @@ function timeGrid(dk,timed){
     if(h<24)row.addEventListener('click',ev=>{const r=g.getBoundingClientRect(),y=ev.clientY-r.top+g.scrollTop-12,m=ev.detail&&ev.clientY?Math.floor(y/HH*2)/2*60:h*60,st=Math.max(0,Math.round(m));hourPlaceholder(cv,st,60,()=>blockSheet(null,{date:dk,start:st}));});
     cv.append(row);}
   /* work shifts sit behind the day as quiet bands */
-  if(get.settings().shiftBands!==false)shiftsOn(dk).forEach(x=>{const e=x.end>x.start?x.end:1440;cv.append(el('div',{class:'shiftband',style:`top:${x.start/60*HH+12}px;height:${(e-x.start)/60*HH}px`,'aria-hidden':'true'},el('span',{},x.job)));});
+  cv.append(...protBandEls(dk,m=>m/60*HH+12,HH));if(get.settings().shiftBands!==false)shiftsOn(dk).forEach(x=>{const e=x.end>x.start?x.end:1440;cv.append(el('div',{class:'shiftband',style:`top:${x.start/60*HH+12}px;height:${(e-x.start)/60*HH}px`,'aria-hidden':'true'},el('span',{},x.job)));});
   // press and drag on empty space to draw a block
   let a0=null,rng=null;
   draggable(cv,{ghost:false,filter:ev=>!!ev.target.closest('.hr'),
@@ -684,10 +684,10 @@ function clashRow(c,sched){const L=sched.filter(f=>f.kind!=='task'&&f.kind!=='ha
     Button('Skip',{variant:'link',size:'sm',onclick:()=>{setSettings({smClashNo:c.key});App.refresh();}}));}
 /* v363 · Noticed and Also today in one card: the best three, the rest behind “more” */
 function sugCard(notice,also,dk){const items=[...(notice?[el('div',{class:'ncard sugn'},...notice.querySelectorAll(':scope > .nrow'))]:[]),...also];if(!items.length)return null;
-  const S=App.state;S._sugOpen=S._sugOpen||{};const open=!!S._sugOpen[dk],shown=open?items:items.slice(0,3),more=items.length-shown.length;
+  const S=App.state;S._sugOpen=S._sugOpen||{};const lv=get.settings().sugLevel||'bal',cap=lv==='few'?2:3,open=lv==='few'?false:lv==='all'?S._sugOpen[dk]!==false:!!S._sugOpen[dk],shown=open?items:items.slice(0,cap),more=lv==='few'?0:items.length-shown.length;
   const nAll=notice?learnAll().filter(x=>x.act&&x.act.length).length:0;
   return el('section',{class:'card sugcard','data-fold':'also'},el('div',{class:'bl'},el('span',{class:'lbl'},'Suggestions'),nAll>1?Button(`Noticed ${nAll}`,{variant:'link',size:'sm',onclick:()=>App.go('noticed')}):null),
-    el('div',{class:'suglist'},shown),more>0||open&&items.length>3?Button(open?'Show fewer':`${more} more`,{variant:'link',size:'sm',cls:'sugmore',onclick:()=>{S._sugOpen[dk]=!open;App.refresh();}}):null);}
+    el('div',{class:'suglist'},shown),more>0||open&&items.length>cap?Button(open?'Show fewer':`${more} more`,{variant:'link',size:'sm',cls:'sugmore',onclick:()=>{S._sugOpen[dk]=!open;App.refresh();}}):null);}
 /* v363 · a slim row of section chips under the header that jumps down a long Today */
 function jumpBar(page){if(get.settings().todayJump===false)return null;const names={tasks:'Tasks',habits:'Habits',sched:'Schedule',also:'Suggestions'};
   const T=[...page.querySelectorAll(':scope > section.card[data-tk], :scope > .card[data-fold]')].map(c=>{const id=c.dataset.tk||c.dataset.fold;let n=names[id];if(!n){const l=c.querySelector(':scope > .bl .lbl, :scope > .bl b, :scope > .bl');n=l&&l.firstChild&&String(l.firstChild.textContent||'').trim().slice(0,18);}if(id==='tasks'&&c.querySelector('.t3'))n='Priorities';return n?{n,c}:null;}).filter(Boolean);

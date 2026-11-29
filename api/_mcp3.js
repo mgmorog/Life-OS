@@ -13,6 +13,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const hm = s => /^\d{1,2}:\d{2}$/.test(String(s || '')) ? String(s).padStart(5, '0') : null;
 const mHM = m => m == null ? null : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const sees = (ctx, area) => access(ctx, { area }) !== 'none';
+// v368 · Settings › Claude › From your check-ins
+const shares = (ctx, k) => (((ctx.settings.claudeAccess || {}).share) || {})[k] !== false;
 const WK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /* the About you settings, for get_profile */
@@ -39,7 +41,7 @@ export function profileExtra(ctx) {
 const median = L => { if (!L.length) return null; const a = [...L].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
 const tm = s => { const m = /^(\d+):(\d+)$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
 function patterns(ctx, logs, from) {
-  const out = {}, health = sees(ctx, 'Health');
+  const out = {}, health = sees(ctx, 'Health') && shares(ctx, 'checkins'), dl = shares(ctx, 'daylog');
   const E = { morning: [], midday: [], afternoon: [] }, sc = { Low: 0, OK: 1, Good: 2 };
   if (health) logs.forEach(d => (d.energy || []).forEach(x => { const k = x.t < 660 ? 'morning' : x.t < 900 ? 'midday' : 'afternoon'; E[k].push(sc[x.v] ?? 1); }));
   const avg = L => L.length ? Math.round(L.reduce((a, b) => a + b, 0) / L.length * 50) : null;
@@ -48,16 +50,16 @@ function patterns(ctx, logs, from) {
   if (health && bed.length >= 3) out.usual_bedtime = mHM(median(bed) % 1440);
   if (health && wake.length >= 3) out.usual_wake = mHM(median(wake));
   const st = logs.filter(d => d.work_start || d.workStart).map(d => tm(d.workStart)), en2 = logs.filter(d => d.workEnd).map(d => tm(d.workEnd));
-  if (st.length >= 3) out.real_work_start = mHM(median(st)); if (en2.length >= 3) out.real_work_end = mHM(median(en2));
+  if (dl && st.length >= 3) out.real_work_start = mHM(median(st)); if (dl && en2.length >= 3) out.real_work_end = mHM(median(en2));
   const why = {}; logs.forEach(d => (d.stressWhy || []).forEach(w => { why[w] = (why[w] || 0) + 1; })); if (health && Object.keys(why).length) out.stress_causes = why;
-  const soc = {}; logs.forEach(d => (d.social || []).forEach(x => { soc[x.v] = (soc[x.v] || 0) + 1; })); if (Object.keys(soc).length) out.people_time = soc;
-  const fb = {}; logs.forEach(d => (d.focusBreaks || []).forEach(x => { fb[x.why] = (fb[x.why] || 0) + 1; })); if (Object.keys(fb).length) out.focus_broken_by = fb;
+  const soc = {}; logs.forEach(d => (d.social || []).forEach(x => { soc[x.v] = (soc[x.v] || 0) + 1; })); if (dl && Object.keys(soc).length) out.people_time = soc;
+  const fb = {}; logs.forEach(d => (d.focusBreaks || []).forEach(x => { fb[x.why] = (fb[x.why] || 0) + 1; })); if (dl && Object.keys(fb).length) out.focus_broken_by = fb;
   const moved = {}; ctx.of('task').forEach(t => (t.moveWhy || []).filter(x => x.d >= from).forEach(x => { moved[x.why] = (moved[x.why] || 0) + 1; })); if (Object.keys(moved).length) out.why_tasks_moved = moved;
   const took = { shorter: 0, right: 0, longer: 0 }; ctx.of('task').filter(t => t.took && t.tookAt && new Date(t.tookAt).toISOString().slice(0, 10) >= from).forEach(t => { took[t.took]++; }); if (took.shorter + took.right + took.longer) out.estimates_vs_actual = took;
   const sug = { acted: 0, dismissed: 0 }, stop = []; logs.forEach(d => (d.sug || []).forEach(x => { sug[x.act] = (sug[x.act] || 0) + 1; if (x.why === 'Stop') stop.push(x.title); })); if (sug.acted + sug.dismissed) out.suggestions = compact(Object.assign(sug, { stopped: stop.length ? stop : null }));
   const rem = {}; logs.forEach(d => (d.rem || []).forEach(x => { rem[x.act] = (rem[x.act] || 0) + 1; })); if (Object.keys(rem).length) out.reminder_responses = rem;
-  const where = {}; logs.forEach(d => { if (d.where) { const w = DOWN[monIdx(d.date)].slice(0, 3); where[w] = where[w] || {}; where[w][d.where] = (where[w][d.where] || 0) + 1; } }); if (Object.keys(where).length) out.work_location_by_day = where;
-  const rated = logs.filter(d => d.rating); if (rated.length >= 3) out.avg_day_rating = Math.round(rated.reduce((a, d) => a + d.rating, 0) / rated.length * 10) / 10;
+  const where = {}; logs.forEach(d => { if (d.where) { const w = DOWN[monIdx(d.date)].slice(0, 3); where[w] = where[w] || {}; where[w][d.where] = (where[w][d.where] || 0) + 1; } }); if (dl && Object.keys(where).length) out.work_location_by_day = where;
+  const rated = logs.filter(d => d.rating); if (dl && rated.length >= 3) out.avg_day_rating = Math.round(rated.reduce((a, d) => a + d.rating, 0) / rated.length * 10) / 10;
   return out;
 }
 
@@ -71,11 +73,11 @@ export const TOOLS3 = [
 
 export const H3 = {
   async get_context(a, ctx) {
-    const n = Math.max(1, Math.min(90, Math.round(a.days || 14))), from = addK(ctx.today, -n + 1), health = sees(ctx, 'Health');
+    const n = Math.max(1, Math.min(90, Math.round(a.days || 14))), from = addK(ctx.today, -n + 1), health = sees(ctx, 'Health') && shares(ctx, 'checkins'), dl = shares(ctx, 'daylog');
     const logs = ctx.of('daylog').filter(d => d.date >= from && d.date <= ctx.today).sort((x, y) => x.date < y.date ? -1 : 1);
-    const days = logs.map(d => compact({ date: d.date, energy: health && (d.energy || []).length ? d.energy.map(x => `${mHM(x.t)} ${x.v}`) : null, bed: health ? d.bed || null : null, wake: health ? d.wake || null : null, mood: health ? d.mood || null : null, stress: health && d.stress ? d.stress + ((d.stressWhy || []).length ? ` (${d.stressWhy.join(', ')})` : '') : null, people: (d.social || []).length ? d.social.map(x => `${x.title}: ${x.v}`) : null, day_felt: d.rating || null, where: d.where || null, worked: d.workStart ? `${d.workStart}–${d.workEnd || '…'}` : null, focus_breaks: (d.focusBreaks || []).length ? d.focusBreaks.map(x => `${x.m}/${x.plan} min: ${x.why}`) : null }));
+    const days = logs.map(d => compact({ date: d.date, energy: health && (d.energy || []).length ? d.energy.map(x => `${mHM(x.t)} ${x.v}`) : null, bed: health ? d.bed || null : null, wake: health ? d.wake || null : null, mood: health ? d.mood || null : null, stress: health && d.stress ? d.stress + ((d.stressWhy || []).length ? ` (${d.stressWhy.join(', ')})` : '') : null, people: dl && (d.social || []).length ? d.social.map(x => `${x.title}: ${x.v}`) : null, day_felt: dl ? d.rating || null : null, where: dl ? d.where || null : null, worked: dl && d.workStart ? `${d.workStart}–${d.workEnd || '…'}` : null, focus_breaks: dl && (d.focusBreaks || []).length ? d.focusBreaks.map(x => `${x.m}/${x.plan} min: ${x.why}`) : null })).filter(d => Object.keys(d).length > 1);
     const weeks = ctx.of('weeklog').filter(w => w.week >= addK(from, -7)).sort((x, y) => x.week < y.week ? 1 : -1).slice(0, 6).map(w => compact({ week_of: w.week, more_of: w.more || null, less_of: w.less || null }));
-    const decisions = ctx.of('decision').slice(-10).map(x => compact({ title: x.title, chose: x.chose || null, weighed: x.weighed || null, look_back: x.lookBack || null, outcome: x.outcome || null }));
+    const decisions = !shares(ctx, 'decisions') ? [] : ctx.of('decision').slice(-10).map(x => compact({ title: x.title, chose: x.chose || null, weighed: x.weighed || null, look_back: x.lookBack || null, outcome: x.outcome || null }));
     const depth = ctx.of('task').filter(t => t.depth).length;
     return compact({ from, to: ctx.today, patterns: patterns(ctx, logs, from), days: days.length ? days : null, more_less: weeks.length ? weeks : null, decisions: decisions.length ? decisions : null, tasks_marked_deep_or_light: depth || null, note: days.length ? null : 'No day log yet. The person can turn on check-ins in Settings › About you, or tell you and you log_day.' });
   },
@@ -103,9 +105,10 @@ export const H3 = {
     return compact({ ok: true, id: r.id, from: a.from, to, tasks_on_those_days: hit.length ? hit : null, note: hit.length ? 'Offer to move these with move_tasks.' : null });
   },
   async set_about(a, ctx) {
-    if ((ctx.settings.claudeAccess || {}).mode === 'read') fail('Life OS settings don’t let Claude change things.');
+    const CA = ctx.settings.claudeAccess || {}, perm = CA.about || 'ask';
+    if (CA.mode === 'read' || perm === 'read') fail('Life OS settings let Claude read About you but not change it.');
     const did = [];
-    await patchSettings(ctx, cur => {
+    const build = cur => {
       const o = {}; const W = Object.assign({}, cur.workStyle || {});
       if (a.hardest_work) { W.peak = a.hardest_work; did.push('best time for hard work'); } if (a.similar_tasks) { W.batch = a.similar_tasks; did.push('similar tasks'); } if (a.free_minutes != null) { W.free = Math.max(0, Math.round(a.free_minutes)); did.push('free time'); }
       if (did.length) o.workStyle = W;
@@ -114,7 +117,9 @@ export const H3 = {
       if (a.never_suggest) { o.neverSuggest = [...(cur.neverSuggest || []), String(a.never_suggest).slice(0, 160)].slice(-40); did.push('never suggest'); }
       if (Array.isArray(a.season_priorities) && a.season_priorities.length) { o.seasonRank = a.season_priorities.map(String).slice(0, 6); o.seasonAt = ctx.today; did.push('season priorities'); }
       return o;
-    });
+    };
+    if (perm === 'ask') { const o = build(ctx.settings); if (!did.length) fail('Nothing to save.'); (ctx.pending = ctx.pending || []).push({ what: `Update About you: ${did.join(', ')}`, rec: { id: 'settings' }, patch: o, created: false, base: 0 }); return { ok: true, waiting_for_ok: true, saved: [], note: 'Held for their OK in Life OS (Settings › Claude › Waiting for your OK).' }; }
+    await patchSettings(ctx, build);
     if (!did.length) fail('Nothing to save.'); return { ok: true, saved: did };
   },
 };

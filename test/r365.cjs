@@ -9,7 +9,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   const ev=(f,a)=>p.evaluate(f,a);const go=async(v,o)=>{await p.evaluate(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(600);};
   const txt=()=>ev(()=>document.querySelector('#view').innerText);
   await go('setpage',{id:'claude'});const t=await txt();
-  ok('Settings › Claude exists',/Connect Claude/.test(t)&&/What Claude can see/.test(t)&&/Ready-made asks for Claude/.test(t));
+  ok('Settings › Claude exists',/Connect Claude/.test(t)&&/What Claude can see/.test(t)&&/Ask Claude/.test(t));
   ok('outside the Home Screen app it says where to set it up',/Use the Home Screen app/.test(t));
   await ev(()=>{const L=window.__lifeos;L.put({id:'mcptok_x',kind:'mcptoken',name:'Claude',created:Date.now()-864e5,seen:Date.now()-6e4});});await go('setpage',{id:'claude'});
   ok('connections are listed with Disconnect',/Disconnect/.test(await txt()));

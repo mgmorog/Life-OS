@@ -57,7 +57,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await ev(()=>window.__lifeos.sm.talk());await p.waitForTimeout(400);ok('Plan by talking sheet opens',/Draft my week/.test(await ev(()=>document.body.innerText)));await p.keyboard.press('Escape');await p.waitForTimeout(300);
   // settings pages
   await go('setpage',{id:'autolog'});ok('Autopilot log lists moves with Undo',/Old carried task/.test(await ev(()=>document.querySelector('#view').innerText)));
-  await go('setpage',{id:'today'});const st=await ev(()=>document.querySelector('#view').innerText);ok('Today settings list the new nudges',/Leave-by times/.test(st)&&/Keep in touch/.test(st)&&/Heads-up when a day is full/.test(st));
+  await go('setpage',{id:'suggest'});const st=await ev(()=>document.querySelector('#view').innerText);ok('Today settings list the new nudges',/Leave-by times/.test(st)&&/Keep in touch/.test(st)&&/Heads-up when a day is full/.test(st));
   await go('setpage',{id:'smart'});ok('Smart settings have Autopilot',/Overnight replan/.test(await ev(()=>document.querySelector('#view').innerText)));
   await go('setpage',{id:'notify'});ok('Notifications have Fewer pings',/Bunch small reminders/.test(await ev(()=>document.querySelector('#view').innerText)));
   ok('no page errors',!errs.length,errs);

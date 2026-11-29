@@ -42,7 +42,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('23 budget used for the pace check',await X(()=>{const L=window.__lifeos;L.t.setSettings({budgets:{Groceries:100}});return (L.get.settings().budgets||{}).Groceries===100;}));
   // Settings page
   await go('setpage',{id:'about'});const at=await txt();
-  ['How you like to work','What matters most this season','Your week','Meeting limit','Weekly anchors','Protected time','Away days','Meals you like','Where you buy things','Monthly budgets','Things never to suggest','Big decisions','Check-in prompts','Why it moved'].forEach(s=>ok('About you: '+s,at.includes(s),s));
+  ['How you like to work','What matters most this season','Meals you like','Where you buy things','Monthly budgets','Things never to suggest','Big decisions','Check-in prompts','Why it moved'].forEach(s=>ok('About you: '+s,at.includes(s),s));
+  await go('setpage',{id:'planning'});const pt=await txt();['Meeting limit','Weekly anchors','Protected time','Away days','Where you usually work'].forEach(s=>ok('Your week: '+s,pt.includes(s),s));
   await go('prefs');ok('About you in Settings hub',(await txt()).includes('About you'));
   // Weekly review more/less
   await go('review',{per:'week'});await p.waitForTimeout(300);

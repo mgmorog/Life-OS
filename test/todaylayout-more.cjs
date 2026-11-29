@@ -142,8 +142,8 @@ global.__todayMore.push(async({p,ev,ok,set,today,W})=>{
   await set({hdIcons:['inbox']});await today();ok('v315 ring hides when turned off',!(await ev(()=>!!document.querySelector('.dring'))));
   /* v358 · every card on Today is switched in Settings › Today, and only there */
   await ev(()=>window.__lifeos.App.go('setpage',{id:'today'}));await p.waitForTimeout(400);{const tx=await ev(()=>document.querySelector('.page').innerText);
-    ok('v359 Today settings open with a live preview and Nudges/Moments',/Preview · changes as you set things below/.test(tx)&&/Nudges/.test(tx)&&/Moments/.test(tx),tx.slice(0,300));
-    ok('v358 Today settings own the Today cards',['Morning plan','Evening','Shut down from','Fill the gap','Someday check','This time last year','Review day card','Swipe between days','Weather on Today'].every(x=>tx.includes(x)),tx.slice(0,400));}
+    ok('v368 Today settings open with a live preview and a Suggestions link',/Preview · changes as you set things below/.test(tx)&&/Suggestions on Today/.test(tx),tx.slice(0,300));
+    ok('v358 Today settings own the Today cards',['Morning plan','Evening','Evening shutdown','Jump bar','Header icons','Weather on Today'].every(x=>tx.includes(x)),tx.slice(0,400));}
   await ev(()=>window.__lifeos.App.go('setpage',{id:'planning'}));await p.waitForTimeout(400);{const tx=await ev(()=>document.querySelector('.page').innerText);ok('v358 Planning no longer repeats them',!/Morning plan|Evening shutdown|Fill the gap|What if/.test(tx),tx.slice(0,300));}
   await set({hdIcons:null});await today();
 
@@ -157,7 +157,7 @@ global.__todayMore.push(async({p,ev,ok,set,today,W})=>{
   const pg=await ev(()=>({txt:document.querySelector('.page').innerText,icons:document.querySelectorAll('.tsrow .tmci svg').length,rows:document.querySelectorAll('.tsrow').length,labels:[...document.querySelectorAll('.page .list')].length}));
   ok('v318 no "Built in" under built-in cards',!/Built in/.test(pg.txt));
   ok('v318 every row on Settings › Today has an icon',pg.icons===pg.rows&&pg.rows>=4,pg);
-  ok('v318 Top 3, nudges and carry-over live on Settings › Today',/Top 3/.test(pg.txt)&&/Inbox nudge/.test(pg.txt)&&/Carry over unfinished tasks/.test(pg.txt)&&/Change with the time of day/.test(pg.txt));
+  ok('v318 Top 3, nudges and carry-over live on Settings › Today',/Top 3/.test(pg.txt)&&/Suggestions on Today/.test(pg.txt)&&/Carry over unfinished tasks/.test(pg.txt)&&/Change with the time of day/.test(pg.txt));
   await ev(()=>document.querySelector('.tsaddrow').click());await W(500);
   const miss=await ev(()=>[...document.querySelectorAll('.sheet .tsaddli')].filter(r=>!(r.querySelector('small')||{}).textContent).map(r=>r.querySelector('b').textContent));
   ok('v318 every module in Add to Today has a description',!miss.length,miss);

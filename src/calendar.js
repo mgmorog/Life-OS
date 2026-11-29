@@ -245,12 +245,12 @@ function TimeGrid(body,start,C){const tk=todayK(),wide=innerWidth>=BP.tablet,day
   const grid=el('div',{class:'tlgrid',style:`grid-template-columns:${cols};height:${(h1-h0)*HH}px`});
   grid.append(el('div',{class:'tlhours'},hours.slice(0,-1).map(h=>el('span',{style:`top:${(h-h0)*HH}px`},get.settings().clock===24?`${pad2(h)}:00`:`${h%12||12} ${h<12?'AM':'PM'}`))));
   its.forEach(o=>{const col=el('div',{class:'tlcol'+(o.dk===tk?' today':''),'aria-label':`${shortDay(o.dk)} timeline`,'data-dk':o.dk});
-    for(let h=h0;h<h1;h++)col.append(el('i',{class:'tlln',style:`top:${(h-h0)*HH}px`}));
+    for(let h=h0;h<h1;h++)col.append(el('i',{class:'tlln',style:`top:${(h-h0)*HH}px`}));protBandEls(o.dk,m=>Math.max(0,(m/60-h0)*HH),HH).forEach((b,i)=>{const p=protBands(o.dk)[i],a=Math.max(p.from,h0*60),e2=Math.min(p.to,h1*60);if(e2<=a)return;b.style.top=`${(a/60-h0)*HH}px`;b.style.height=`${(e2-a)/60*HH}px`;col.append(b);});
     col.addEventListener('click',ev=>{if(ev.target.closest('.tlev')||col._made){col._made=false;return;}const r=col.getBoundingClientRect(),m=Math.round(((ev.clientY-r.top)/HH*60+h0*60)/15)*15;blockSheet(null,{date:o.dk,start:Math.max(0,Math.min(23*60+45,m)),dur:60});});tlCreate(col,o.dk,{h0,HH,grid});
     const ps=gridLanes(o.timed);
     ps.forEach(p=>{const n=p.n,e=p.e,top=(e.time-h0*60)/60*HH,ht=Math.max((Math.max(e.dur||30,20))/60*HH-2,18),tr=+(e.rec&&e.rec.travel)||0;const pos=`left:calc(${p.c}/${n}*100% + 1px);width:calc(100%/${n} - 3px)`;
       {const tb=travelBand(e,top,{pos:pos+';right:auto'});if(tb)col.append(tb);}
-      const ev=el('button',{class:'tlev'+(e.done?' done':'')+(e.kind==='task'?' task':'')+(e.rec&&e.rec.free?' free':''),style:`top:${top}px;height:${ht}px;${pos};--c:${e.color||'var(--action)'}`,onclick:ev2=>{if(ev._dragged){ev._dragged=false;return;}openItem(e,o.dk);},'aria-label':`${fmtT(e.time)} ${e.title}`},el('b',{},e.title),ht>30?el('small',{},fmtT(e.time)):null);col.append(ev);if(e.kind==='block'&&e.rec&&!e.cont)tlDrag(ev,e,o.dk,{h0,HH,grid});});
+      const ev=el('button',{class:'tlev'+(e.done?' done':'')+(e.kind==='task'?' task':'')+(e.rec&&e.rec.free?' free':''),style:`top:${top}px;height:${ht}px;${pos};--c:${e.color||'var(--action)'}`,onclick:ev2=>{if(ev._dragged){ev._dragged=false;return;}openItem(e,o.dk);},'aria-label':`${fmtT(e.time)} ${e.title}`},el('b',{},calAnchorPin(e),e.title),ht>30?el('small',{},fmtT(e.time)):null);col.append(ev);if(e.kind==='block'&&e.rec&&!e.cont)tlDrag(ev,e,o.dk,{h0,HH,grid});});
     if(o.dk===tk){const nm=nowMin();if(nm>=h0*60&&nm<=h1*60)col.append(nowLine((nm-h0*60)/60*HH));}
     grid.append(col);});
   body.append(el('div',{class:'tlwrap'},head,allRow,grid));

@@ -8,8 +8,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+JSON.stringify(i)));if(!c)fails++;};
   const go=async(v,o)=>{await p.evaluate(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(500);};
   await go('prefs');
-  const hub=await p.evaluate(()=>({labels:[...document.querySelectorAll('.setbody .sectionlabel, .setbody .slabel, .setbody h2, .setbody h3')].map(n=>n.textContent.trim()),rows:[...document.querySelectorAll('.setbody .list b')].map(n=>n.textContent.trim()),icons:[...document.querySelectorAll('.setbody .list .li, .setbody .list > *')].map(r=>(r.querySelector('svg')||{}).innerHTML).filter(Boolean)}));
-  ok('hub rows',JSON.stringify(hub.rows.filter(r=>r!=='Personalized foundation'))===JSON.stringify(['Today','Tasks, habits & capture','Reviews','Planning & availability','Life areas','Fields, tags & statuses','Smart','Claude','About you','Bottom bar & More','Appearance','Accessibility & motion','Formats & start','Rewards','Calendars','Notifications','Data & help']),hub.rows);
+  const hub=await p.evaluate(()=>({labels:[...document.querySelectorAll('.setbody .sectionlabel, .setbody .slabel, .setbody h2, .setbody h3')].map(n=>n.textContent.trim()),rows:[...document.querySelectorAll('.setbody > .list b')].map(n=>n.textContent.trim()),icons:[...document.querySelectorAll('.setbody > .list .li, .setbody > .list > *')].map(r=>(r.querySelector('svg')||{}).innerHTML).filter(Boolean)}));
+  ok('hub rows',JSON.stringify(hub.rows.filter(r=>r!=='Personalized foundation'))===JSON.stringify(['Today','Tasks, habits & capture','Reviews','About you','Your week & planning','Life areas','Fields, tags & statuses','Suggestions on Today','Smart','Claude','Appearance','Bottom bar & More','Accessibility & motion','Formats & start','Rewards','Calendars','Notifications','Data & help']),hub.rows);
   ok('no two hub icons alike',new Set(hub.icons).size===hub.icons.length,hub.icons.length);
   for(const id of ['fields','today','tasks','reviews','planning','areas','display','rewards','calendar','notify','data','holidays','connect']){await go('setpage',{id});const t=await p.evaluate(()=>document.querySelector('.page h1')?.textContent||'');ok('page '+id+' renders: '+t,!!t,t);}
   await go('setpage',{id:'connect'});ok('connect → Calendars',(await p.evaluate(()=>document.querySelector('.page h1').textContent)).includes('Calendars'));
@@ -29,9 +29,9 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await p.evaluate(()=>window.__lifeos.t.setSettings({rvHabits:true,rvNumbers:true}));
   // v325 · back returns to the page you came from, even between two setpages
   await go('prefs');await go('setpage',{id:'planning'});await go('setpage',{id:'holidays'});
-  const lab=await p.evaluate(()=>document.querySelector('#view .back').textContent.trim());ok('v325 back label names Planning',/Planning/.test(lab),lab);
+  const lab=await p.evaluate(()=>document.querySelector('#view .back').textContent.trim());ok('v325 back label names Planning',/planning/i.test(lab),lab);
   await p.evaluate(()=>document.querySelector('#view .back').click());await p.waitForTimeout(500);
-  let h1=await p.evaluate(()=>document.querySelector('.page h1').textContent);ok('v325 back from Holidays lands on Planning',/Planning/.test(h1),h1);
+  let h1=await p.evaluate(()=>document.querySelector('.page h1').textContent);ok('v325 back from Holidays lands on Planning',/planning/i.test(h1),h1);
   await p.evaluate(()=>document.querySelector('#view .back').click());await p.waitForTimeout(500);
   h1=await p.evaluate(()=>document.querySelector('.page h1').textContent);ok('v325 then back to Settings',/Settings/.test(h1),h1);
   // v336 · help page and onboarding
@@ -73,8 +73,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await p.evaluate(id=>{try{localStorage.setItem('lifeos-recent',JSON.stringify([id]));}catch(e){}},tk);await go('search');
   ok('v340 search lists recently viewed',/Recently viewed[\s\S]*Renew passport/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
   await go('setpage',{id:'calendar'});const ct=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v340 calendar display group',/Calendar display/.test(ct)&&/Opens to/.test(ct),ct.slice(0,200));
-  await go('setpage',{id:'planning'});ok('v340 planning has fiscal year and Studio view',/Year starts in/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
-  await go('setpage',{id:'tasks'});ok('v340 tasks has default length and reminder',/Default length[\s\S]*Default reminder/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
+  await go('setpage',{id:'formats'});ok('v368 fiscal year now in Formats',/Year starts in/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
+  await go('setpage',{id:'tasks'});ok('v340 tasks has default length',/Default length/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));await go('setpage',{id:'notify'});ok('v368 task reminder default is in Notifications',/Task reminders/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
   // v341 · a tapped reminder opens Done / later / tomorrow; &do=done finishes it directly
   {const tk=await p.evaluate(()=>window.__lifeos.todayK());const id=await p.evaluate(()=>{const L=window.__lifeos;return L.create('task',{title:'Call the bank',date:L.todayK(),time:600,reminder:0}).id;});
    await p.evaluate(([id,tk])=>{location.hash='rem?k='+encodeURIComponent(id+'|'+tk);},[id,tk]);await p.waitForTimeout(900);
@@ -134,7 +134,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
    await p.evaluate(()=>[...document.querySelectorAll('[data-k^="t:"] button.grow')].find(b=>/Row test/.test(b.textContent)).click());await p.waitForTimeout(600);
    ok('v347 task sheet hides notes and photos',await p.evaluate(()=>{const sh=[...document.querySelectorAll('.sheet')].pop();return !!sh&&/Edit task/.test(sh.innerText)&&!sh.querySelector('#f-task-notes')&&!sh.querySelector('.addphoto');}));
    await p.evaluate(()=>document.querySelectorAll('.sheet button').forEach(b=>{if(b.textContent.trim()==='Cancel')b.click();}));await p.waitForTimeout(400);
-   await go('setpage',{id:'tasks'});const tt=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v347 tasks settings: rows, sheet, swipes',/Row details/.test(tt)&&/Swipe right/.test(tt)&&/Swipe left/.test(tt),tt.slice(0,200));
+   await go('setpage',{id:'tasks'});const tt=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v347 tasks settings: rows, sheet',/Row details/.test(tt)&&!/Swipe right/.test(tt),tt.slice(0,200));await go('setpage',{id:'motion'});const mt=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v368 swipes in Gestures',/Gestures/.test(mt)&&/Swipe right/.test(mt)&&/Swipe left/.test(mt));
    await p.evaluate(()=>window.__lifeos.t.setSettings({rowHide:[],sheetHide:[]}));}
   // v348 · arrange a module page; tab hold shortcuts
   {await p.evaluate(()=>{window.__lifeos.t.setToolOn('Health','workouts',true);const L=window.__lifeos;L.create('entry',{hub:'Health',tool:'workouts',f:{what:'Run',min:30,date:L.todayK()}});});
@@ -156,7 +156,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
    await p.evaluate(()=>window.__lifeos.t.setSettings({modes:[]}));await go('setpage',{id:'data'});ok('v349 share your setup rows',/Share your setup[\s\S]*Use a setup/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));}
   // v350 · learning: Noticed page, Smart settings, slips counted, usual next step learned
   {await go('noticed');ok('v350 Noticed page opens',/Noticed/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
-   await go('setpage',{id:'smart'});await go('setpage',{id:'learners'});ok('v358 learners page',/Slip warning/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));await go('setpage',{id:'smart'});const st=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v350 Smart settings list learners',/Learn from my history/.test(st)&&/Learners/.test(st)&&/Reset what’s been learned/.test(st),st.slice(0,200));
+   await go('setpage',{id:'smart'});await go('setpage',{id:'learners'});ok('v358 learners page',/Slip warning/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));await go('setpage',{id:'smart'});const st=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v350 Smart settings list learners',/Learn from my history/.test(st)&&/What Life OS learns/.test(st)&&/Slip warning/.test(st)&&/Reset what’s been learned/.test(st),st.slice(0,200));
    const sl=await p.evaluate(()=>{const L=window.__lifeos,tk=L.todayK();const t=L.create('task',{title:'Slippy',steps:[],notes:'',photos:[],repeat:{type:'never'},priority:'normal',date:tk});const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};for(let i=1;i<=3;i++){t.date=add(i);L.put(t);}return L.get.id(t.id).slips;});
    ok('v350 moving a task forward counts slips',sl===3,sl);
    await go('noticed');ok('v350 slipping task is noticed',/Slippy has moved 3 times/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));}

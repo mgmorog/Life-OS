@@ -16,8 +16,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('Ask first is an access level',await ev(()=>/Ask first/.test(document.body.innerText)));
   await ev(()=>{const c=[...document.querySelectorAll('.sheet button, .sheet [role=option], .sheet .row')].find(x=>/^Ask first/.test(x.textContent));c&&c.click();});await p.waitForTimeout(400);
   ok('choosing it saves it',await ev(()=>((window.__lifeos.get.settings().claudeAccess||{}).areas||{}).Finances==='ask'));
-  await go('setpage',{id:'claude'});const t=await txt();ok('more ready-made asks',/Sunday plan/.test(t)&&/Voice journal/.test(t)&&/Clip this page/.test(t));
-  await ev(()=>[...document.querySelectorAll('#view .row,#view button')].find(x=>/^Suggest an idea/.test(x.textContent)).click());await p.waitForTimeout(400);
+  await go('setpage',{id:'asks'});const t=await txt();ok('more ready-made asks',/Sunday plan/.test(t)&&/Voice journal/.test(t)&&/Clip this page/.test(t));
+  await go('setpage',{id:'data'});await ev(()=>[...document.querySelectorAll('#view .row,#view button')].find(x=>/^Suggest an idea/.test(x.textContent)).click());await p.waitForTimeout(400);
   await ev(()=>{const a=document.querySelector('.sheet textarea');a.value='A lock screen widget with the Top 3';a.dispatchEvent(new Event('input',{bubbles:true}));});await ev(()=>[...document.querySelectorAll('.sheet button')].find(x=>x.textContent==='Send').click());await p.waitForTimeout(400);
   ok('an idea is saved for Claude Code',await ev(()=>window.__lifeos.get.all('featurereq').some(x=>/lock screen/.test(x.text))));
   ok('no page errors',!errs.length,errs.slice(0,3));await b.close();process.exit(fails?1:0);})();

@@ -212,14 +212,14 @@ const downloads = {
 };
 
 /* ---------- Claude, through this app's own server (only when switched on in Vercel) ---------- */
-const blobToData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+const blobToData = b => typeof b === 'string' ? Promise.resolve(b) : new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
 /* tell the app how many saves are on their way to the server (drives the quiet sync dot) */
 let syncPend = 0;
 function syncBump(d) { syncPend = Math.max(0, syncPend + d); try { dispatchEvent(new CustomEvent('lifeos-sync', { detail: { pending: syncPend } })); } catch (e) {} }
 async function askClaude(prompt, opts = {}, json = false) {
   const images = opts.images ? await Promise.all(opts.images.slice(0, 3).map(blobToData)) : [];
   let res;
-  try { res = await fetch('/api/claude', { method: 'POST', signal: opts.signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (await token()) }, body: JSON.stringify({ prompt, images, json, quick: opts.modelTier === 'quick' }) }); }
+  try { res = await fetch('/api/claude', { method: 'POST', signal: opts.signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (await token()) }, body: JSON.stringify({ prompt, images, json, quick: opts.modelTier === 'quick', long: !!opts.long }) }); }
   catch (e) { const x = new Error('offline'); x.code = e && e.name === 'AbortError' ? 'aborted' : 'unavailable'; throw x; }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) { const x = new Error(body.error || 'Claude request failed'); x.code = res.status === 429 ? 'rate_limited' : res.status === 401 ? 'session_expired' : body.code || 'unknown'; throw x; }

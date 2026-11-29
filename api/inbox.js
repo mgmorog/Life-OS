@@ -14,12 +14,19 @@ async function owner(db, key) {
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return Object.fromEntries(new URLSearchParams(req.body)); } })() : (req.body || {});
-  const key = String((req.query && req.query.key) || body.key || '');
+  // v372 · email: Postmark sends the +part as MailboxHash; other services send the address it went to
+  const plus = a => { const m = /[^\s<,"+]+\+([0-9a-f]{32,40})@/i.exec(String(a || '')); return m ? m[1].toLowerCase() : ''; };
+  const key = String((req.query && req.query.key) || body.key || body.MailboxHash || plus(body.OriginalRecipient) || plus(body.To) || plus(body.to) || plus(body.recipient) || '');
   if (!OK.test(key)) return res.status(404).json({ error: 'not found' });
   const db = admin();
   const own = await owner(db, key);
   if (!own) return res.status(404).json({ error: 'not found' });
   const uid = own.user_id, tz = (own.data && own.data.tz) || (req.query && req.query.tz) || null, tk = dayKey(tz);
+  if (req.method === 'GET' && req.query && req.query.what === 'email') {
+    // the address to send things to: INBOX_EMAIL (like abc123@inbound.postmarkapp.com) with this person's key after a +
+    const base = String(process.env.INBOX_EMAIL || ''); const m = /^([^@\s]+)@([^@\s]+)$/.exec(base);
+    return res.status(200).json({ email: m ? `${m[1]}+${key}@${m[2]}` : null });
+  }
   if (req.method === 'GET') {
     // what's on today, as plain text for Siri
     const { data } = await db.from('records').select('data').eq('user_id', uid).eq('deleted', false).eq('data->>kind', 'task').eq('data->>date', tk).limit(200);
@@ -40,12 +47,23 @@ export default async function handler(req, res) {
     return error ? res.status(500).json({ error: 'save failed' }) : res.status(200).json({ ok: true, logged: h.data.title });
   }
   // an idea for the Inbox: from a Shortcut ({text, note, url}) or an email service ({subject, text|TextBody|plain, from})
-  const isMail = !!(body.subject || body.Subject);
-  const title = clean((isMail ? body.subject || body.Subject : body.text || body.title) || '', 200);
-  const note = clean(body.note || body.url || body.TextBody || body['body-plain'] || body.plain || (body.subject ? body.text : '') || '', 4000);
+  const isMail = !!(body.subject || body.Subject || body.From || body.from || body.sender);
+  const strip = h => String(h || '').replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[ \t]+/g, ' ').replace(/\n\s*\n\s*\n+/g, '\n\n');
+  const fromAddr = String((body.FromFull && body.FromFull.Email) || body.sender || body.from || body.From || '').toLowerCase();
+  const fromEmail = (/[^\s<>"]+@[^\s<>"]+/.exec(fromAddr) || [''])[0];
+  if (isMail) {
+    // only from your own addresses, when you've listed some (anything else is dropped quietly)
+    const allow = ((own.data && own.data.mailFrom) || []).map(x => String(x).toLowerCase().trim()).filter(Boolean);
+    if (allow.length && !allow.includes(fromEmail)) return res.status(200).json({ ok: true });
+  }
+  const subj = String(body.subject || body.Subject || '').replace(/^\s*((re|fwd?|fw)\s*:\s*)+/i, '');
+  const title = clean((isMail ? subj : body.text || body.title) || '', 200);
+  const mailText = body.TextBody || body['body-plain'] || body.plain || (isMail ? body.text : '') || strip(body.HtmlBody || body.html || body['body-html']);
+  const note = clean(isMail ? mailText : (body.note || body.url || ''), isMail ? 12000 : 4000);
   if (!title && !note) return res.status(400).json({ error: 'Nothing to add' });
   const id = 'i' + crypto.randomUUID().replace(/-/g, '').slice(0, 15);
-  const data = { id, kind: 'idea', title: title || note.split('\n')[0].slice(0, 120), notes: title ? note : note.split('\n').slice(1).join('\n'), photos: [], createdAt: now, updatedAt: now, via: body.subject || body.Subject ? 'email' : 'shortcut' };
+  const data = { id, kind: 'idea', title: title || note.split('\n')[0].slice(0, 120), notes: title ? note : note.split('\n').slice(1).join('\n'), photos: [], createdAt: now, updatedAt: now, via: isMail ? 'email' : 'shortcut' };
+  if (isMail) { data.mail = { from: fromEmail || null, at: now }; data.source = 'Email'; }
   const { error } = await db.from('records').insert({ user_id: uid, id, data, deleted: false });
   return error ? res.status(500).json({ error: 'save failed' }) : res.status(200).json({ ok: true });
 }

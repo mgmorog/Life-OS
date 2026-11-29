@@ -770,7 +770,7 @@ function goalBody(page,r){
   page.append(card);
   /* v364 · habits that move it, and milestones whose day has passed */try{sm2GoalCards(r).forEach(n=>page.append(n));}catch(e){}
   if(!r.finished){const all=tr==='milestones'&&st.length&&done===st.length;
-    page.append(tr==='number'?btnP('Log progress',()=>logNumberSheet(r)):all||tr==='done'?btnP('Mark achieved',()=>achieveSheet(r)):goalCheckCard2(r));if(r.kind==='goal'&&!r.finished)page.append(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'Honest check'),el('small',{},'When you’ll finish at this pace, and one change if it’s off.')),Button('Ask Claude',{variant:'secondary',size:'sm',onclick:()=>c3GoalCheck(r)})));}
+    page.append(tr==='number'?btnP('Log progress',()=>logNumberSheet(r)):all||tr==='done'?btnP('Mark achieved',()=>achieveSheet(r)):goalCheckCard2(r));if(r.kind==='goal'&&!r.finished)page.append(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'Honest check'),el('small',{},'When you’ll finish at this pace, and one change if it’s off.')),Button('Ask Claude',{variant:'secondary',size:'sm',onclick:()=>c3GoalCheck(r)})));/* v372 */try{const gc=c4GoalCard(r);if(gc)page.append(gc);}catch(e){}}
   if(tr==='number'&&(r.numLog||[]).length)page.append(goalNumChart(r));
   const fc=forecastCard(r);if(fc)page.append(...fc);
   const L=linkedOf(r),items=[...L.projects.map(x=>[x,'project',`${projectTasks(x).filter(taskDone).length} of ${projectTasks(x).length} tasks`]),...L.habits.map(x=>{const hs=habitStreak(x);return[x,'habit',habitWeekly(x)?weekOf(habitWeek(x,todayK()),x.target||1):hs.n>1?`${hs.n}-${hs.unit} streak`:'Habit'];}),...L.tasks.map(x=>[x,'task',taskDone(x)?'Done':x.date?relDay(x.date):'No date'])];

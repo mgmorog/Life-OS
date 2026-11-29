@@ -85,6 +85,7 @@ function notifyTimes(group,ctx){const s=get.settings(),g=group('When things remi
 
 /* ---------- Data & help › Help, and your personal log ---------- */
 function helpRows(g,ctx){const s=get.settings();
+  /* v372 */g.append(setRow('How do I…?','Ask Claude, answered from the app’s own guides',null,c4HelpAsk));
   g.append(setRow('Things to ask Claude',`${CX_ASKS.length} ready-made asks to copy`,null,()=>App.go('setpage',{id:'asks'})));
   g.append(setRow('Suggest an idea','Sent to the weekly Claude Code session, which builds it on a branch for you to approve',null,()=>askFields({title:'Suggest an idea',addLabel:'Send',fields:[F('t','What would make Life OS better?','area')],D:{t:''},save:D=>{const t=String(D.t||'').trim();if(!t)return;create('featurereq',{text:t.slice(0,2000),status:'new',ver:APP_VER});toast('Sent. The next weekly session will pick it up.',null,'Undo',{force:true});}})));
   {const fr=get.all('featurereq');if(fr.length)g.append(setRow('Your ideas',`${fr.filter(x=>x.status==='new').length} waiting · ${fr.filter(x=>x.status!=='new').length} picked up`,null,()=>openSheet({title:'Your ideas',left:{label:'Close'},build:b=>b.append(el('div',{class:'list'},fr.sort((a,b2)=>b2.createdAt-a.createdAt).map(x=>Row({as:'div'},el('span',{class:'grow'},el('b',{style:'font-weight:500;white-space:pre-wrap'},x.text),el('small',{},`${x.status==='new'?'Waiting':x.status} · ${relDay(k(new Date(x.createdAt)))}${x.pr?` · ${x.pr}`:''}`))))))})));}

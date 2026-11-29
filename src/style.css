@@ -4990,3 +4990,24 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--tabbar-h,84px) + 80px)}
 .capchip.c3chip{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--selected);color:var(--action-text);font:inherit;font-weight:500}
 .bwhy{display:block;margin-top:2px;font-size:11.5px;color:var(--action-text);text-decoration:underline;text-underline-offset:2px}
 .c3jp{display:inline-flex;margin-bottom:var(--s2)}
+
+/* ---------- v372 · Claude, round 2 ---------- */
+.c4explain{display:flex;gap:var(--s2);align-items:flex-start;margin:var(--s3) 0 0;font-size:var(--fs-small);line-height:1.45;color:var(--text-2);animation:c4fade .5s var(--ease,ease) both}
+.c4explain .c3spark{flex:none;margin-top:2px}
+@keyframes c4fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.c4why{flex:none;border:0;background:var(--surface-sunk,#f2f5f2);color:var(--accent,#2f7a4a);font:inherit;font-size:var(--fs-small);padding:4px 10px;border-radius:999px;margin-right:var(--s1);cursor:pointer}
+.c4tb{color:var(--accent,#2f7a4a)}
+.c4odd .row .btn,.c4odd .row button{flex:none}
+.c4vlog{display:flex;flex-direction:column;gap:var(--s2);max-height:44vh;overflow:auto;padding:var(--s2) 0 var(--s3)}
+.c4v{max-width:84%;padding:9px 12px;border-radius:16px;font-size:var(--fs-body,15px);line-height:1.4}
+.c4v.me{align-self:flex-end;background:var(--accent,#2f7a4a);color:#fff}
+.c4v.cl{align-self:flex-start;background:var(--surface-sunk,#f2f5f2);color:var(--text)}
+.c4vbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0}
+.c4orb{flex:none;width:64px;height:64px;aspect-ratio:1;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent,#2f7a4a);color:#fff;box-shadow:0 0 0 0 rgba(47,122,74,.25);transition:box-shadow .6s ease,transform .3s ease;cursor:pointer}
+.c4orb.on{box-shadow:0 0 0 10px rgba(47,122,74,.14);animation:c4breathe 2.4s ease-in-out infinite}
+.c4orb.think{opacity:.7}
+@keyframes c4breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.c4vin{width:100%;min-height:var(--size-44,44px);border:1px solid var(--border);border-radius:var(--r-row,12px);padding:0 var(--s3);background:var(--surface-raised,#fff);color:var(--text);font:inherit}
+@media (prefers-reduced-motion:reduce){.c4orb.on,.c4explain{animation:none}}
+.c4bar{display:inline-flex;align-self:flex-start;width:auto;max-width:max-content;align-items:center;gap:6px;margin:0 0 var(--s3) var(--s1);padding:6px 12px 6px 8px;border:0;border-radius:999px;background:var(--surface-raised,#fff);color:var(--accent,#2f7a4a);font:inherit;font-size:var(--fs-small);box-shadow:0 0 0 1px var(--border);cursor:pointer;transition:transform .2s ease}
+.c4bar:active{transform:scale(.97)}

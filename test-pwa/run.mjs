@@ -155,7 +155,18 @@ try {
    r = await fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'Book the dentist', note: 'from a Shortcut' }) });
    ok('a Shortcut adds an idea', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Book the dentist'));
    r = await fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: 'Fwd: Invoice', text: 'Pay by Friday' }) });
-   ok('a forwarded email adds an idea', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Fwd: Invoice' && x.data.via === 'email'));
+   ok('a forwarded email adds an idea', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Invoice' && x.data.via === 'email'));
+  // v372 · Postmark inbound: the key rides in MailboxHash, the full thread in TextBody
+  r = await fetch(BASE + '/api/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ Subject: 'Re: Lease', TextBody: 'Can you send the signed lease by Friday?\n\n> On Mon, Sam wrote: walkthrough on the 12th', FromFull: { Email: 'me@example.com' }, MailboxHash: key, OriginalRecipient: 'abc+' + key + '@inbound.postmarkapp.com' }) });
+  ok('a Postmark email finds its owner by the + address', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Lease' && /walkthrough/.test(x.data.notes) && x.data.mail && x.data.mail.from === 'me@example.com'));
+  { const st = S.T.records.find(x => x.id === 'settings' && x.data && x.data.inboxKey === key); st.data.mailFrom = ['me@example.com'];
+    const n0 = S.T.records.filter(x => x.data && x.data.kind === 'idea').length;
+    r = await fetch(BASE + '/api/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ Subject: 'Win a prize', TextBody: 'spam', FromFull: { Email: 'spam@bad.example' }, MailboxHash: key }) });
+    ok('email from an unlisted sender is dropped quietly', r.status === 200 && S.T.records.filter(x => x.data && x.data.kind === 'idea').length === n0);
+    st.data.mailFrom = []; }
+  process.env.INBOX_EMAIL = 'abc123@inbound.postmarkapp.com';
+  r = await fetch(BASE + '/api/inbox?key=' + key + '&what=email'); { const j = await r.json(); ok('the app can show your email address', j.email === 'abc123+' + key + '@inbound.postmarkapp.com', j); }
+  delete process.env.INBOX_EMAIL;
    r = await fetch(BASE + '/api/inbox?key=' + key);
    ok('Siri can read what’s on today', r.status === 200 && /today|Nothing left/.test(await r.text()));
    const hid = await A.page.evaluate(() => { const L = window.__lifeos; const h = L.create('habit', { title: 'Shared walk', target: 5, logs: {} }); h.shareToken = 'ef'.repeat(18); L.put(h); return h.id; });

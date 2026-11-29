@@ -13,7 +13,7 @@ function ringsDrawIn(root,key){if(!motionOK()||RINGS_SEEN.has(key))return;RINGS_
   requestAnimationFrame(()=>requestAnimationFrame(()=>R.forEach(n=>{if(n.dataset.pv){n.style.setProperty(n.dataset.pn,n.dataset.pv);delete n.dataset.pv;}})));}
 /* a quiet sign when you're offline */
 function offlineDot(root){try{if(App.state.view!=='today')return;const h=root.querySelector('.page h1');if(!h||h.querySelector('.offdot'))return;const n=typeof dirty!=='undefined'?dirty.size+deleted.size:0;if(navigator.onLine!==false&&!(n&&store.mode==='synced'&&navigator.onLine===false))return;h.append(el('button',{class:'offdot','aria-label':`Offline${n?`, ${n} changes waiting`:''}`,onclick:e=>{e.stopPropagation();toast(`Offline${n?` · ${n} change${n===1?'':'s'} waiting to sync`:' · changes are saved on this phone'}`,null,null,{force:true});}}));}catch(e){}}
-function polishAfter(root,S){try{ringsDrawIn(root,S.view+'|'+JSON.stringify(S.params||{}));}catch(e){}offlineDot(root);}
+function polishAfter(root,S){try{ringsDrawIn(root,S.view+'|'+JSON.stringify(S.params||{}));}catch(e){}offlineDot(root);/* v372 · one line under each chart */try{if((S.view==='insights'||S.view==='mydash')&&typeof c4ChartLines==='function')setTimeout(()=>c4ChartLines(root,S.view==='mydash'?'dashboard':'Insights'),400);}catch(e){}}
 /* one look for empty pages: a circle icon, a line, one button */
 const EMPTY_IC={Tasks:'task',Habits:'habit',Goals:'target',Projects:'project',Lists:'list',Inbox:'inbox',Routines:'routine'};
 function emptyLook(t,s,{icon=null,action=null}={}){const ic0=icon||EMPTY_IC[(App.state.view||'').replace(/^./,c=>c.toUpperCase())]||'check';const inp=document.querySelector('#view .page input');

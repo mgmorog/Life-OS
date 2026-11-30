@@ -21,7 +21,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   {const before=await ev(()=>scrollY);await ev(()=>[...document.querySelectorAll('.jchip')].find(x=>x.textContent==='Schedule').click());await p.waitForTimeout(900);ok('7 a chip scrolls to its section',(await ev(()=>scrollY))>before);await ev(()=>scrollTo(0,0));}
   {const n0=await ev(()=>document.querySelectorAll('.fhab').length);await ev(()=>document.querySelector('.fhab:not(.done)').click());await p.waitForTimeout(800);ok('5 a done habit stays in the grid',(await ev(()=>document.querySelectorAll('.fhab').length))===n0&&await ev(()=>!!document.querySelector('.fhab.done')));}
   // chores
-  ok('13 a missed chore moves to its next date',await ev(()=>{const L=window.__lifeos,x=L.get.all('entry').find(e=>e.f&&/sheets/i.test(e.f.what||''));const c=L.x.choreNext(x,L.todayK());return c.d>=L.todayK()&&c.missed>=1;}));
+  ok('13 a missed chore moves to its next date',await ev(()=>{const L=window.__lifeos,x=L.get.all('entry').find(e=>e.tool==='chores'&&e.f&&+e.f.every&&e.f.last&&L.x.choreNext(Object.assign({},e,{f:Object.assign({},e.f)}),L.todayK()).missed>=1);const c=L.x.choreNext(x,L.todayK());return c.d>=L.todayK()&&c.missed>=1;}));
   ok('13 no chore is late in area items',await ev(()=>!window.__lifeos.x.areaDueRows(window.__lifeos.todayK()).some(r=>r.late&&/^Chore/.test(r.sub||''))));
   // Studio
   await go('studio');

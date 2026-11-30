@@ -58,7 +58,7 @@ function SearchField({placeholder='Search',value='',onInput=null,id=null,label=n
   inp.addEventListener('input',fire);
   inp.addEventListener('keydown',e=>{if(e.key==='Escape'&&inp.value){e.preventDefault();e.stopPropagation();inp.value='';fire();}else if(e.key==='Enter'&&onEnter){onEnter(inp.value);}});
   x.addEventListener('click',e=>{e.preventDefault();inp.value='';fire();inp.focus();});
-  const w=el('label',{class:['sfield',cls].filter(Boolean).join(' ')},el('span',{class:'sfic',html:ic('search',IC.md)}),inp,x);w.input=inp;return w;
+  const w=el('label',{class:['sfield',cls].filter(Boolean).join(' ')},el('span',{class:'sfic',html:ic('search',IC.md)}),inp,x);w.input=inp;w.clear=x;return w;
 }
 /* a sideways row of filter pills: counts in one place, a soft fade at the edge, and an optional memory */
 function FilterRow(options,value,onChange,{multi=false,key=null,cls='',extra=null}={}){

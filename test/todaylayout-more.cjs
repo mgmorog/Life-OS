@@ -288,7 +288,12 @@ global.__todayMore.push(async({ev,ok,today})=>{
   await today();
   const txt=await ev(()=>{const c=document.querySelector('[data-tk="m:Finances|income"]');return c?c.innerText:'';});
   ok('v374 Income card on Today shows the next payday in 5 days',/Next payday/.test(txt)&&/\b5\b/.test(txt)&&/\$5,000/.test(txt),txt.slice(0,120));
-  ok('v374 a subscription with a renewal day counts in the pay period',/Test sub/.test(txt),txt.slice(0,200));
+  /* the card lists only the next three bills, so early-month bills can push the sub off the list: then check the total drops by $12 without it */
+  let counted=/Test sub/.test(txt);
+  if(!counted){const due=s=>{const m=/\$([\d,]+) still due/.exec(s);return m?+m[1].replace(/,/g,''):null;},d1=due(txt);
+    await ev(id=>window.__lifeos.remove(id),ids[1]);await today();
+    const t2=await ev(()=>{const c=document.querySelector('[data-tk="m:Finances|income"]');return c?c.innerText:'';});const d2=due(t2);counted=d1!=null&&d2!=null&&d1-d2===12;}
+  ok('v374 a subscription with a renewal day counts in the pay period',counted,txt.slice(0,200));
   await ev(ids=>{const L=window.__lifeos;ids.forEach(i=>L.remove(i));const T=L.t.todayLayout().filter(x=>x.id!=='m:Finances|income');L.t.setTodayLayout(T);},ids);
 });
 /* v376 · Check in sheet: tapping energy again within half an hour replaces it, and sheet titles are sans */

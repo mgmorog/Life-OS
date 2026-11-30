@@ -21,7 +21,7 @@ const Gcal={events:[],status:'off',last:null,msg:'',mcp:null,_byDay:null,
 };
 /* ---------- Settings ---------- */
 const APP_VER=389;
-const WHATS_NEW=['Calmer motion, softer edges and cleaner spacing across the app: menus open from the button you tapped and slip away when you close them, lines blend on every surface, and area colours sit at one even weight.','The task sheet shows the basics first. How long and Deadline wait under More details, and field labels stay put once you type.'];
+const WHATS_NEW=['Tapping a suggested or recent search works again.','Calmer motion, softer edges and cleaner spacing across the app: menus open from the button you tapped and slip away when you close them, lines blend on every surface, and area colours sit at one even weight.','The task sheet shows the basics first. How long and Deadline wait under More details, and field labels stay put once you type.'];
 /* an unread What's new counts as one thing in the Inbox (its badge) until it's opened or dismissed */
 function newVerN(){const s=get.settings();return typeof s.seenVer==='number'&&s.seenVer<APP_VER?1:0;}
 function whatsNewCard(){if(!newVerN())return null;return el('div',{class:'focus-chip wncard'},IconTile(null,{html:ic('star',IC.sm),style:'border-radius:var(--r-row)'}),el('button',{class:'grow small',style:'text-align:left;min-height:var(--size-32)',onclick:()=>{whatsNew();App.refresh();}},`What’s new in Life OS ${APP_VER}`),el('button',{class:'fa',onclick:()=>{whatsNew();App.refresh();}},'See ›'),IconButton('Dismiss',{size:'sm',html:ic('x',IC.xs),onclick:()=>setSettings({seenVer:APP_VER})}));}

@@ -109,7 +109,7 @@ function viewSearch(root){
   const S=App.state;S.q=S.q||'';S.qType=S.qType||'All';
   const page=el('div',{class:'page'});
   const results=el('div',{class:'page',style:'gap:var(--s2)'}),chips=el('div',{class:'fchips'});
-  const scoped=S.qType!=='All'?S.qType.toLowerCase():null;const sf=SearchField({id:'q',placeholder:scoped?`Search ${scoped}`:'Search everything',label:'Search everything',value:S.q,cls:'searchbox',onInput:v=>{S.q=v;draw();settleIn(results);}}),input=sf.input;
+  const scoped=S.qType!=='All'?S.qType.toLowerCase():null;const sf=SearchField({id:'q',placeholder:scoped?`Search ${scoped}`:'Search everything',label:'Search everything',value:S.q,cls:'searchbox',onInput:v=>{S.q=v;draw();settleIn(results);}}),input=sf.input,clr=sf.clear;
   page.append(el('div',{style:'display:flex;align-items:center;gap:var(--s3)'},sf,Button('Cancel',{variant:'link',onclick:()=>searchShrink(()=>{S.q='';S.qType='All';App.back('more');})})),chips,results);
   const hl=(t,q)=>{const i=t.toLowerCase().indexOf(q);if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length));};
   const draw=()=>{const q=S.q.trim().toLowerCase();chips.innerHTML='';results.innerHTML='';

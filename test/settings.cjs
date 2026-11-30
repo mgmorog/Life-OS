@@ -212,5 +212,12 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
    await p.evaluate(()=>{document.querySelectorAll('.sheet,.menu').forEach(x=>x.remove());const b=document.querySelector('#view [aria-label="Spending options"]');const r=b.getBoundingClientRect();b.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+5,clientY:r.bottom}));});await p.waitForTimeout(300);
    ok('v357 Spending offers Scan a receipt',await p.evaluate(()=>[...document.querySelectorAll('[role=menuitem]')].some(m=>m.textContent.trim()==='Scan a receipt')));
    await p.keyboard.press('Escape');await p.waitForTimeout(200);
+   /* health 2026-11-30 · tapping a Try chip or a recent search threw "clr is not defined" */
+   {await go('search');const e0=errs.length;await p.fill('#q','');await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('.trychips .chip').click());await p.waitForTimeout(400);
+    ok('v381 a Try chip fills the search and shows Clear',errs.length===e0&&await p.evaluate(()=>!!document.querySelector('#q').value&&!document.querySelector('.searchbox .sfclear').hidden),errs.slice(e0));
+    await p.evaluate(()=>{const i=document.querySelector('#q');i.value='';i.dispatchEvent(new Event('input'));});await p.waitForTimeout(300);
+    const hasRecent=await p.evaluate(()=>/Recent/.test(document.querySelector('#view').innerText));
+    if(hasRecent){await p.evaluate(()=>document.querySelector('#view .list button.grow').click());await p.waitForTimeout(400);}
+    ok('v381 a recent search opens without an error',errs.length===e0,errs.slice(e0));}
    await p.evaluate(()=>window.__lifeos.App.go('setpage',{id:'data'}));await p.waitForTimeout(400);ok('v357 import mentions Things and Reminders (Settings › Data since v387)',/Things, Reminders/.test(await p.evaluate(()=>document.querySelector('#view').innerText)));}
   ok('no page errors',!errs.length,errs);await b.close();process.exit(fails?1:0);})();

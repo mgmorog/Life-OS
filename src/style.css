@@ -5059,3 +5059,10 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--tabbar-h,84px) + 80px)}
 .paystats .short b{color:var(--overdue)}
 .paycard .abfb{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
 .paycard .abfb .btn{white-space:nowrap}
+/* ---------- v375 · check-in circles use the circle tokens and carry an icon ---------- */
+.cichips.circ .cichip:has(.cicon)::before{display:none}
+.cicon{width:var(--circle);height:var(--circle);flex:none;border-radius:var(--r-full);background:var(--circle-bg);color:var(--circle-fg);display:grid;place-items:center;transition:background var(--dur-fast),color var(--dur-fast),transform var(--dur-base) var(--spring)}
+.cicon b{font-size:var(--fs-headline);font-weight:var(--fw-strong)}
+.cichips.circ .cichip.on .cicon{background:var(--action);color:var(--on-accent);transform:scale(1.06)}
+.cichips.circ .cichip:active .cicon{transform:scale(var(--press-fab))}
+.cichips.circ .cichip:has(.cil.sr){gap:0!important}

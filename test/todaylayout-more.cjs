@@ -276,7 +276,8 @@ global.__todayMore.push(async({ev,ok,today})=>{
 global.__todayMore.push(async({ev,ok,today})=>{
   await ev(()=>{const L=window.__lifeos;L.remove('day-'+L.todayK());L.t.setSettings({trkCard:true,trk:{}});});await today();
   ok('v373 check-in scales run worse to better',await ev(()=>{const first={'How are you today?':'Rough','Stress today':'High','Energy right now':'Low'};return [...document.querySelectorAll('#view .cicard .cirow')].every(r=>{const q=(r.querySelector('.ciq')||{}).textContent,c=r.querySelector('.cichip');return !first[q]||(c&&c.textContent.trim()===first[q]);});}));
-  ok('v373 check-in circles are circles',await ev(()=>[...document.querySelectorAll('#view .cichips.circ .cichip')].every(c=>{const s=getComputedStyle(c,'::before');return s.width===s.height;})));
+  ok('v373 check-in circles are circles',await ev(()=>[...document.querySelectorAll('#view .cichips.circ .cicon')].every(c=>{const r=c.getBoundingClientRect();return r.width>0&&Math.abs(r.width-r.height)<0.5;})));
+  ok('v375 every check-in option has an icon',await ev(()=>[...document.querySelectorAll('#view .cichips.circ .cichip')].every(c=>{const i=c.querySelector('.cicon');return i&&(i.querySelector('svg')||i.querySelector('b'));})));
 });
 /* v374 · paydays: the Income card on Today shows the next payday and what's due before it */
 global.__todayMore.push(async({ev,ok,today})=>{

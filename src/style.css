@@ -5035,25 +5035,21 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--tabbar-h,84px) + 80px)}
 /* Check in: room above the circles, labels close below them */
 .cicard .cirow{gap:var(--s3)}
 .cichips.circ{margin-top:0!important;justify-content:space-around}
-.cichips.circ .cichip{gap:6px!important;font-size:var(--fs-small)!important;line-height:1.3!important;min-height:var(--ctl)!important;max-width:72px}
-.cichips.circ .cichip::before{width:var(--ctl);height:var(--ctl);background:var(--card);box-shadow:inset 0 0 0 var(--ring,1.5px) var(--line-strong)}
-.cichips.circ .cichip.on::before{box-shadow:none;background:var(--action) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
+.cichips.circ .cichip{gap:var(--s1)!important;font-size:var(--fs-small)!important;line-height:var(--lh-ui)!important;min-height:var(--ctl)!important;max-width:calc(var(--circle) + var(--s6))}
 /* Tomorrow: even spacing inside the card */
 .card.res.pe{display:grid;gap:var(--s2)}
-.cichips.circ .cichip::before{transform:none!important;top:auto}
-.cichips.circ .cichip.on::before{transform:scale(1.06)!important}
 .cichips.circ .cichip.on{background:none!important;box-shadow:none!important}
 /* ---------- v374 · paydays ---------- */
 .paycard{display:grid;gap:var(--s3)}
 .payhd{display:flex;align-items:center;gap:var(--s3)}
-.payhd .grow{display:grid;gap:2px;min-width:0}
+.payhd .grow{display:grid;gap:var(--nudge);min-width:0}
 .payhd .lbl{font-size:var(--fs-small);color:var(--text-muted)}
-.payd{font-family:var(--serif,Newsreader,Georgia,serif);font-weight:400;font-size:var(--fs-xl);line-height:1.15}
+.payd{font-family:var(--display);font-weight:var(--fw-regular);font-size:var(--fs-xl);line-height:var(--lh-tight)}
 .payhd small{color:var(--text-muted);font-size:var(--fs-small)}
 .paycard .slabel{margin-top:var(--s1)}
 .paycard p{margin:0}
 .paystats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);padding:var(--s3) 0;border-block:var(--hairline) solid var(--line-2)}
-.paystats>div{display:grid;gap:2px}
+.paystats>div{display:grid;gap:var(--nudge)}
 .paystats b{font-size:var(--fs-headline);font-weight:var(--fw-strong)}
 .paystats small{font-size:var(--fs-small);color:var(--text-muted)}
 .paystats .short b{color:var(--overdue)}
@@ -5063,6 +5059,13 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--tabbar-h,84px) + 80px)}
 .cichips.circ .cichip:has(.cicon)::before{display:none}
 .cicon{width:var(--circle);height:var(--circle);flex:none;border-radius:var(--r-full);background:var(--circle-bg);color:var(--circle-fg);display:grid;place-items:center;transition:background var(--dur-fast),color var(--dur-fast),transform var(--dur-base) var(--spring)}
 .cicon b{font-size:var(--fs-headline);font-weight:var(--fw-strong)}
-.cichips.circ .cichip.on .cicon{background:var(--action);color:var(--on-accent);transform:scale(1.06)}
+.cichips.circ .cichip.on .cicon{background:var(--action);color:var(--on-accent);transform:scale(var(--pop))}
 .cichips.circ .cichip:active .cicon{transform:scale(var(--press-fab))}
 .cichips.circ .cichip:has(.cil.sr){gap:0!important}
+/* ---------- v376 · sheets and Check in, on the tokens ---------- */
+/* sheet titles are sans, like the design system says: serif is for page titles and big numbers */
+.shead h2{font-family:var(--body);font-size:var(--fs-title);font-weight:var(--fw-medium);line-height:var(--lh-ui)}
+/* the bed and wake times are plain chips: chip fill, no outline */
+.chip.cichip.tm,.li .cichips>button.chip.cichip.tm:not([aria-pressed]){height:var(--chip-h,36px);min-height:var(--chip-h,36px);padding:0 var(--s4);background:var(--chip-bg);border:0;box-shadow:none;color:var(--text);font-size:var(--fs-label);font-weight:var(--fw-medium);border-radius:var(--r-full)}
+.chip.cichip.tm::before{display:none}
+.cilog{display:block;margin-top:var(--s2);font-size:var(--fs-small);color:var(--text-faint);line-height:var(--lh-ui)}

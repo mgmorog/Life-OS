@@ -291,3 +291,12 @@ global.__todayMore.push(async({ev,ok,today})=>{
   ok('v374 a subscription with a renewal day counts in the pay period',/Test sub/.test(txt),txt.slice(0,200));
   await ev(ids=>{const L=window.__lifeos;ids.forEach(i=>L.remove(i));const T=L.t.todayLayout().filter(x=>x.id!=='m:Finances|income');L.t.setTodayLayout(T);},ids);
 });
+/* v376 · Check in sheet: tapping energy again within half an hour replaces it, and sheet titles are sans */
+global.__todayMore.push(async({ev,ok,W})=>{
+  await ev(()=>{const L=window.__lifeos;L.remove('day-'+L.todayK());L.t.ciEditSheet(L.todayK());});await W(600);
+  for(let i=0;i<3;i++){await ev(()=>{const e=document.querySelectorAll('.sheet .cichips.circ .cichip');e[1]&&e[1].click();});await W(400);}
+  const log=await ev(()=>{const c=document.querySelector('.sheet .cilog');return c?c.textContent:'';});
+  ok('v376 energy taps within half an hour log once',(log.match(/ at /g)||[]).length===1,log);
+  ok('v376 sheet titles are set in the body font',await ev(()=>!/Newsreader/.test(getComputedStyle(document.querySelector('.sheet .shead h2')).fontFamily)));
+  await ev(()=>{document.querySelectorAll('.sheet').forEach(s=>s.remove());document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on'));});
+});

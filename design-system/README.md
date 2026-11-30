@@ -52,7 +52,7 @@ Three weights: `fw-regular` 400 for text, `fw-medium` 500 for row titles, labels
 
 Section labels are `fs-small` in `ink-2`, and every section starts `gap-section` (24) below what came before.
 
-Line height: 1.1 for titles, 1.4 for UI, 1.5 for anything you read.
+Line height: 1.1 for titles, 1.25 (`lh-snug`) for short stacked labels like the captions under circles and stats, 1.4 for UI, 1.5 for anything you read.
 
 ## Space and shape
 
@@ -60,7 +60,7 @@ Spacing is a 4-point scale: `s1` 4, `s2` 8, `s3` 12, `s4` 16, `s5` 20, `s6` 24, 
 
 Controls are `ctl-sm` 40, `ctl` 44 and `ctl-lg` 56; rows are `row` 52, or `row-2` 64 with a second line. Progress bars are `track` 4.
 
-Corners are concentric: `r-sheet` 28 for sheets, `r-card` 20 for cards, `r-row` 14 for rows and fields inside cards, `r-inner` 10 for small things inside rows, `r-micro` 6 for bars. Chips are always fully round.
+Corners are concentric: `r-sheet` 28 for sheets, `r-card` 20 for cards, `r-row` 14 for rows and fields inside cards, `r-inner` 10 for small things inside rows, `r-micro` 6 for bars, `r-xs` 4 for the smallest marks (progress bars, calendar pills, tiny tags). Chips are always fully round.
 
 ## Depth, layers and states
 
@@ -88,7 +88,7 @@ Outline icons on a 24px grid, round caps and joins, one scale: `icon-xs` 14, `ic
 - **Sizes** `size-24` … `size-56` (every 4px) for boxes; `ctl*`, `circle`, `chip-h`, `btn-h*` and `field-h` point at them. Small marks use `dot-sm` 6, `dot` 8, `dot-lg` 10; photo tiles `thumb` 84.
 - **Lines** `hairline` 1, `ring` 1.5, `ring-strong` 2, `mark` 3; `nudge` 2 for tiny offsets.
 - **Icons** are drawn by name (`icon-xs` … `icon-xl`, `icon-hero` 40) with three strokes: `stroke` 1.8, `stroke-sm` 2.2 for icons 16 and under, `stroke-check` 2.8.
-- **Big numbers** `fs-hero` 56 and `fs-jumbo` 88 (the focus clock).
+- **Big numbers** `fs-hero` 56 and `fs-jumbo` 88 (the focus clock). **Grid text** `fs-grid` 9 is the one size below `fs-micro`, only for dense calendar and year grids where nothing larger fits.
 - **Shadows** share one `shadow-ink`; `e-glow` for the Top 3 card, `ring-on-dark` for white rings on green; blurs `blur-bar` and `blur-soft`.
 - **Tints** come from the sage ramp, plus `red-tint` and `focus-ring`; on green, `on-dark`, `on-dark-muted`, `on-dark-faint`.
 - **Motion** adds `dur-celebrate` 1.1s, `dur-celebrate-long` 3.5s, `dur-linger` 2s, `dur-toast` 2s, `dur-toast-undo` 4.5s, loops `dur-pulse`, `dur-shimmer`, `dur-breathe`, and `press-fab` .92, `pop` 1.08. Code reads all of them through `MOT`.

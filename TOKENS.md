@@ -219,6 +219,7 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--label-case` | `none` |  |
 | `--lh-solid` | `1` |  |
 | `--lh-tight` | `1.1` |  |
+| `--lh-snug` | `1.25` |  |
 | `--lh-ui` | `1.4` |  |
 | `--lh-read` | `1.5` |  |
 | `--display` | `"Newsreader","Iowan Old Style",Palatino,Georgia,serif` |  |
@@ -251,6 +252,7 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--r-row` | `14px` |  |
 | `--r-inner` | `10px` |  |
 | `--r-micro` | `6px` |  |
+| `--r-xs` | `4px` |  |
 | `--r-chip` | `var(--r-full)` | `999px` |
 
 ## Size
@@ -360,6 +362,7 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--nudge` | `2px` |  |
 | `--fs-hero` | `56px` |  |
 | `--fs-jumbo` | `88px` |  |
+| `--fs-grid` | `9px` |  |
 | `--dur-celebrate` | `1.1s` |  |
 | `--dur-celebrate-long` | `3.5s` |  |
 | `--dur-linger` | `2s` |  |

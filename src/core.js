@@ -99,7 +99,7 @@ function QuickAdd({placeholder='Add',onAdd,parse=true,id=null,base=null,value=''
   const row=el('label',{class:['qadd-row',cls].filter(Boolean).join(' ')},el('span',{class:'pplus',html:ic('plus',IC.xs)}),inp);row.input=inp;return row;
 }
 function IconTile(icon,{size='md',tone=null,html=null,cls='',style=null,...rest}={}){
-  const px={sm:14,md:18,lg:24}[size]||18;
+  const px={sm:14,md:20,lg:24}[size]||20;
   return el('span',{...rest,class:['itile',size,cls].filter(Boolean).join(' '),style:[tone?`--c:${tone}`:'',style||''].filter(Boolean).join(';')||null,html:html!=null?html:(icon?ic(icon,px,1.9):'')});
 }
 /* a stepper that updates as you tap, repeats while held, and says its value */

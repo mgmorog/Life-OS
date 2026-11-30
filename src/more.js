@@ -3,7 +3,7 @@ const PLACES={
  inbox:{n:'Inbox',i:'inbox',g:'organize'},tasks:{n:'Tasks',i:'task',g:'organize'},habits:{n:'Habits',i:'habit',g:'organize'},routines:{n:'Routines',i:'routine',g:'organize'},projects:{n:'Projects',i:'project',g:'organize'},goals:{n:'Goals',i:'target',g:'organize'},lists:{n:'Lists',i:'list',g:'organize'},done:{n:'Done',i:'check',g:'organize'},
  photos:{n:'Photos',i:'image'},trash:{n:'Recently deleted',i:'trash'},
  reviews:{n:'Reviews',i:'clip',g:'reflect'},insights:{n:'Insights',i:'chart',g:'reflect'},discover:{n:'Discover',i:'compass'},tools:{n:'Tools & Resources',i:'books'},archive:{n:'Archive',i:'archive'},areas:{n:'Life areas',i:'leaf'},
- today:{n:'Today',i:'sun'},studio:{n:'Studio',i:'layers'},calendar:{n:'Calendar',i:'cal'},views:{n:'Views',i:'grid'},noticed:{n:'Noticed',i:'spark'},reports:{n:'Reports',i:'chart'},trackers:{n:'Trackers',i:'heart'},mydash:{n:'My dashboard',i:'grid'},year:{n:'Year at a glance',i:'cal'},goalsboard:{n:'Goals overview',i:'target'},
+ today:{n:'Today',i:'sun'},studio:{n:'Studio',i:'layers'},calendar:{n:'Calendar',i:'cal'},views:{n:'Views',i:'grid'},noticed:{n:'Noticed',i:'spark'},reports:{n:'Reports',i:'chart'},trackers:{n:'Trackers',i:'heart'},mydash:{n:'My dashboard',i:'shapes'},year:{n:'Year at a glance',i:'cal'},goalsboard:{n:'Goals overview',i:'target'},
 };
 /* v325 · the page you came from, even when it's the same kind of page */
 function sameSpot(a,b){if(!a||!b||a.view!==b.view)return false;try{return JSON.stringify(a.params||{})===JSON.stringify(b.params||{});}catch(e){return true;}}
@@ -52,10 +52,11 @@ function viewMore(root){
   const place=id=>id==='reviews'?(()=>{const nr=nextReviewLine();return row(PLACES[id].i,PLACES[id].n,(nr&&nr[0])||(rwBadgeDot()?'New badge':null),()=>App.go(id),nr&&nr[1]?'duenow':null);})():row(PLACES[id].i,PLACES[id].n,null,()=>App.go(id));
   /* anything pinned above isn't listed a second time below */
   const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','projects','lists','views','reports','trackers','mydash','year','noticed','done','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
-  mark('plan');if(planL.length)page.append(SectionLabel('Plan'),el('div',{class:'list'},planL.map(place)));
-  mark('saved');page.append(SectionLabel('Saved'),el('div',{class:'list'},row('image','Photos',null,()=>App.go('photos')),row('archive','Archive',null,()=>App.go('archive')),row('share','Import tasks','From Todoist, TickTick, Things, Reminders or a pasted list',importTasksSheet)));
+  /* v373 · Plan splits into what you plan, what you look back on, and your numbers */
+  mark('plan');[['Plan',['inbox','tasks','habits','goals','routines','projects','lists','views']],['Review',['reviews','done','noticed','year']],['Insights',['reports','trackers','mydash']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list'},L.map(place)));});
+  mark('saved');page.append(SectionLabel('Saved'),el('div',{class:'list'},row('image','Photos',null,()=>App.go('photos')),row('archive','Archive',null,()=>App.go('archive'))),SectionLabel('Data'),el('div',{class:'list'},row('share','Import tasks','From Todoist, TickTick, Things, Reminders or a pasted list',importTasksSheet),row('trash','Recently deleted',null,()=>App.go('trash'))));
   mark('end');{/* v340 · your order and hidden sections */const kids=[...page.childNodes],order=['pinned','views','areas','plan','saved'],chunk={};order.forEach((id,i)=>{chunk[id]=kids.slice(secAt[id],secAt[order[i+1]||'end']);});const head=kids.slice(0,secAt.pinned);page.replaceChildren(...head,...MS.filter(x=>!x.hidden).flatMap(x=>chunk[x.id]||[]));}
-  page.append(el('div',{class:'morefoot'},Button('Edit this page',{variant:'link',size:'sm',onclick:moreEditSheet}),Button('Recently deleted',{variant:'link',size:'sm',onclick:()=>App.go('trash')})));
+  page.append(el('div',{class:'morefoot'},Button('Edit this page',{variant:'link',size:'sm',onclick:moreEditSheet})));
   root.append(page);
 }
 /* choose a few places and put them in order: used by pins and the bottom bar */

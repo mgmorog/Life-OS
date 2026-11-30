@@ -5011,3 +5011,35 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--tabbar-h,84px) + 80px)}
 @media (prefers-reduced-motion:reduce){.c4orb.on,.c4explain{animation:none}}
 .c4bar{display:inline-flex;align-self:flex-start;width:auto;max-width:max-content;align-items:center;gap:6px;margin:0 0 var(--s3) var(--s1);padding:6px 12px 6px 8px;border:0;border-radius:999px;background:var(--surface-raised,#fff);color:var(--accent,#2f7a4a);font:inherit;font-size:var(--fs-small);box-shadow:0 0 0 1px var(--border);cursor:pointer;transition:transform .2s ease}
 .c4bar:active{transform:scale(.97)}
+
+/* ---------- v373 · layout fixes: Today and More ---------- */
+/* bars are solid once they hold a title, so nothing smears through them */
+@media (width < $bp-desktop){
+  .nav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -1px 0 var(--bar-edge)}
+}
+/* one active tab look on every tab: a soft pill behind a green icon; More's dots stay solid */
+.nav .tab.act .ic{background:var(--tab-on-bg)!important}
+.nav .tab.act{color:var(--action-text)}
+.nav .tab[data-tab="more"] .ic svg,.a-fill .nav .tab[data-tab="more"].act .ic svg{fill:none;fill-opacity:1}
+/* row icons sit plainly, at their own size: circles never ovals, and no tint behind them */
+.list .itile{background:none!important;color:var(--text-muted)!important}
+.list>.li>.itile:first-child{width:var(--row-lead);min-width:var(--row-lead);height:var(--row-lead);margin-left:0}
+.list>.li:has(>.itile:first-child){gap:var(--row-gap)}
+/* dividers start where the text starts */
+.list>.li+.li:has(> .itile:first-child)::before{left:calc(var(--pad) + var(--row-lead) + var(--row-gap))}
+/* a row's second line uses the whole row */
+.list>.li>.grow>small{max-width:none}
+/* Today: the jump chips are part of the header, not a floating strip */
+.jumpbar{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 0 var(--card-edge);padding-block:var(--s2)}
+.jchip{height:var(--chip-h,36px);padding:0 var(--s3)}
+/* Check in: room above the circles, labels close below them */
+.cicard .cirow{gap:var(--s3)}
+.cichips.circ{margin-top:0!important;justify-content:space-around}
+.cichips.circ .cichip{gap:6px!important;font-size:var(--fs-small)!important;line-height:1.3!important;min-height:var(--ctl)!important;max-width:72px}
+.cichips.circ .cichip::before{width:var(--ctl);height:var(--ctl);background:var(--card);box-shadow:inset 0 0 0 var(--ring,1.5px) var(--line-strong)}
+.cichips.circ .cichip.on::before{box-shadow:none;background:var(--action) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
+/* Tomorrow: even spacing inside the card */
+.card.res.pe{display:grid;gap:var(--s2)}
+.cichips.circ .cichip::before{transform:none!important;top:auto}
+.cichips.circ .cichip.on::before{transform:scale(1.06)!important}
+.cichips.circ .cichip.on{background:none!important;box-shadow:none!important}

@@ -272,3 +272,9 @@ global.__todayMore.push(async({ev,ok,today})=>{
   ok('v369 no tomorrow card before shutdown',await ev(()=>!document.querySelector('#view .tmcard')));
   ok('v369 week strip days are drop targets',await ev(()=>document.querySelectorAll('#week-strip button[data-dk]').length>=7));
 });
+/* v373 · Check in scales all run worse → better, and their circles are round */
+global.__todayMore.push(async({ev,ok,today})=>{
+  await ev(()=>{const L=window.__lifeos;L.remove('day-'+L.todayK());L.t.setSettings({trkCard:true,trk:{}});});await today();
+  ok('v373 check-in scales run worse to better',await ev(()=>{const first={'How are you today?':'Rough','Stress today':'High','Energy right now':'Low'};return [...document.querySelectorAll('#view .cicard .cirow')].every(r=>{const q=(r.querySelector('.ciq')||{}).textContent,c=r.querySelector('.cichip');return !first[q]||(c&&c.textContent.trim()===first[q]);});}));
+  ok('v373 check-in circles are circles',await ev(()=>[...document.querySelectorAll('#view .cichips.circ .cichip')].every(c=>{const s=getComputedStyle(c,'::before');return s.width===s.height;})));
+});

@@ -169,7 +169,7 @@ function viewArea(root,name){
   if(!name){viewAreas(root);return;}
   markGs('area');
   if(name==='Health')viewHealth(root);else if(name==='Travel')viewTravel(root);else if(DASH_SPECS[name])viewDash(root,name);else viewDashPlain(root,name);
-  /* v369 · three numbers for this week, pause and color */try{const pg0=root.querySelector('.page'),h0=pg0&&pg0.querySelector('.pghead,.pagehead,header,h1');const nums=areaNumbers(name);if(pg0){const anchor=h0?(h0.closest('.page>*')||h0):null;if(anchor&&anchor.parentElement===pg0)anchor.after(nums);else pg0.prepend(nums);}}catch(e){console.warn(e);}
+  /* v369 · three numbers for this week, pause and color */if(!root.querySelector('.asinv'))try{const pg0=root.querySelector('.page'),h0=pg0&&pg0.querySelector('.pghead,.pagehead,header,h1');const nums=areaNumbers(name);if(pg0){const anchor=h0?(h0.closest('.page>*')||h0):null;if(anchor&&anchor.parentElement===pg0)anchor.after(nums);else pg0.prepend(nums);}}catch(e){console.warn(e);}
   /* v282 · Inbox ideas given this life area wait at the bottom of its page */
   const ideas=get.all('idea').filter(i=>i.area===name&&!(i.snooze&&i.snooze>todayK())),pg=root.querySelector('.page');
   if(ideas.length&&pg)pg.append(SectionLabel(`Ideas · ${ideas.length}`),el('div',{class:'list'},ideas.map(i=>Row({onclick:()=>captureSheet(i)},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},typeof ideaTitle==='function'?ideaTitle(i):i.title),el('small',{},`In Inbox · ${shortAgo(i.createdAt)}`)),RowEnd('chevron')))));

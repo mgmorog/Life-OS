@@ -310,3 +310,18 @@ global.__todayMore.push(async({ev,ok,today,W})=>{
   ok('v377 jump chips stay put while a sheet is open',before[1]===during[1],[before,during]);
   await ev(()=>{const b=document.querySelector('.sheet .shead .l');b&&b.click();});await W(700);
 });
+/* v380 · life area setup: two goals turn on their modules, tuck the rest away, and put daily cards on Today */
+global.__todayMore.push(async({ev,ok,today,W})=>{
+  const snap=await ev(()=>{const s=window.__lifeos.get.settings();return JSON.stringify({hubHidden:s.hubHidden||{},hubShown:s.hubShown||{},areaSetup:s.areaSetup||{},L:window.__lifeos.t.todayLayout()});});
+  await ev(()=>window.__lifeos.t.areaSetupSheet('Health'));await W(600);
+  for(const i of [0,3]){await ev(i=>{const o=document.querySelectorAll('.sheet .asopt');o[i]&&o[i].click();},i);await W(200);}
+  ok('v380 setup allows two goals',await ev(()=>document.querySelectorAll('.sheet .asopt.on').length===2));
+  await ev(()=>document.querySelector('.sheet .asgo').click());await W(400);
+  ok('v380 a detail step asks workouts a week',await ev(()=>/Workouts a week/.test(document.querySelector('.sheet').innerText)));
+  await ev(()=>document.querySelector('.sheet .asgo').click());await W(500);
+  const st=await ev(()=>{const L=window.__lifeos;return{hid:L.hubHidden('Health'),done:(L.get.settings().areaSetup||{}).Health,today:L.t.todayLayout().map(x=>x.id),txt:document.querySelector('.sheet').innerText};});
+  ok('v380 chosen modules on, the rest tucked away',!st.hid.includes('workouts')&&!st.hid.includes('checkin')&&st.hid.includes('meals')&&st.hid.includes('care'),st.hid);
+  ok('v380 daily cards land on Today',st.today.includes('m:Health|workouts')&&st.today.includes('m:Health|checkin'),st.today);
+  ok('v380 the last step says the area is ready',st.done==='done'&&/Health is ready/.test(st.txt));
+  await ev(s=>{const o=JSON.parse(s),L=window.__lifeos;document.querySelectorAll('.sheet').forEach(x=>x.remove());document.querySelectorAll('.scrim').forEach(x=>x.classList.remove('on'));document.documentElement.classList.remove('sheet-up');document.body.style.cssText='';L.t.setSettings({hubHidden:o.hubHidden,hubShown:o.hubShown,areaSetup:o.areaSetup});L.t.setTodayLayout(o.L);},snap);await today();
+});

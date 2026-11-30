@@ -20,8 +20,8 @@ const Gcal={events:[],status:'off',last:null,msg:'',mcp:null,_byDay:null,
   details(e){const ev=e.rec.ev||{},a=e.time!=null?fmtRange(e.time,e.time+e.dur):'All day';openSheet({title:'Calendar event',build:b=>{b.append(Card({as:'div'},el('h2',{style:'margin-top:0'},e.title),el('p',{class:'sub'},a),ev.location?el('p',{class:'sub'},ev.location):null),Caption(ev.src?`This comes from ${ev.src}. Change it there and it updates here.`:'This comes from Google Calendar. Change it there and it updates here.',{as:'p'}),/^https:\/\//.test(ev.htmlLink||'')?el('a',{class:'btn line block',href:ev.htmlLink,target:'_blank',rel:'noopener'},'Open in Google Calendar'):null);}});}
 };
 /* ---------- Settings ---------- */
-const APP_VER=373;
-const WHATS_NEW=['Tidier Today and More: solid top and bottom bars, one look for the active tab, plain row icons with dividers that line up, More split into Plan, Review, Insights, Saved and Data, and Check in circles that all run from worse to better.'];
+const APP_VER=374;
+const WHATS_NEW=['Paydays: add your paycheck with your last or next payday and how often you’re paid, and Income shows when you’ll next be paid, about how much, and every bill and subscription due before then, with what’s left after. Tap Show on Today to keep it on Today.','Subscriptions can have a renewal day, so they land in the right pay period.'];
 /* an unread What's new counts as one thing in the Inbox (its badge) until it's opened or dismissed */
 function newVerN(){const s=get.settings();return typeof s.seenVer==='number'&&s.seenVer<APP_VER?1:0;}
 function whatsNewCard(){if(!newVerN())return null;return el('div',{class:'focus-chip wncard'},IconTile(null,{html:ic('star',IC.sm),style:'border-radius:var(--r-row)'}),el('button',{class:'grow small',style:'text-align:left;min-height:var(--size-32)',onclick:()=>{whatsNew();App.refresh();}},`What’s new in Life OS ${APP_VER}`),el('button',{class:'fa',onclick:()=>{whatsNew();App.refresh();}},'See ›'),IconButton('Dismiss',{size:'sm',html:ic('x',IC.xs),onclick:()=>setSettings({seenVer:APP_VER})}));}

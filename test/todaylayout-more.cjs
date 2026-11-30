@@ -278,3 +278,15 @@ global.__todayMore.push(async({ev,ok,today})=>{
   ok('v373 check-in scales run worse to better',await ev(()=>{const first={'How are you today?':'Rough','Stress today':'High','Energy right now':'Low'};return [...document.querySelectorAll('#view .cicard .cirow')].every(r=>{const q=(r.querySelector('.ciq')||{}).textContent,c=r.querySelector('.cichip');return !first[q]||(c&&c.textContent.trim()===first[q]);});}));
   ok('v373 check-in circles are circles',await ev(()=>[...document.querySelectorAll('#view .cichips.circ .cichip')].every(c=>{const s=getComputedStyle(c,'::before');return s.width===s.height;})));
 });
+/* v374 · paydays: the Income card on Today shows the next payday and what's due before it */
+global.__todayMore.push(async({ev,ok,today})=>{
+  const ids=await ev(()=>{const L=window.__lifeos,d=new Date();d.setDate(d.getDate()+5);const p=n=>String(n).padStart(2,'0'),nx=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+    const a=L.create('entry',{hub:'Finances',tool:'income',f:{t:'source',what:'Test pay',amount:5000,every:'Every 2 weeks',start:nx}});
+    const b=L.create('entry',{hub:'Finances',tool:'bills',f:{t:'sub',what:'Test sub',amount:12,day:new Date(Date.now()+2*864e5).getDate()}});
+    const T=L.t.todayLayout();if(!T.some(x=>x.id==='m:Finances|income')){T.splice(0,0,{id:'m:Finances|income',when:'always'});L.t.setTodayLayout(T);}return[a.id,b.id];});
+  await today();
+  const txt=await ev(()=>{const c=document.querySelector('[data-tk="m:Finances|income"]');return c?c.innerText:'';});
+  ok('v374 Income card on Today shows the next payday in 5 days',/Next payday/.test(txt)&&/\b5\b/.test(txt)&&/\$5,000/.test(txt),txt.slice(0,120));
+  ok('v374 a subscription with a renewal day counts in the pay period',/Test sub/.test(txt),txt.slice(0,200));
+  await ev(ids=>{const L=window.__lifeos;ids.forEach(i=>L.remove(i));const T=L.t.todayLayout().filter(x=>x.id!=='m:Finances|income');L.t.setTodayLayout(T);},ids);
+});

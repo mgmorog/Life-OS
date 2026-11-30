@@ -20,8 +20,8 @@ const Gcal={events:[],status:'off',last:null,msg:'',mcp:null,_byDay:null,
   details(e){const ev=e.rec.ev||{},a=e.time!=null?fmtRange(e.time,e.time+e.dur):'All day';openSheet({title:'Calendar event',build:b=>{b.append(Card({as:'div'},el('h2',{style:'margin-top:0'},e.title),el('p',{class:'sub'},a),ev.location?el('p',{class:'sub'},ev.location):null),Caption(ev.src?`This comes from ${ev.src}. Change it there and it updates here.`:'This comes from Google Calendar. Change it there and it updates here.',{as:'p'}),/^https:\/\//.test(ev.htmlLink||'')?el('a',{class:'btn line block',href:ev.htmlLink,target:'_blank',rel:'noopener'},'Open in Google Calendar'):null);}});}
 };
 /* ---------- Settings ---------- */
-const APP_VER=380;
-const WHATS_NEW=['Every life area now starts with a quick setup: pick what you want help with in plain words, add a detail or two, and only those modules turn on. Daily ones land on Today, and the rest wait under “Add later”.','Already set up? “Change what this area helps with” at the bottom of each area runs it again.'];
+const APP_VER=381;
+const WHATS_NEW=['Tapping a suggested or recent search works again.','Every life area now starts with a quick setup: pick what you want help with in plain words, add a detail or two, and only those modules turn on. Daily ones land on Today, and the rest wait under “Add later”.','Already set up? “Change what this area helps with” at the bottom of each area runs it again.'];
 /* an unread What's new counts as one thing in the Inbox (its badge) until it's opened or dismissed */
 function newVerN(){const s=get.settings();return typeof s.seenVer==='number'&&s.seenVer<APP_VER?1:0;}
 function whatsNewCard(){if(!newVerN())return null;return el('div',{class:'focus-chip wncard'},IconTile(null,{html:ic('star',IC.sm),style:'border-radius:var(--r-row)'}),el('button',{class:'grow small',style:'text-align:left;min-height:var(--size-32)',onclick:()=>{whatsNew();App.refresh();}},`What’s new in Life OS ${APP_VER}`),el('button',{class:'fa',onclick:()=>{whatsNew();App.refresh();}},'See ›'),IconButton('Dismiss',{size:'sm',html:ic('x',IC.xs),onclick:()=>setSettings({seenVer:APP_VER})}));}

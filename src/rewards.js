@@ -60,7 +60,7 @@ function viewDone(root){const S=App.state,tk=todayK(),per=S.donePer||'week';
   /* v369 · by life area (default) or by day */const dby=S.doneBy||'area';page.append(el('div',{class:'chips',style:'margin-bottom:var(--s3)'},[['area','By life area'],['day','By day']].map(([v,l])=>el('button',{class:'chip'+(dby===v?' on':''),'aria-pressed':String(dby===v),onclick:()=>{S.doneBy=v;App.refresh();}},l))));if(dby==='area'){doneByArea(page,items);root.append(page);return;}
   const by=new Map();items.forEach(x=>{if(!by.has(x.d))by.set(x.d,[]);by.get(x.d).push(x);});
   let shown=0;for(const [d,l] of by){if(shown>=300)break;shown+=l.length;
-    page.append(lblRow(d===tk?'Today':relDay(d),String(l.length)),el('div',{class:'list'},l.map(x=>Row({onclick:x.go,cls:'rwdone'},el('span',{class:'tickp on','aria-hidden':'true',html:ic('check',IC.xs)}),el('span',{class:'grow'},el('b',{style:'font-weight:500'},x.title),el('small',{},[x.type,x.area,x.at&&d===k(x.at)?fmtT(x.at.getHours()*60+x.at.getMinutes()):null].filter(Boolean).join(' · ')))))));}
+    page.append(lblRow(d===tk?'Today':relDay(d),String(l.length)),el('div',{class:'list'},l.map(x=>Row({onclick:x.go,cls:'rwdone'},el('span',{class:'tickp on','aria-hidden':'true',html:ic('check',IC.xs)}),el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},x.title),el('small',{},[x.type,x.area,x.at&&d===k(x.at)?fmtT(x.at.getHours()*60+x.at.getMinutes()):null].filter(Boolean).join(' · ')))))));}
   root.append(page);}
 
 /* ---------- personal bests ---------- */
@@ -225,8 +225,8 @@ function rwReviewsSection(page){if(!rwOn())return;const r=rwRec();
     const all=()=>openSheet({title:`Badges · ${got} of ${RW_BADGES.length}`,left:{label:'Close'},build:b=>b.append(el('div',{class:'rwbdg'},order.map(tile)))});
     page.append(SectionLabel('Badges',{count:`${got} of ${RW_BADGES.length}`,action:shown.length<RW_BADGES.length?lnk('See all',all):null}),Card({cls:'rwbds'},el('div',{class:'rwbdg'},shown.map(tile))));
     const fresh=RW_BADGES.filter(b=>r.badges[b[0]]&&!r.seen[b[0]]);if(fresh.length)setTimeout(()=>{const q=rwRec();fresh.forEach(b=>q.seen[b[0]]=1);put(q,{silent:true});},1500);}
-  if(rwOn('rwBests')){const rows=Object.entries(r.bests).filter(([key,v])=>RW_BEST_L[key]&&v.v>=(RW_BEST_MIN[key]||1)).map(([key,v])=>Row({as:'div'},el('span',{class:'grow'},el('b',{style:'font-weight:500'},RW_BEST_L[key]),el('small',{},relDay(v.d)==='Today'?'Today':fmtMD(v.d))),el('b',{class:'tnum'},key==='weekScore'?`${v.v}%`:String(v.v))));
-    const hs=get.all('habit').map(h=>[h,rwHabitBest(h),habitStreak(h).unit]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,n,u])=>Row({as:'div'},el('span',{class:'grow'},el('b',{style:'font-weight:500'},`${h.title} streak`),el('small',{},'Longest run')),el('b',{class:'tnum'},`${n} ${u==='week'?'wk':'d'}`)));
+  if(rwOn('rwBests')){const rows=Object.entries(r.bests).filter(([key,v])=>RW_BEST_L[key]&&v.v>=(RW_BEST_MIN[key]||1)).map(([key,v])=>Row({as:'div'},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},RW_BEST_L[key]),el('small',{},relDay(v.d)==='Today'?'Today':fmtMD(v.d))),el('b',{class:'tnum'},key==='weekScore'?`${v.v}%`:String(v.v))));
+    const hs=get.all('habit').map(h=>[h,rwHabitBest(h),habitStreak(h).unit]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,n,u])=>Row({as:'div'},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},`${h.title} streak`),el('small',{},'Longest run')),el('b',{class:'tnum'},`${n} ${u==='week'?'wk':'d'}`)));
     if(rows.length||hs.length)page.append(SectionLabel('Personal bests'),el('div',{class:'list'},...rows,...hs));}}
 const rwBadgeDot=()=>{if(!rwOn('rwBadges'))return false;const r=get.id('rewards');return !!r&&RW_BADGES.some(b=>(r.badges||{})[b[0]]&&!(r.seen||{})[b[0]]);};
 
@@ -274,7 +274,7 @@ function rwSettings(page,ctx){const s=get.settings(),r=rwRec();
     gp.append(setRow('Badges and personal bests',`${got} of ${RW_BADGES.length} badges · ${pals} of ${RW_PALS.length} palettes`,null,()=>openSheet({title:'Badges and personal bests',left:{label:'Close'},build:b=>{rwReviewsSection(b);if(!b.childElementCount)b.append(Caption('Badges and personal bests are turned off below.',{as:'p'}));}})));}
   const K=Object.fromEntries(RW_KEYS.map(x=>[x[0],x])),grp=(t,keys)=>{const g=el('div',{class:'list'});page.append(SectionLabel(t),g);keys.forEach(k=>{const[key,l,sub]=K[k];setToggle(ctx,g,null,l,sub,s[key]!==false,v=>setSettings({[key]:v}));});return g;};
   const gh=grp('Habits',['rwStreaks','rwFreeze']);
-  if(s.rwFreeze!==false){gh.append(condRow(Row({as:'div'},el('span',{class:'grow'},el('b',{style:'font-weight:500'},'Freezes saved'),el('small',{},`You can hold ${RW_FRZ_MAX}. ${r.frz.used?`Used ${r.frz.used} so far.`:'Each covers one missed day or week.'}`)),el('b',{class:'tnum'},String(r.frz.n)))));
+  if(s.rwFreeze!==false){gh.append(condRow(Row({as:'div'},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Freezes saved'),el('small',{},`You can hold ${RW_FRZ_MAX}. ${r.frz.used?`Used ${r.frz.used} so far.`:'Each covers one missed day or week.'}`)),el('b',{class:'tnum'},String(r.frz.n)))));
     setToggle(ctx,gh,null,'Use freezes automatically','Spend one on a miss without asking',!!s.rwFrzAuto,v=>setSettings({rwFrzAuto:v}));}
   grp('Progress',['rwLevels','rwBadges','rwBests']);
   grp('Reviews and Inbox',['rwScore','rwGarden']);

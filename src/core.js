@@ -567,7 +567,9 @@ function openSheet({title,full=false,left,right,build,onClose,tryClose,raw=false
   return inst;
 }
 let savedY=0,lockN=0;
-function lockScroll(on){lockN+=on?1:-1;document.documentElement.classList.toggle('sheet-up',lockN>0);if(on&&lockN===1){savedY=scrollY;document.body.style.cssText=`position:fixed;top:-${savedY}px;left:0;right:0;overflow:hidden`;}else if(!on&&lockN===0){document.body.style.cssText='';scrollTo(0,savedY);}}
+/* v377 · while the page is locked under a sheet, stuck bars (the Today jump chips) stay exactly where they were instead of dropping back into the page */
+let lockStuck=[];
+function lockScroll(on){lockN+=on?1:-1;document.documentElement.classList.toggle('sheet-up',lockN>0);if(on&&lockN===1){savedY=scrollY;const st=[...document.querySelectorAll('#view .jumpbar,#view .shstick')].map(n=>[n,n.getBoundingClientRect().top]);document.body.style.cssText=`position:fixed;top:-${savedY}px;left:0;right:0;overflow:hidden`;lockStuck=st.map(([n,t0])=>{const d=t0-n.getBoundingClientRect().top;if(Math.abs(d)>.5)n.style.transform=`translateY(${d}px)`;return n;});}else if(!on&&lockN===0){document.body.style.cssText='';lockStuck.forEach(n=>{n.style.transform='';});lockStuck=[];scrollTo(0,savedY);}}
 document.addEventListener('keydown',e=>{if(e.key==='Tab'&&sheetStack.length&&!$('.confirm.on')){const box=sheetStack[sheetStack.length-1].sheet,f=[...box.querySelectorAll('button,input,textarea,select,[tabindex="0"]')].filter(n=>!n.disabled&&n.offsetParent!==null);if(f.length){const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus();}}}});
 /* keep sheets above the on-screen keyboard */
 function syncViewport(){const v=window.visualViewport,root=document.documentElement;const h=v?v.height:innerHeight;const kb=Math.max(0,innerHeight-h-(v?v.offsetTop:0));sheetGlide(()=>{root.style.setProperty('--vvh',h+'px');root.style.setProperty('--kb',kb+'px');root.classList.toggle('kb-up',kb>120);});}

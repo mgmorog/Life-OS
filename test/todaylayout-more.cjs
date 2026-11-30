@@ -300,3 +300,13 @@ global.__todayMore.push(async({ev,ok,W})=>{
   ok('v376 sheet titles are set in the body font',await ev(()=>!/Newsreader/.test(getComputedStyle(document.querySelector('.sheet .shead h2')).fontFamily)));
   await ev(()=>{document.querySelectorAll('.sheet').forEach(s=>s.remove());document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on'));});
 });
+/* v377 · opening a sheet leaves the compact bar and jump chips where they were */
+global.__todayMore.push(async({ev,ok,today,W})=>{
+  await today();await ev(()=>scrollTo(0,900));await W(400);
+  const before=await ev(()=>{const j=document.querySelector('.jumpbar');return [document.getElementById('mini').style.visibility,j?Math.round(j.getBoundingClientRect().top):null];});
+  await ev(()=>{const L=window.__lifeos;L.t.ciEditSheet(L.todayK());});await W(700);
+  const during=await ev(()=>{const j=document.querySelector('.jumpbar');return [document.getElementById('mini').style.visibility,j?Math.round(j.getBoundingClientRect().top):null];});
+  ok('v377 compact bar stays while a sheet is open',before[0]===during[0],[before,during]);
+  ok('v377 jump chips stay put while a sheet is open',before[1]===during[1],[before,during]);
+  await ev(()=>{const b=document.querySelector('.sheet .shead .l');b&&b.click();});await W(700);
+});

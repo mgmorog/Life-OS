@@ -5069,3 +5069,14 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--tabbar-h,84px) + 80px)}
 .chip.cichip.tm,.li .cichips>button.chip.cichip.tm:not([aria-pressed]){height:var(--chip-h,36px);min-height:var(--chip-h,36px);padding:0 var(--s4);background:var(--chip-bg);border:0;box-shadow:none;color:var(--text);font-size:var(--fs-label);font-weight:var(--fw-medium);border-radius:var(--r-full)}
 .chip.cichip.tm::before{display:none}
 .cilog{display:block;margin-top:var(--s2);font-size:var(--fs-small);color:var(--text-faint);line-height:var(--lh-ui)}
+/* ---------- v377 · motion and layout: sheets, Tomorrow card ---------- */
+/* sheets rise at the page-move speed on the soft curve, so the slide reads instead of popping */
+.sheet.on{transition:transform var(--dur-slow) var(--soft),bottom var(--dur-base) var(--ease),max-height var(--dur-base) var(--ease)}
+@media (prefers-reduced-motion:reduce){.sheet.on{transition:opacity var(--dur-base) var(--ease)}}
+/* Tomorrow: rows sit in the card, not in a box inside the card; even gaps between the parts */
+.tmcard{display:grid;gap:var(--s3)}
+.tmcard .list{margin-top:0;background:none;border:0;box-shadow:none;border-radius:0;border-top:var(--hairline) solid var(--divider)}
+.tmcard .list>.li{padding-inline:0;min-height:var(--row-2)}
+.tmcard .list>.li+.li::before{left:0}
+.tmcard .list>.li small{font-size:var(--fs-small);color:var(--text-muted)}
+.tmcard .abfb{flex-wrap:wrap;gap:var(--s2) var(--s4)}

@@ -155,7 +155,7 @@ function swipeArrive(){const dir=App.state._swipeIn;if(!dir)return;App.state._sw
 /* Today: the big date shrinks and fades as you scroll, while the small bar firms up under the status bar */
 function todayHeaderScroll(){
   const m=$('#mini');if(!m)return;
-  if(sheetStack.length){m.style.cssText='';return;}
+  /* v377 · a sheet locks the page (scrollY reads 0): keep the bar as it was instead of dropping it and showing what's under it */if(sheetStack.length||document.documentElement.classList.contains('sheet-up'))return;
   if(App.state.view!=='today'){pageTitleScroll(m);return;}
   const d=$('#view .hd .date'),eb=$('#view .hd-eyebrow'),p=Math.max(0,Math.min(1,scrollY/64));
   if(d){d.style.transformOrigin='left center';d.style.transform=motionOK()?`scale(${1-.28*p})`:'';d.style.opacity=String(1-Math.max(0,(p-.55)/.45));}

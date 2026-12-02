@@ -5139,3 +5139,30 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--bar-clear) + 80px)}
 /* small buttons and chips reach 44px to the finger while looking the same */
 .btn.sm,.chip{position:relative}
 .btn.sm::after,.chip::after{content:"";position:absolute;inset:-4px 0;min-height:var(--ctl)}
+
+/* ---------- v382 · layout round 2: Today ---------- */
+/* header: the Next item and free time read as one quiet line under the week, wrapping instead of clipping */
+.hdchips{flex-wrap:wrap;overflow:visible;-webkit-mask:none;mask:none;margin-top:var(--s2);row-gap:var(--s1);column-gap:var(--s1)}
+.hdchip{height:auto;min-height:var(--size-28);padding-block:var(--s1)}
+.hdchip .clip{overflow:visible;white-space:normal;text-overflow:clip;max-width:none}
+.hdchips{column-gap:var(--s3)}
+.hdchip:not(.next){padding-inline:0}
+.hdchip:not(.next){background:none;color:var(--text-muted);padding-inline:var(--s2)}
+/* every Today card header: title on the left, its link and fold on the right */
+.daycard .bl>.lbl,section.card[data-tk]>.bl>.lbl,.cicard>.bl>.lbl,.sugcard>.bl>.lbl{flex:1;min-width:0}
+section.card>.bl .linkbtn.small,section.card>.bl .blr .linkbtn{font-size:var(--fs-small);color:var(--link-quiet)}
+/* nothing planned: one compact card, not a third of the screen */
+.card.tdempty1{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:var(--s3);row-gap:var(--nudge);padding:var(--s4)}
+.card.tdempty1 .e1c{grid-row:span 2;width:var(--size-40);height:var(--size-40);align-self:center}
+.card.tdempty1 b{font-size:var(--fs-row);font-weight:var(--fw-medium)}
+.card.tdempty1>span:not(.e1c){font-size:var(--fs-small);max-width:none}
+.card.tdempty1 .abfb{grid-column:1/-1;justify-content:flex-start;margin-top:var(--s2);gap:var(--s3)}
+/* check-in summary: label and chevron on top, the answers underneath */
+.cilb{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:var(--nudge)}
+.cilb .cisum{grid-column:1/-1;color:var(--text-muted);font-size:var(--fs-small);line-height:var(--lh-snug)}
+/* suggestions: the main action as a soft button, Why and Dismiss as quiet links on the same line */
+.nacts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2)}
+.nacts .linkbtn{box-shadow:none;padding:0 var(--s2);color:var(--link-quiet);min-height:var(--size-36)}
+/* overdue: the group says it once, rows stay calm, and Replan is the one clear action */
+.tsec[data-sec=od] small.late,.tsec[data-sec=od] .olate,.tsec[data-sec=od] .meta.late{color:var(--text-muted);font-weight:var(--fw-regular)}
+.tsec[data-sec=od] .btn.threp,.tsec[data-sec=od] .threp.linkbtn{color:var(--accent-deep)!important;background:var(--selected);color:var(--accent-deep);border-radius:var(--r-full);padding:0 var(--s3);min-height:var(--size-32)}

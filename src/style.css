@@ -4926,7 +4926,6 @@ textarea.capmirred{position:relative;z-index:1;background:transparent!important}
 @property --pp{syntax:'<percentage>';inherits:false;initial-value:0%}
 /* bill dates that line up */
 .dbadge i,.dbadge b{white-space:nowrap}
-.dbadge.tmr i{font-size:8px;letter-spacing:0}
 /* late in a calmer amber */
 :root{--overdue:#A3682A}
 /* every tap dips the same way */
@@ -5109,3 +5108,34 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--bar-clear) + 80px)}
 .chip.asadd{background:none;box-shadow:inset 0 0 0 var(--hairline) var(--line-strong);border:0;color:var(--text-muted);gap:var(--s1);height:var(--size-32)}
 .chip.asadd.on{background:var(--selected);box-shadow:none;color:var(--accent-deep)}
 .asagain{display:flex;justify-content:center;margin-top:var(--s4)}
+
+/* ---------- v381 · layout round 1: rows and cards ---------- */
+/* rows: 52 for one line, 64 with a second line, everywhere in a list */
+.list>.li,.list>button.li,.list>a.li{min-height:var(--row)}
+.list>.li:has(small),.list>button.li:has(small),.list>a.li:has(small){min-height:var(--row-2)}
+/* the right-hand column (amounts, ticks, chevrons, counts) keeps its width; the title gives way and wraps */
+.li>.grow,.li>span:has(>b){min-width:0}
+.li>:last-child:not(.grow):not(:only-child){flex:none;margin-left:var(--s2)}
+.li>.grow>b,.li>.grow>.t{overflow-wrap:anywhere}
+/* habit week: today's ring has room and never sits on its neighbour or the card edge */
+.hwdots .hwd:has(i.tdy),.hwdots>i.tdy{margin-inline:calc(var(--nudge) - 4px)}
+.hwdots>i.tdy{margin-inline:var(--nudge)}
+.ohab3 .hwdots{margin-right:var(--nudge)}
+/* goal rows: one size for the whole second line */
+.gnxl{font-size:var(--fs-small)}
+.gnxt{width:var(--icon-xs);height:var(--icon-xs)}
+.gnx{vertical-align:middle}
+/* cards share one inside padding across the sides */
+.card.t3,.daycard.todo,.habcard,.upcard,.fcard,.tdcard,.pqcard,.trcard{padding-inline:var(--pad)}
+/* area stat rings sit in three equal columns, labels centred and allowed two lines */
+.anrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}
+.anum small{text-align:center;line-height:var(--lh-snug);max-width:12ch}
+/* area notes and goal reasons: a soft card, not floating italics or a left rule */
+.anotetop{background:var(--card);border-radius:var(--r-row);box-shadow:var(--e-raised);padding:var(--s3) var(--s4);font-style:normal;color:var(--text)}
+.pwhy.gwhy{border-left:0;border-radius:var(--r-row);background:var(--accent-wash);font-style:normal;color:var(--text)}
+/* links beside section labels and card headers: one size, one weight, on the baseline */
+.slabel .linkbtn,.bl .linkbtn,.bl>a,.bl>button.linkbtn{font-size:var(--fs-small);font-weight:var(--fw-medium);color:var(--link-quiet)}
+.bl{align-items:baseline}
+/* small buttons and chips reach 44px to the finger while looking the same */
+.btn.sm,.chip{position:relative}
+.btn.sm::after,.chip::after{content:"";position:absolute;inset:-4px 0;min-height:var(--ctl)}

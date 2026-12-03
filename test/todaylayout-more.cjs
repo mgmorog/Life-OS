@@ -143,7 +143,7 @@ global.__todayMore.push(async({p,ev,ok,set,today,W})=>{
   /* v358 · every card on Today is switched in Settings › Today, and only there */
   await ev(()=>window.__lifeos.App.go('setpage',{id:'today'}));await p.waitForTimeout(400);{const tx=await ev(()=>document.querySelector('.page').innerText);
     ok('v368 Today settings open with a live preview and a Suggestions link',/Preview · changes as you set things below/.test(tx)&&/Suggestions on Today/.test(tx),tx.slice(0,300));
-    ok('v358 Today settings own the Today cards',['Morning plan','Evening','Evening shutdown','Jump bar','Header icons','Weather on Today'].every(x=>tx.includes(x)),tx.slice(0,400));}
+    ok('v358 Today settings own the Today cards',['Morning plan','Evening','Evening shutdown','Header icons','Weather on Today'].every(x=>tx.includes(x)),tx.slice(0,400));}
   await ev(()=>window.__lifeos.App.go('setpage',{id:'planning'}));await p.waitForTimeout(400);{const tx=await ev(()=>document.querySelector('.page').innerText);ok('v358 Planning no longer repeats them',!/Morning plan|Evening shutdown|Fill the gap|What if/.test(tx),tx.slice(0,300));}
   await set({hdIcons:null});await today();
 
@@ -249,10 +249,8 @@ global.__todayMore.push(async({ev,ok,today,setL,W})=>{
   await today();
   ok('v363 Also today renders as one Suggestions card (or nothing)',await ev(()=>!document.querySelector('.lbl.alsol')));
   const n=await ev(()=>document.querySelectorAll('#view .page > section.card[data-tk], #view .page > .card[data-fold]').length);
-  ok('v363 jump bar appears only with three or more sections',await ev(n=>!!document.querySelector('.jumpbar')===(n>=3),n));
-  await ev(()=>window.__lifeos.t.setSettings({todayJump:false}));await today();
-  ok('v363 jump bar can be switched off',await ev(()=>!document.querySelector('.jumpbar')));
-  await ev(()=>window.__lifeos.t.setSettings({todayJump:true}));
+  ok('v386 no jump bar under the header',await ev(()=>!document.querySelector('.jumpbar')));
+  ok('v386 no free-time chip in the header',await ev(()=>![...document.querySelectorAll('#view .hdchip')].some(c=>/ free$/.test(c.textContent))));
   ok('v363 no per-row overlap tags',await ev(()=>!document.querySelector('.ovtag')));
 });
 global.__todayMore.push(async({ev,ok,today})=>{

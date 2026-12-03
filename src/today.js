@@ -165,7 +165,7 @@ function viewToday(root){
   /* v339 · fold any card: the chevron on its title folds it to one line, remembered */
   {const fold=new Set(s.todayFold||[]);page.querySelectorAll(':scope > section.card[data-tk], :scope > .card[data-fold]').forEach(c=>{const key=c.dataset.fold||c.dataset.tk,hd=c.querySelector(':scope > .bl');if(!hd||!key||['note','morning'].includes(key))return;const f=fold.has(key);c.classList.toggle('folded',f);hd.append(el('button',{class:'foldb','aria-label':f?'Unfold card':'Fold card','aria-expanded':String(!f),html:ic('chevd',IC.sm),onclick:e=>{e.stopPropagation();const L=new Set(get.settings().todayFold||[]);if(!L.has(key)){try{learnFold(key);}catch(e){}}L.has(key)?L.delete(key):L.add(key);setSettings({todayFold:[...L]});buzz(6);}}));});}
   {const tp=isToday?tipCard(dk):null;if(tp){const t=page.querySelector('[data-tk="tasks"]')||page.querySelector('[data-tk]');if(t)t.after(tp);else page.append(tp);}}
-  try{const jb=jumpBar(page);if(jb)page.querySelector(':scope > header').after(jb);}catch(e){console.warn(e);}
+  /* v386 · jump bar retired: no section chips under the header */
   /* v228 · wide screens: your list on the left, Coming up (and the expanded day) on the right */
   if(innerWidth>=BP.tablet&&!(innerWidth>=BP.desktop&&innerWidth<BP.wide)){const kids=[...page.children],up=kids.find(n=>n.classList&&n.classList.contains('upcard'));if(up&&kids.length>2){const L=el('div',{class:'tcol'}),R=el('div',{class:'tcol tcol-r'});kids.slice(1).forEach(n=>(n===up?R:L).append(n));page.classList.add('today-wide');page.append(el('div',{class:'tcols'},L,R));}}
   root.append(page);
@@ -182,7 +182,7 @@ function freeLine(dk){try{const nowM=nowMin(),s=get.settings(),sh=shiftsOn(dk);l
 function hdChips(dk,isToday){const out=[];
   if(isToday){const nowM=nowMin(),e=dayItems(dk).timed.filter(x=>!x.done&&x.kind!=='habit'&&x.time+(x.dur||30)>nowM).sort((a,b)=>a.time-b.time)[0];
     if(e){const during=e.time<=nowM;out.push(el('button',{class:'hdchip next','aria-label':`${during?'Now':'Next'}: ${e.title} at ${fmtT(e.time)}`,onclick:()=>openItem(e,dk)},el('b',{},during?'Now':`Next ${fmtT(e.time)}`),el('span',{},'· '+shortName(e.title))));}
-    const f=freeLine(dk);if(f){const m=f.textContent.match(/^(.*?) free/);out.push(el('span',{class:'hdchip',title:'Free today, outside work and meetings'},`${m?m[1]:''} free`));}}
+    /* v386 · free-time chip removed from the header */}
   const{allDay}=dayItems(dk);allDay.filter(x=>!(x.rec&&x.rec.tripId)).forEach(x=>{const b=x.holiday?el('button',{class:'hdchip hol','aria-label':Holidays.name(dk)+(x.dayoff?', day off':'')},el('span',{class:'holi','aria-hidden':'true',html:ic(x.hicon||'holiday',IC.md)}),el('span',{class:'clip'},Holidays.name(dk))):el('button',{class:'hdchip'},el('span',{class:'clip'},x.title));b.onclick=x.holiday?()=>App.go('setpage',{id:'holidays'}):()=>openItem(x,dk);if(!x.holiday)onPress(b,(mx,my)=>itemMenu(x,dk,mx,my));out.push(b);});
   return out.length?el('div',{class:'hdchips'},...out):null;}
 /* the Inbox dot: only for ideas that arrived since you last opened it */

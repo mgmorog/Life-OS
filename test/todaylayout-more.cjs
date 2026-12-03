@@ -341,3 +341,14 @@ global.__todayMore.push(async({ev,ok,today,W})=>{
   ok('v383 an empty forecast timeline takes no space',r.fc);
   ok('v383 suggestions have one divider between rows',r.sug);
 });
+/* v384 · Quick capture: the fix chip's word and × don't overlap, and the one-tap Add has no trailing check */
+global.__todayMore.push(async({ev,ok,W})=>{
+  await ev(()=>window.__lifeos.App.go('today'));await W(300);
+  await ev(()=>{document.getElementById('fab').click();});await W(800);
+  await ev(()=>{const t=document.querySelector('.sheet.on #f-cap-title');t.value='Tomorrow';t.dispatchEvent(new Event('input',{bubbles:true}));});await W(600);
+  const r=await ev(()=>{const c=document.querySelector('.sheet.on .capchip.fix');if(!c)return null;const [a,b]=c.querySelectorAll('button');const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+    const h=document.querySelector('.sheet.on .caphint-b');return{sep:ra.right<=rb.left+1&&a.scrollWidth<=a.clientWidth+1,chev:h?h.querySelectorAll('.chev').length:-1};});
+  ok('v384 capture fix chip: word and × sit side by side',!!r&&r.sep,JSON.stringify(r));
+  ok('v384 one-tap Add has no trailing check',!!r&&r.chev===0,JSON.stringify(r));
+  await ev(()=>{const t=document.querySelector('.sheet.on #f-cap-title');if(t){t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));}const c=document.querySelector('.sheet.on .shead .l');c&&c.click();});await W(600);
+});

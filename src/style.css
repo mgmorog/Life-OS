@@ -5166,3 +5166,19 @@ section.card>.bl .linkbtn.small,section.card>.bl .blr .linkbtn{font-size:var(--f
 /* overdue: the group says it once, rows stay calm, and Replan is the one clear action */
 .tsec[data-sec=od] small.late,.tsec[data-sec=od] .olate,.tsec[data-sec=od] .meta.late{color:var(--text-muted);font-weight:var(--fw-regular)}
 .tsec[data-sec=od] .btn.threp,.tsec[data-sec=od] .threp.linkbtn{color:var(--accent-deep)!important;background:var(--selected);color:var(--accent-deep);border-radius:var(--r-full);padding:0 var(--s3);min-height:var(--size-32)}
+/* v383 · Today layout fixes */
+.hd .date span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hd .date.fit{font-size:calc(var(--fs-page) * .86)}
+.jumpbar{display:block;overflow:visible;-webkit-mask:none;mask:none;padding-right:0;padding-left:0}
+.jumpbar .jtrack{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding-inline:var(--pad) calc(var(--pad) + var(--s5));-webkit-mask:linear-gradient(90deg,#000 0,#000 86%,transparent);mask:linear-gradient(90deg,#000 0,#000 86%,transparent)}
+.jumpbar .jtrack::-webkit-scrollbar{display:none}
+.hdchip:not(.next,.hol){min-height:0;padding-block:0}
+.hdchips{margin-top:var(--s1)}
+.rwtl:empty{display:none}
+.card.res.pe .rwfc{margin:0}
+.card.res.pe{gap:var(--s3)}
+.card.res.pe>div:last-child{gap:var(--s4)}
+.sugcard .suglist>.li+.li::before{display:none}
+.hdchips{height:auto;min-height:0}
+.jumpbar{box-shadow:none;transition:box-shadow var(--dur-fast) var(--ease)}
+.jumpbar.stuck{box-shadow:0 1px 0 var(--card-edge)}

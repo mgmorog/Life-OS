@@ -288,7 +288,10 @@ global.__todayMore.push(async({ev,ok,today})=>{
   await today();
   const txt=await ev(()=>{const c=document.querySelector('[data-tk="m:Finances|income"]');return c?c.innerText:'';});
   ok('v374 Income card on Today shows the next payday in 5 days',/Next payday/.test(txt)&&/\b5\b/.test(txt)&&/\$5,000/.test(txt),txt.slice(0,120));
-  ok('v374 a subscription with a renewal day counts in the pay period',/Test sub/.test(txt),txt.slice(0,200));
+  {/* the card lists only a few rows, so late demo bills can crowd the sub out of view: check it counts in the total instead */
+    const due=t=>{const m=t.match(/\$([\d,]+) still due/);return m?+m[1].replace(/,/g,''):null;};const d1=due(txt);
+    await ev(id=>{window.__lifeos.remove(id);},ids[1]);await today();const t2=await ev(()=>{const c=document.querySelector('[data-tk="m:Finances|income"]');return c?c.innerText:'';});
+    ok('v374 a subscription with a renewal day counts in the pay period',/Test sub/.test(txt)||(d1!=null&&due(t2)!=null&&d1-due(t2)===12),txt.slice(0,200));}
   await ev(ids=>{const L=window.__lifeos;ids.forEach(i=>L.remove(i));const T=L.t.todayLayout().filter(x=>x.id!=='m:Finances|income');L.t.setTodayLayout(T);},ids);
 });
 /* v376 · Check in sheet: tapping energy again within half an hour replaces it, and sheet titles are sans */
@@ -324,4 +327,17 @@ global.__todayMore.push(async({ev,ok,today,W})=>{
   ok('v380 daily cards land on Today',st.today.includes('m:Health|workouts')&&st.today.includes('m:Health|checkin'),st.today);
   ok('v380 the last step says the area is ready',st.done==='done'&&/Health is ready/.test(st.txt));
   await ev(s=>{const o=JSON.parse(s),L=window.__lifeos;document.querySelectorAll('.sheet').forEach(x=>x.remove());document.querySelectorAll('.scrim').forEach(x=>x.classList.remove('on'));document.documentElement.classList.remove('sheet-up');document.body.style.cssText='';L.t.setSettings({hubHidden:o.hubHidden,hubShown:o.hubShown,areaSetup:o.areaSetup});L.t.setTodayLayout(o.L);},snap);await today();
+});
+/* v383 · the date fits beside the header icons, the jump bar is solid with the fade on its track, no empty forecast gap, one divider in Suggestions */
+global.__todayMore.push(async({ev,ok,today,W})=>{
+  await today();await W(300);
+  const r=await ev(()=>{const sp=document.querySelector('#view .hd .date span'),ic=document.querySelector('#view .hd .icons'),j=document.querySelector('#view .jumpbar');
+    const a=sp&&sp.getBoundingClientRect(),b=ic&&ic.getBoundingClientRect();
+    return{fits:!!sp&&sp.scrollWidth<=sp.clientWidth+1&&a.right<=b.left+1,bar:!j||(!!j.querySelector('.jtrack')&&(getComputedStyle(j).maskImage||getComputedStyle(j).webkitMaskImage||'none')==='none'),
+      fc:[...document.querySelectorAll('#view .rwtl:empty')].every(n=>getComputedStyle(n).display==='none'),
+      sug:[...document.querySelectorAll('#view .sugcard .suglist>.li+.li')].every(n=>getComputedStyle(n,'::before').display==='none')};});
+  ok('v383 the date never runs under the header icons',r.fits);
+  ok('v383 the jump bar is solid, its chips fade on an inner track',r.bar);
+  ok('v383 an empty forecast timeline takes no space',r.fc);
+  ok('v383 suggestions have one divider between rows',r.sug);
 });

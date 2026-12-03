@@ -122,7 +122,7 @@ function viewToday(root){
   const inboxN=get.all('idea').length;
   page.append(el('header',{},
     el('div',{class:'hd'},
-      el('button',{class:'date'+(S.dateDrop?' open':''),'aria-label':'Pick a date','aria-expanded':String(!!S.dateDrop),onclick:()=>dateDrop(),html:`<span>${isToday?DOW[sel.getDay()]:DOW[sel.getDay()].slice(0,3)}, ${mdS(sel)}${sel.getFullYear()!==today().getFullYear()?`, ${sel.getFullYear()}`:''}</span>`+ic('chevd',IC.md)}),
+      (b=>{fitHdDate(b);return b;})(el('button',{class:'date'+(S.dateDrop?' open':''),'aria-label':'Pick a date','aria-expanded':String(!!S.dateDrop),onclick:()=>dateDrop(),html:`<span>${isToday?DOW[sel.getDay()]:DOW[sel.getDay()].slice(0,3)}, ${mdS(sel)}${sel.getFullYear()!==today().getFullYear()?`, ${sel.getFullYear()}`:''}</span>`+ic('chevd',IC.md)})),
       el('div',{class:'icons'},
         !isToday?Button('Today',{variant:'link',cls:'hdtoday',onclick:()=>goDay(tk)}):null,
         ...hdIconsOf(get.settings()).map(id=>id==='rewards'?(isToday&&!(S.loading&&!recs.size)?rwRing(dk):null):id==='inbox'?IconButton(inboxNew()?'Inbox, something new':'Inbox',{html:ic('inbox',IC.lg)+(inboxNew()||newVerN()?'<span class="badge dot"></span>':''),onclick:()=>App.go('inbox')}):id==='search'?IconButton('Search',{html:ic('search',IC.lg),onclick:()=>App.go('search')}):id==='done'?IconButton('What you’ve done',{html:ic('check',IC.lg),onclick:()=>App.go('done')}):id==='focus'?IconButton('Focus',{html:ic('time',IC.lg),onclick:()=>App.go('tasks')}):null),
@@ -697,4 +697,7 @@ function sugCard(notice,also,dk){const items=[...(notice?[el('div',{class:'ncard
 function jumpBar(page){if(get.settings().todayJump===false)return null;const names={tasks:'Tasks',habits:'Habits',sched:'Schedule',also:'Suggestions'};
   const T=[...page.querySelectorAll(':scope > section.card[data-tk], :scope > .card[data-fold]')].map(c=>{const id=c.dataset.tk||c.dataset.fold;let n=names[id];if(!n){const l=c.querySelector(':scope > .bl .lbl, :scope > .bl b, :scope > .bl');n=l&&l.firstChild&&String(l.firstChild.textContent||'').trim().slice(0,18);}if(id==='tasks'&&c.querySelector('.t3'))n='Priorities';return n?{n,c}:null;}).filter(Boolean);
   if(T.length<3)return null;
-  return el('nav',{class:'jumpbar','aria-label':'Jump to a section'},T.map(({n,c})=>el('button',{class:'jchip',onclick:()=>{const top=c.getBoundingClientRect().top+scrollY-110;scrollTo({top,behavior:motionOK()?'smooth':'auto'});buzz(4);}},n)));}
+  /* v383 · the fade lives on an inner track, so the bar itself stays solid edge to edge */
+  return el('nav',{class:'jumpbar','aria-label':'Jump to a section'},el('div',{class:'jtrack'},T.map(({n,c})=>el('button',{class:'jchip',onclick:()=>{const top=c.getBoundingClientRect().top+scrollY-110;scrollTo({top,behavior:motionOK()?'smooth':'auto'});buzz(4);}},n))));}
+/* v383 · a long weekday plus the header icons can run into each other: shorten to “Wed”, then step the size down */
+function fitHdDate(btn){requestAnimationFrame(()=>{if(!btn.isConnected)return;const sp=btn.querySelector('span');if(!sp)return;const over=()=>sp.scrollWidth>sp.clientWidth+1;if(over())sp.textContent=sp.textContent.replace(/^([A-Za-z]{3})[A-Za-z]+,/,'$1,');if(over())btn.classList.add('fit');});}

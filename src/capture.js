@@ -223,7 +223,7 @@ const TURN=[['task','task','Task','One action to finish'],['block','hour','Time 
    part of the screen (visualViewport), because on iPhone the keyboard's height can't be read reliably from the page. */
 function kbTurnRow(sheet,go,top=null,more=null){
   const ts=top?top.map(id=>TURN.find(x=>x[0]===id)).filter(Boolean):TURN;
-  const row=el('div',{class:'kbturn',role:'group','aria-label':'Save as'},ts.map(([id,icon,n])=>el('button',{onpointerdown:e=>e.preventDefault(),onclick:()=>go(id)},el('span',{html:ic(icon,IC.sm)}),n)),more?el('button',{onpointerdown:e=>e.preventDefault(),onclick:more},el('span',{html:ic('plus',IC.sm)}),'More'):null);
+  const row=el('div',{class:'kbturn',role:'group','aria-label':'Save as'},el('div',{class:'kbtrack'},ts.map(([id,icon,n])=>el('button',{onpointerdown:e=>e.preventDefault(),onclick:()=>go(id)},el('span',{html:ic(icon,IC.sm)}),n)),more?el('button',{onpointerdown:e=>e.preventDefault(),onclick:more},el('span',{html:ic('plus',IC.sm)}),'More'):null));
   const v=window.visualViewport;if(!v||!isTouch())return;let maxH=Math.max(innerHeight,v.height),lastSig='',movedAt=0;
   row.style.zIndex=String((parseInt(sheet.style.zIndex)||41)+1);$('#layers').append(row);
   const place=()=>{if(!sheet.isConnected||!sheet.classList.contains('on')&&sheet._wasOn){stop();return;}if(sheet.classList.contains('on'))sheet._wasOn=true;

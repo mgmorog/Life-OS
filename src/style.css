@@ -5186,3 +5186,7 @@ section.card>.bl .linkbtn.small,section.card>.bl .blr .linkbtn{font-size:var(--f
 .capchip .capfix{width:auto;height:auto;display:inline;border-radius:0;opacity:1;white-space:nowrap}
 .kbturn{box-shadow:0 var(--ctl) 0 var(--surface),0 calc(var(--ctl) * 2) 0 var(--surface),0 calc(var(--ctl) * 3) 0 var(--surface)}
 .sbody>.note.good:first-child{padding:0 0 var(--s1);border-top:0;align-items:center}
+/* v385 · the keyboard type row: bar stays solid, chips fade on an inner track so it reads as scrollable */
+.kbturn{display:block;overflow:visible;padding-inline:0}
+.kbturn .kbtrack{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding-inline:var(--s3) var(--s7);-webkit-mask:linear-gradient(90deg,#000 0,#000 84%,transparent);mask:linear-gradient(90deg,#000 0,#000 84%,transparent)}
+.kbturn .kbtrack::-webkit-scrollbar{display:none}

@@ -350,3 +350,19 @@ global.__todayMore.push(async({ev,ok,W})=>{
   ok('v384 one-tap Add has no trailing check',!!r&&r.chev===0,JSON.stringify(r));
   await ev(()=>{const t=document.querySelector('.sheet.on #f-cap-title');if(t){t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));}const c=document.querySelector('.sheet.on .shead .l');c&&c.click();});await W(600);
 });
+/* v387 · More cleanup: two lists, swipe row, Archive at the bottom, menu and gear dot, moved rows */
+global.__todayMore.push(async({ev,ok,W})=>{
+  await ev(()=>window.__lifeos.App.go('more'));await W(400);
+  const r=await ev(()=>{const pg=document.querySelector('#view .page'),lbls=[...pg.querySelectorAll('.lbl,.sh2 .lbl')].map(x=>x.textContent.trim()),tx=pg.innerText;
+    return{lbls,noBanner:!pg.querySelector('.wncard'),menu:!!pg.querySelector('.morehd [aria-label="More options"]'),noFoot:!pg.querySelector('.morefoot'),rail:!pg.querySelector('.arail.agrid'),
+      gone:!/Import tasks|Recently deleted|Noticed|Insights|Saved\b|Data\b/.test(tx),arch:!!pg.querySelector('.morearch'),photos:/Photos/.test(tx)};});
+  ok('v387 More has Organize and Review lists only',r.lbls.includes('Organize')&&r.lbls.includes('Review')&&!r.lbls.includes('Plan')&&!r.lbls.includes('Insights'),r.lbls);
+  ok('v387 no banner, no foot link, menu in header',r.noBanner&&r.noFoot&&r.menu);
+  ok('v387 life areas swipe, Archive row at the bottom, Photos in Organize',r.rail&&r.arch&&r.photos);
+  ok('v387 Import, Recently deleted and Noticed are off More',r.gone);
+  await ev(()=>window.__lifeos.App.go('archive'));await W(300);
+  ok('v387 Recently deleted sits inside Archive',await ev(()=>!!document.querySelector('#view .archtrash')));
+  await ev(()=>window.__lifeos.App.go('reviews'));await W(300);
+  ok('v387 Noticed sits inside Reviews',await ev(()=>!!document.querySelector('#view .revnoticed')));
+  await ev(()=>window.__lifeos.App.go('today'));await W(300);
+});

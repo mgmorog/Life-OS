@@ -5190,3 +5190,10 @@ section.card>.bl .linkbtn.small,section.card>.bl .blr .linkbtn{font-size:var(--f
 .kbturn{display:block;overflow:visible;padding-inline:0}
 .kbturn .kbtrack{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding-inline:var(--s3) var(--s7);-webkit-mask:linear-gradient(90deg,#000 0,#000 84%,transparent);mask:linear-gradient(90deg,#000 0,#000 84%,transparent)}
 .kbturn .kbtrack::-webkit-scrollbar{display:none}
+
+/* v387 · More cleanup */
+.morehd{display:flex;gap:var(--s1);align-items:center}
+.morehd .gearb{position:relative}
+.morearch{margin-top:var(--s5)}
+.archtrash{margin-bottom:var(--s4)}
+.revnoticed{margin-top:var(--s3)}

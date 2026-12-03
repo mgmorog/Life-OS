@@ -16,7 +16,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('4 one Suggestions card with Noticed inside',await ev(()=>{const c=document.querySelector('.sugcard');return !!c&&!!c.querySelector('.ncard')&&!document.querySelector('.lbl.alsol');}));
   ok('4 Suggestions shows three, the rest behind more',await ev(()=>{const c=document.querySelector('.sugcard');return c.querySelector('.suglist').children.length<=3&&/more/.test(c.textContent);}));
   ok('6 carried over counts tasks only',/\b4 carried over/.test(await txt()),(await txt()).match(/\d+ carried over/));
-  ok('7 jump bar lists the sections',await ev(()=>{const j=document.querySelector('.jumpbar');return !!j&&/Schedule/.test(j.textContent)&&/Suggestions/.test(j.textContent);}));
+  ok('7 no jump bar since v386',await ev(()=>!document.querySelector('.jumpbar')));
   ok('8 talk suggestion says what about',/Talk to Alex about \S+/.test(await txt()));
   {const before=await ev(()=>scrollY);await ev(()=>[...document.querySelectorAll('.jchip')].find(x=>x.textContent==='Schedule').click());await p.waitForTimeout(900);ok('7 a chip scrolls to its section',(await ev(()=>scrollY))>before);await ev(()=>scrollTo(0,0));}
   {const n0=await ev(()=>document.querySelectorAll('.fhab').length);await ev(()=>document.querySelector('.fhab:not(.done)').click());await p.waitForTimeout(800);ok('5 a done habit stays in the grid',(await ev(()=>document.querySelectorAll('.fhab').length))===n0&&await ev(()=>!!document.querySelector('.fhab.done')));}
@@ -63,7 +63,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('29 older ideas fold into one line',/Older than 2 months/.test(await txt()));
   ok('28 a guess instead of Choose a place',await ev(()=>{const g=window.__lifeos.x.ideaGuess({title:'Automate the AP intake form with a Workday web service',notes:''});return !!g&&/Workday/.test(g.label);}));
   // More, lists, areas
-  await go('more');ok('30 life areas wrap as a grid',await ev(()=>{const g=document.querySelector('.arail.agrid');return !!g&&g.scrollWidth<=g.clientWidth+1;}));
+  await go('more');ok('v387 life areas are one swipe row',await ev(()=>{const g=document.querySelector('.arail');return !!g&&!g.classList.contains('agrid')&&getComputedStyle(g).overflowX==='auto';}));
   await go('list',{id:await ev(()=>window.__lifeos.get.all('list').find(l=>l.title==='Groceries').id)});
   ok('32 groceries by aisle',/Produce/.test(await txt())&&/Dairy and eggs/.test(await txt()));
   ok('33 you usually buy',/You usually buy/.test(await txt()));

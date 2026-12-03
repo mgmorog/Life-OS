@@ -35,8 +35,8 @@ function nextReviewLine(){const s=get.settings();try{if(typeof pendingReviews===
 function viewMore(root){
   if(App.state.loading&&!recs.size){root.append(tabSkeleton('more'));return;}
   const S=get.settings(),page=el('div',{class:'page'});
-  page.append(el('div',{class:'pghead'},el('h1',{class:'pgtitle'},'More'),IconButton('Settings',{cls:'green',html:ic('gear',IC.lg),onclick:()=>App.go('prefs')})));
-  {const wn=whatsNewCard();if(wn)page.append(wn);}
+  /* v387 · Edit this page lives in the ••• menu; something new shows as a dot on the gear, not a banner */
+  page.append(el('div',{class:'pghead'},el('h1',{class:'pgtitle'},'More'),el('div',{class:'morehd'},moreB('More options',e=>Menu([{label:'Edit this page',icon:'layers',onclick:moreEditSheet}],{at:e})),IconButton(newVerN()?'Settings, something new':'Settings',{cls:'green gearb',html:ic('gear',IC.lg)+(newVerN()?'<span class="badge dot"></span>':''),onclick:()=>App.go('prefs')}))));
   page.append(el('button',{class:'searchbox',style:'color:var(--ink-3);width:100%;flex:none',onclick:e=>{searchFrom(e.currentTarget);App.state.qType='All';App.go('search');},html:ic('search',IC.md)+'<span>Search everything</span>'}));
   {const rc=typeof recentCircles==='function'?recentCircles():null;if(rc)page.append(rc);}
   const PE=!!App.state.pinEdit;const MS=moreSecs(S),secAt={};const mark=id=>{secAt[id]=page.childNodes.length;};
@@ -47,16 +47,16 @@ function viewMore(root){
   if(absent.length)page.append(SectionLabel('Main views'),el('div',{class:'list'},absent.map(x=>Row({style:'',onclick:()=>App.go(x)},IconTile(null,{html:ic(PLACES[x].i,IC.md)}),el('span',{class:'grow'},el('b',{},PLACES[x].n)),RowEnd('chevron')))));
   /* your life areas, one tap away */
   mark('areas');{const areas=(S.areas||AREAS);page.append(el('div',{class:'sh2 pinh areah'},el('span',{class:'lbl'},'Life areas'),lnk('All',()=>App.go('areas'))),
-    (rail=>{/* coming back to More, the rail starts at the beginning again */try{let was=true;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!was)rail.scrollLeft=0;was=e.isIntersecting;})).observe(rail);}catch(e){}return rail;})(el('div',{class:'arail agrid'},areas.map(a=>el('button',{class:'acirc',onclick:()=>App.go('area',{name:a})},el('span',{class:'ic',html:ic(areaIcon(a),IC.xl)}),el('span',{class:'an'},a))))));}
+    (rail=>{/* coming back to More, the rail starts at the beginning again */try{let was=true;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!was)rail.scrollLeft=0;was=e.isIntersecting;})).observe(rail);}catch(e){}return rail;})(el('div',{class:'arail'},areas.map(a=>el('button',{class:'acirc',onclick:()=>App.go('area',{name:a})},el('span',{class:'ic',html:ic(areaIcon(a),IC.xl)}),el('span',{class:'an'},a))))));}
   const row=(i,n,sub,on,subCls)=>Row({style:'',onclick:on},IconTile(null,{html:ic(i,IC.md)}),el('span',{class:'grow'},el('b',{style:'font-size:var(--fs-headline)'},n),sub?el('small',{class:subCls||null},sub):null),RowEnd('chevron'));
   const place=id=>id==='reviews'?(()=>{const nr=nextReviewLine();return row(PLACES[id].i,PLACES[id].n,(nr&&nr[0])||(rwBadgeDot()?'New badge':null),()=>App.go(id),nr&&nr[1]?'duenow':null);})():row(PLACES[id].i,PLACES[id].n,null,()=>App.go(id));
   /* anything pinned above isn't listed a second time below */
-  const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','projects','lists','views','reports','trackers','mydash','year','noticed','done','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
+  const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','projects','lists','views','photos','reports','trackers','mydash','year','done','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
   /* v373 · Plan splits into what you plan, what you look back on, and your numbers */
-  mark('plan');[['Plan',['inbox','tasks','habits','goals','routines','projects','lists','views']],['Review',['reviews','done','noticed','year']],['Insights',['reports','trackers','mydash']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list'},L.map(place)));});
-  mark('saved');page.append(SectionLabel('Saved'),el('div',{class:'list'},row('image','Photos',null,()=>App.go('photos')),row('archive','Archive',null,()=>App.go('archive'))),SectionLabel('Data'),el('div',{class:'list'},row('share','Import tasks','From Todoist, TickTick, Things, Reminders or a pasted list',importTasksSheet),row('trash','Recently deleted',null,()=>App.go('trash'))));
+  mark('plan');/* v387 · two lists: Organize, and Review (Insights joined it; Noticed lives inside Reviews) */[['Organize',['inbox','tasks','habits','goals','routines','projects','lists','views','photos']],['Review',['reviews','done','year','reports','trackers','mydash']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list'},L.map(place)));});
+  /* v387 · Archive is one row at the bottom (Recently deleted is inside it); Import tasks moved to Settings › Data */
+  mark('saved');page.append(el('div',{class:'list morearch'},row('archive','Archive',null,()=>App.go('archive'))));
   mark('end');{/* v340 · your order and hidden sections */const kids=[...page.childNodes],order=['pinned','views','areas','plan','saved'],chunk={};order.forEach((id,i)=>{chunk[id]=kids.slice(secAt[id],secAt[order[i+1]||'end']);});const head=kids.slice(0,secAt.pinned);page.replaceChildren(...head,...MS.filter(x=>!x.hidden).flatMap(x=>chunk[x.id]||[]));}
-  page.append(el('div',{class:'morefoot'},Button('Edit this page',{variant:'link',size:'sm',onclick:moreEditSheet})));
   root.append(page);
 }
 /* choose a few places and put them in order: used by pins and the bottom bar */
@@ -166,6 +166,7 @@ function viewReviews(root){
   if(wkOn)page.append(el('button',{class:doneW?'btn line block':'btn primary block',onclick:()=>App.go('review')},doneW?'Review this week again':'Start weekly review'));
   page.append(wkOn?el('div',{class:'revlinks'},lnk('Monthly review',()=>App.go('review',{period:'month'})),lnk('Quarterly review',()=>App.go('review',{period:'quarter'}))):el('div',{style:'display:flex;gap:var(--s2)'},el('button',{class:'btn primary',style:'flex:1',onclick:()=>App.go('review',{period:'month'})},'Monthly'),Button('Quarterly',{variant:'secondary',style:'flex:1',onclick:()=>App.go('review',{period:'quarter'})})));
   {const pr=pendingReviews();if(pr.length)page.append(pendingCard(pr));}
+  /* v387 · Noticed folded into Reviews */{let n=0;try{n=learnAll().length;}catch(e){}page.append(el('div',{class:'list revnoticed'},Row({style:'',onclick:()=>App.go('noticed')},IconTile(null,{html:ic('spark',IC.md)}),el('span',{class:'grow'},el('b',{},'Noticed'),el('small',{},n?`${n} pattern${n===1?'':'s'} from how your weeks go`:'Patterns from how your weeks go')),RowEnd('chevron'))));}
   page.append(monthLetterCard());
   if(list.length)page.append(SectionLabel('Past reviews'),el('div',{class:'list'},list.map(r=>Row({onclick:()=>{const inst=openSheet({title:rvTitle(r),left:{label:'Close'},right:{label:'Copy',onclick:()=>shareText(rvTitle(r),rvText(r),'Review copied')},build:b=>{if(r.stats)b.append(StatRow([[String(r.stats.done),'finished'],[String(r.stats.open),'left open'],[String(r.stats.habit),'habit sessions']],{cls:'stat3'}));[['Wins',r.wins],['What got in the way',r.blocks],[(r.period||'week')==='week'?'Next week':'Next',r.next]].forEach(([t,v])=>{if(v)b.append(SectionLabel(t),el('p',{style:'white-space:pre-wrap'},v));});if(!r.wins&&!r.blocks&&!r.next&&!r.stats)b.append(emptySm('No notes saved','This review was finished without notes.'));}});}},el('span',{class:'grow'},el('b',{},rvTitle(r)),el('small',{},r.wins||r.next||'No notes')),RowEnd('chevron')))));
   root.append(page);
@@ -248,7 +249,7 @@ function purgeTrash(){const cut=Date.now()-30*864e5;get.all('trashed').forEach(t
 function trashRestore(t){put(t.rec);const cal=t.rec.f&&t.rec.f.calId&&get.id('del-'+t.rec.f.calId);if(cal)put(cal.rec);}
 function viewTrash(root){
   purgeTrash();const S=App.state,list=get.all('trashed').slice().sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0)),page=el('div',{class:'page'});
-  page.append(pageHead('Recently deleted',list.length?`${list.length} item${list.length===1?'':'s'}`:null,{icon:'trash'}));
+  page.append(pageHead('Recently deleted',list.length?`${list.length} item${list.length===1?'':'s'}`:null,{icon:'trash',back:'Archive',to:'archive'}));
   if(!list.length){S.trashSel=null;page.append(el('div',{class:'list'},emptyState('Nothing here','Things you delete stay here for 30 days, then they’re gone.')));root.append(page);return;}
   const emptyAll=()=>askConfirm({title:'Empty Recently deleted?',body:'Everything here will be gone for good.',yes:`Delete ${list.length} for good`,hold:true,no:'Keep it',onYes:()=>{list.forEach(t=>remove(t.id,{silent:true,hard:true}));S.trashSel=null;App.refresh();}});
   const left=t=>Math.max(1,30-Math.floor((Date.now()-t.deletedAt)/864e5)),meta=t=>`${trashWhat(t)} · ${left(t)} day${left(t)===1?'':'s'} left`;
@@ -284,6 +285,7 @@ function viewArchive(root){
   const page=el('div',{class:'page'});
   const anyArch=[...recs.values()].some(r=>r.archived);
   page.append(pageHead('Archive',anyArch?`${all.length} item${all.length===1?'':'s'}`:null,{icon:'archive'}));
+  /* v387 · Recently deleted moved here from More */{page.append(el('div',{class:'list archtrash'},Row({style:'',onclick:()=>App.go('trash')},IconTile(null,{html:ic('trash',IC.md)}),el('span',{class:'grow'},el('b',{},'Recently deleted')),RowEnd('chevron'))));}
   if(!anyArch){page.append(el('div',{class:'list'},emptyState('Nothing archived','Finished goals, habits you’ve set down and old projects rest here.')));root.append(page);return;}
   const kinds=[...new Set([...recs.values()].filter(r=>r.archived).map(r=>r.kind))];
   page.append(el('div',{class:'chips'},Chip([S.archType==='all'?'All types':S.archType==='entry'?'Life areas':KINDN[S.archType],el('span',{style:'display:grid',html:ic('chevd',IC.xs)})],{cls:'line',onclick:e=>Menu([{label:'All types',onclick:()=>{S.archType='all';App.refresh();}},...kinds.map(x=>({label:x==='entry'?'Life areas':KINDN[x]||x,onclick:()=>{S.archType=x;App.refresh();}}))],{at:e})}),Chip(S.archSort==='new'?'Newest first':'Oldest first',{cls:'line',onclick:()=>{S.archSort=S.archSort==='new'?'old':'new';App.refresh();}})));
@@ -410,7 +412,7 @@ function importTasksSheet(){let found=null,inst;const box=el('div',{});/* v357 �
   inst=openSheet({title:'Import tasks',left:{label:'Cancel'},build:b=>{b.append(Caption('From Todoist (Export as a CSV file), TickTick (Settings › Backup), or any CSV with a title column. You see everything before it’s added.',{as:'p',style:'margin:0 var(--s1) var(--s3)'}),Button('Choose a CSV file',{variant:'secondary',full:true,icon:'plus',onclick:()=>file.click()}),file,Field({label:'Paste',control:ta,style:'margin-top:var(--s3)'}),box);}});}
 
 /* v340 · More page sections: order and visibility, from Settings › Bottom bar or the foot of More */
-const MORE_SECS=[['pinned','Pinned'],['views','Main views'],['areas','Life areas'],['plan','Plan'],['saved','Saved']];
+const MORE_SECS=[['pinned','Pinned'],['views','Main views'],['areas','Life areas'],['plan','Organize and Review'],['saved','Archive']];
 function moreSecs(s){const L=Array.isArray(s.moreSecs)?s.moreSecs.filter(x=>MORE_SECS.some(m=>m[0]===x.id)):[];MORE_SECS.forEach(([id])=>{if(!L.some(x=>x.id===id))L.push({id,hidden:false});});return L;}
 function toggleOrderSheet({title,items,onDone,preview=null}){let L=items.map(x=>Object.assign({},x)),inst;const draw=b=>{b.replaceChildren(...(preview?[preview(L)]:[]),el('div',{class:'list'},L.map((x,i)=>el('div',{class:'rorow'},Switch({on:!x.hidden,label:x.label,sub:x.hidden?'Hidden':null,onChange:v=>{x.hidden=!v;draw(b);}}),IconButton(`Move ${x.label} up`,{size:'sm',html:ic('chevu',IC.sm),disabled:i===0,onclick:()=>{[L[i-1],L[i]]=[L[i],L[i-1]];draw(b);}}),IconButton(`Move ${x.label} down`,{size:'sm',html:ic('chevd',IC.sm),disabled:i===L.length-1,onclick:()=>{[L[i+1],L[i]]=[L[i],L[i+1]];draw(b);}}),null))));};
   inst=openSheet({title,left:{label:'Cancel'},right:{label:'Done',onclick:()=>{inst.close();onDone(L);}},build:b=>draw(b)});}

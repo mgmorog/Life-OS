@@ -85,7 +85,7 @@ function learnCreated(t){if(!t||!lastDone||Date.now()-lastDone.at>15*60e3)return
 function dupeOf(title,id){if(!learnOn('dupes'))return null;const n=normT(title);if(n.length<4)return null;return get.all('task').find(x=>x.id!==id&&isOpenTask(x)&&(normT(x.title)===n||simT(x.title,title)>=0.85))||null;}
 
 /* ---------- the Noticed page and its Today card ---------- */
-function viewNoticed(root){const page=el('div',{class:'page'});page.append(pageHead('Noticed',null,{back:'More',to:'more'}));const L=learnAll();
+function viewNoticed(root){const page=el('div',{class:'page'});page.append(pageHead('Noticed',null,{back:'Reviews',to:'reviews'}));const L=learnAll();
   page.append(Caption('Patterns from your own history. Nothing changes until you tap one.',{as:'p',style:'padding:0 var(--s1) var(--s2)'}));
   if(!L.length)page.append(Empty({title:'Nothing noticed yet',body:'Keep using Life OS for a couple of weeks. Patterns show up here as they form.'}));
   const by={};L.forEach(x=>{(by[x.learner]=by[x.learner]||[]).push(x);});LEARNERS.forEach(([id,n])=>{if(!by[id])return;page.append(SectionLabel(n),el('div',{class:'list noticed'},by[id].map(x=>noticeRow(x))));});root.append(page);}

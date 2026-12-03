@@ -67,7 +67,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await p.evaluate(()=>window.__lifeos.t.setSettings({navFour:false}));await go('today');
   nv=await p.evaluate(()=>({inBar:!!document.querySelector('#nav-in .fab'),float:!!document.querySelector('body > .fab.fabfloat')}));ok('v340 back to five puts + in the bar',nv.inBar&&!nv.float,nv);
   await p.evaluate(()=>window.__lifeos.t.setSettings({moreSecs:[{id:'saved',hidden:false},{id:'pinned',hidden:false},{id:'views',hidden:true},{id:'areas',hidden:true},{id:'plan',hidden:false}]}));await go('more');
-  const mt=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v340 More follows your order and hides sections',mt.indexOf('Saved')>=0&&mt.indexOf('Saved')<mt.indexOf('Pinned')&&!/Life areas/.test(mt),mt.slice(0,300));
+  const mt=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v340 More follows your order and hides sections',mt.indexOf('Archive')>=0&&mt.indexOf('Archive')<mt.indexOf('Pinned')&&!/Life areas/.test(mt),mt.slice(0,300));
   await p.evaluate(()=>window.__lifeos.t.setSettings({moreSecs:null}));
   const tk=await p.evaluate(()=>{const L=window.__lifeos;const r=L.create('task',{title:'Renew passport',date:L.todayK()});return r.id;});
   await p.evaluate(id=>{try{localStorage.setItem('lifeos-recent',JSON.stringify([id]));}catch(e){}},tk);await go('search');
@@ -212,5 +212,5 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
    await p.evaluate(()=>{document.querySelectorAll('.sheet,.menu').forEach(x=>x.remove());const b=document.querySelector('#view [aria-label="Spending options"]');const r=b.getBoundingClientRect();b.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+5,clientY:r.bottom}));});await p.waitForTimeout(300);
    ok('v357 Spending offers Scan a receipt',await p.evaluate(()=>[...document.querySelectorAll('[role=menuitem]')].some(m=>m.textContent.trim()==='Scan a receipt')));
    await p.keyboard.press('Escape');await p.waitForTimeout(200);
-   await go('more');ok('v357 import mentions Things and Reminders',/Things, Reminders/.test(await p.evaluate(()=>document.querySelector('#view').innerText)));}
+   await p.evaluate(()=>window.__lifeos.App.go('setpage',{id:'data'}));await p.waitForTimeout(400);ok('v357 import mentions Things and Reminders (Settings › Data since v387)',/Things, Reminders/.test(await p.evaluate(()=>document.querySelector('#view').innerText)));}
   ok('no page errors',!errs.length,errs);await b.close();process.exit(fails?1:0);})();

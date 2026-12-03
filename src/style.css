@@ -5195,5 +5195,8 @@ section.card>.bl .linkbtn.small,section.card>.bl .blr .linkbtn{font-size:var(--f
 .morehd{display:flex;gap:var(--s1);align-items:center}
 .morehd .gearb{position:relative}
 .morearch{margin-top:var(--s5)}
+/* v388 · More row text matches Settings rows; Archive sits one section-gap below Review */
+.morelist>.li b{font-size:var(--fs-body)}
+.morearch.morearch{margin-top:var(--s5)}
 .archtrash{margin-bottom:var(--s4)}
 .revnoticed{margin-top:var(--s3)}

@@ -20,8 +20,8 @@ const Gcal={events:[],status:'off',last:null,msg:'',mcp:null,_byDay:null,
   details(e){const ev=e.rec.ev||{},a=e.time!=null?fmtRange(e.time,e.time+e.dur):'All day';openSheet({title:'Calendar event',build:b=>{b.append(Card({as:'div'},el('h2',{style:'margin-top:0'},e.title),el('p',{class:'sub'},a),ev.location?el('p',{class:'sub'},ev.location):null),Caption(ev.src?`This comes from ${ev.src}. Change it there and it updates here.`:'This comes from Google Calendar. Change it there and it updates here.',{as:'p'}),/^https:\/\//.test(ev.htmlLink||'')?el('a',{class:'btn line block',href:ev.htmlLink,target:'_blank',rel:'noopener'},'Open in Google Calendar'):null);}});}
 };
 /* ---------- Settings ---------- */
-const APP_VER=387;
-const WHATS_NEW=['More is shorter: Organize and Review lists, life areas in one swipe row, Archive at the bottom.','Edit this page is in the ••• menu on More, and something new shows as a dot on the gear.','Noticed lives inside Reviews, Recently deleted inside Archive, and Import tasks in Settings › Data.'];
+const APP_VER=388;
+const WHATS_NEW=['More rows are slimmer, so Organize and most of Review fit on one screen.','My dashboard and Trackers have their own icons, and Archive sits evenly below Review.'];
 /* an unread What's new counts as one thing in the Inbox (its badge) until it's opened or dismissed */
 function newVerN(){const s=get.settings();return typeof s.seenVer==='number'&&s.seenVer<APP_VER?1:0;}
 function whatsNewCard(){if(!newVerN())return null;return el('div',{class:'focus-chip wncard'},IconTile(null,{html:ic('star',IC.sm),style:'border-radius:var(--r-row)'}),el('button',{class:'grow small',style:'text-align:left;min-height:var(--size-32)',onclick:()=>{whatsNew();App.refresh();}},`What’s new in Life OS ${APP_VER}`),el('button',{class:'fa',onclick:()=>{whatsNew();App.refresh();}},'See ›'),IconButton('Dismiss',{size:'sm',html:ic('x',IC.xs),onclick:()=>setSettings({seenVer:APP_VER})}));}

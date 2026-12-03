@@ -3,7 +3,7 @@ const PLACES={
  inbox:{n:'Inbox',i:'inbox',g:'organize'},tasks:{n:'Tasks',i:'task',g:'organize'},habits:{n:'Habits',i:'habit',g:'organize'},routines:{n:'Routines',i:'routine',g:'organize'},projects:{n:'Projects',i:'project',g:'organize'},goals:{n:'Goals',i:'target',g:'organize'},lists:{n:'Lists',i:'list',g:'organize'},done:{n:'Done',i:'check',g:'organize'},
  photos:{n:'Photos',i:'image'},trash:{n:'Recently deleted',i:'trash'},
  reviews:{n:'Reviews',i:'clip',g:'reflect'},insights:{n:'Insights',i:'chart',g:'reflect'},discover:{n:'Discover',i:'compass'},tools:{n:'Tools & Resources',i:'books'},archive:{n:'Archive',i:'archive'},areas:{n:'Life areas',i:'leaf'},
- today:{n:'Today',i:'sun'},studio:{n:'Studio',i:'layers'},calendar:{n:'Calendar',i:'cal'},views:{n:'Views',i:'grid'},noticed:{n:'Noticed',i:'spark'},reports:{n:'Reports',i:'chart'},trackers:{n:'Trackers',i:'heart'},mydash:{n:'My dashboard',i:'shapes'},year:{n:'Year at a glance',i:'cal'},goalsboard:{n:'Goals overview',i:'target'},
+ today:{n:'Today',i:'sun'},studio:{n:'Studio',i:'layers'},calendar:{n:'Calendar',i:'cal'},views:{n:'Views',i:'grid'},noticed:{n:'Noticed',i:'spark'},reports:{n:'Reports',i:'chart'},trackers:{n:'Trackers',i:'pulse'},mydash:{n:'My dashboard',i:'gauge'},year:{n:'Year at a glance',i:'cal'},goalsboard:{n:'Goals overview',i:'target'},
 };
 /* v325 · the page you came from, even when it's the same kind of page */
 function sameSpot(a,b){if(!a||!b||a.view!==b.view)return false;try{return JSON.stringify(a.params||{})===JSON.stringify(b.params||{});}catch(e){return true;}}
@@ -48,14 +48,14 @@ function viewMore(root){
   /* your life areas, one tap away */
   mark('areas');{const areas=(S.areas||AREAS);page.append(el('div',{class:'sh2 pinh areah'},el('span',{class:'lbl'},'Life areas'),lnk('All',()=>App.go('areas'))),
     (rail=>{/* coming back to More, the rail starts at the beginning again */try{let was=true;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!was)rail.scrollLeft=0;was=e.isIntersecting;})).observe(rail);}catch(e){}return rail;})(el('div',{class:'arail'},areas.map(a=>el('button',{class:'acirc',onclick:()=>App.go('area',{name:a})},el('span',{class:'ic',html:ic(areaIcon(a),IC.xl)}),el('span',{class:'an'},a))))));}
-  const row=(i,n,sub,on,subCls)=>Row({style:'',onclick:on},IconTile(null,{html:ic(i,IC.md)}),el('span',{class:'grow'},el('b',{style:'font-size:var(--fs-headline)'},n),sub?el('small',{class:subCls||null},sub):null),RowEnd('chevron'));
+  const row=(i,n,sub,on,subCls)=>Row({style:'',onclick:on},IconTile(null,{html:ic(i,IC.md)}),el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},n),sub?el('small',{class:subCls||null},sub):null),RowEnd('chevron'));
   const place=id=>id==='reviews'?(()=>{const nr=nextReviewLine();return row(PLACES[id].i,PLACES[id].n,(nr&&nr[0])||(rwBadgeDot()?'New badge':null),()=>App.go(id),nr&&nr[1]?'duenow':null);})():row(PLACES[id].i,PLACES[id].n,null,()=>App.go(id));
   /* anything pinned above isn't listed a second time below */
   const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','projects','lists','views','photos','reports','trackers','mydash','year','done','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
   /* v373 · Plan splits into what you plan, what you look back on, and your numbers */
-  mark('plan');/* v387 · two lists: Organize, and Review (Insights joined it; Noticed lives inside Reviews) */[['Organize',['inbox','tasks','habits','goals','routines','projects','lists','views','photos']],['Review',['reviews','done','year','reports','trackers','mydash']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list'},L.map(place)));});
+  mark('plan');/* v387 · two lists: Organize, and Review (Insights joined it; Noticed lives inside Reviews) */[['Organize',['inbox','tasks','habits','goals','routines','projects','lists','views','photos']],['Review',['reviews','done','year','reports','trackers','mydash']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list morelist'},L.map(place)));});
   /* v387 · Archive is one row at the bottom (Recently deleted is inside it); Import tasks moved to Settings › Data */
-  mark('saved');page.append(el('div',{class:'list morearch'},row('archive','Archive',null,()=>App.go('archive'))));
+  mark('saved');page.append(el('div',{class:'list morelist morearch'},row('archive','Archive',null,()=>App.go('archive'))));
   mark('end');{/* v340 · your order and hidden sections */const kids=[...page.childNodes],order=['pinned','views','areas','plan','saved'],chunk={};order.forEach((id,i)=>{chunk[id]=kids.slice(secAt[id],secAt[order[i+1]||'end']);});const head=kids.slice(0,secAt.pinned);page.replaceChildren(...head,...MS.filter(x=>!x.hidden).flatMap(x=>chunk[x.id]||[]));}
   root.append(page);
 }

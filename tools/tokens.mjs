@@ -20,7 +20,7 @@ for (const raw of m[1].split('\n')) {
   }
 }
 const all = new Map(groups.flatMap(g => g.tokens));
-const calc1 = v => v.replace(/calc\(\s*([\d.]+)px\s*\*\s*1\s*\)/g, (_, n) => `${+n}px`);
+const calc1 = v => v.replace(/calc\(\s*([\d.]+)px\s*\*\s*1\s*\)/g, (_, n) => `${+n}px`).replace(/^calc\(\s*([\d.]+)(m?s)\s*\*\s*([\d.]+)\s*\)$/, (_, n, u, k) => `${+(n * k).toFixed(3)}${u}`);
 const resolve = (v, depth = 0) => calc1(v.replace(/var\(--([\w-]+)\)/g, (_, n) => depth > 8 || !all.has(n) ? `var(--${n})` : resolve(all.get(n), depth + 1)));
 
 // TOKENS.md
@@ -86,10 +86,9 @@ const ds = {
   lineHeight: fam(0, n => /^lh-/.test(n)),
   duration: fam(0, n => /^dur-/.test(n)),
   easing: fam(0, n => /^(ease|exit|spring|soft|celebrate)$/.test(n)),
-  motion: fam(0, n => /^(stagger|blur-swap|confirm-scale|press-fab|pop)$/.test(n)),
-  border: fam(0, n => /^(hair|hair-soft|hair-strong|card-edge|border|divider)$/.test(n)),
+  effects: fam(0, n => /^(stagger|blur-swap|confirm-scale|press-fab|pop)$/.test(n)), // the design system reads no family called motion
 };
-for (const [k, v] of Object.entries(ds)) if (v && Array.isArray(v.tokens) && k !== 'color') v.tokens = v.tokens.filter(t => /^[A-Za-z0-9 #%(),./+*_-]{1,200}$/.test(String(t.value)));
+for (const [k, v] of Object.entries(ds)) if (v && Array.isArray(v.tokens) && k !== 'color') v.tokens = v.tokens.filter(t => /^[A-Za-z0-9 #%(),./+_-]{1,200}$/.test(String(t.value)));
 mkdirSync(root + 'design-system', { recursive: true });
 writeFileSync(out, JSON.stringify(ds, null, 1) + '\n');
 console.log(`tokens: ${all.size} in ${groups.length} groups → TOKENS.md, design-system/tokens.json (${colorTokens.length} colours)`);

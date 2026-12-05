@@ -348,7 +348,7 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 
 | Token | Value | Resolves to |
 | --- | --- | --- |
-| `--dur-exit` | `calc(var(--dur-fast) * .8)` | `calc(.18s * .8)` |
+| `--dur-exit` | `calc(var(--dur-fast) * .8)` | `0.144s` |
 | `--dur-swap` | `.15s` |  |
 | `--blur-swap` | `2px` |  |
 | `--dur-confirm` | `.32s` |  |

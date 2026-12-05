@@ -304,7 +304,7 @@ async function saveVoiceNote(blob,dur){let audio=null;
 /* a small player for a voice note */
 function voicePlayer(a){const au=el('audio',{src:a.url,preload:'none'}),b=el('button',{type:'button',class:'vplay','aria-label':'Play voice note',html:ic('play',IC.xs)}),bar=el('i'),len=el('b',{class:'tnum'},`${Math.floor((a.dur||0)/60)}:${String((a.dur||0)%60).padStart(2,'0')}`);
   b.addEventListener('click',e=>{e.stopPropagation();if(au.paused){$$('audio').forEach(x=>{if(x!==au)x.pause();});au.play().catch(()=>toast('Couldn’t play this note'));}else au.pause();});
-  au.addEventListener('play',()=>{b.innerHTML=ic('pause',IC.xs);b.setAttribute('aria-label','Pause voice note');});au.addEventListener('pause',()=>{b.innerHTML=ic('play',IC.xs);b.setAttribute('aria-label','Play voice note');});
+  au.addEventListener('play',()=>{swapTo(b,()=>{b.innerHTML=ic('pause',IC.xs);});b.setAttribute('aria-label','Pause voice note');});au.addEventListener('pause',()=>{swapTo(b,()=>{b.innerHTML=ic('play',IC.xs);});b.setAttribute('aria-label','Play voice note');});
   au.addEventListener('timeupdate',()=>{const d=au.duration&&isFinite(au.duration)?au.duration:(a.dur||1);bar.style.width=`${Math.min(100,au.currentTime/d*100)}%`;});au.addEventListener('ended',()=>{bar.style.width='0%';});
   return el('span',{class:'vplayer',onclick:e=>e.stopPropagation()},b,el('span',{class:'vtrack'},bar),len,au);}
 

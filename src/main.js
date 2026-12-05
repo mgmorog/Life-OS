@@ -93,14 +93,14 @@ const App={
 };
 /* minute tick and day rollover */
 let lastDay=todayK();
-function clockTick(){tickNow();const tk=todayK();if(tk!==lastDay){if(App.state.sel===lastDay)App.state.sel=tk;lastDay=tk;try{tripReturn();}catch(e){}App.state._fresh=true;App.refresh();}else if(App.state.view==='today'&&!sheetStack.length&&!$('.menu')&&!App.dragging&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,textarea'))){App.refresh();}checkReminders();}
+function clockTick(){tickNow();const tk=todayK();if(tk!==lastDay){if(App.state.sel===lastDay)App.state.sel=tk;lastDay=tk;try{tripReturn();}catch(e){}App.state._fresh=true;App.refresh();}else if(App.state.view==='today'&&!sheetStack.length&&!$('.menu:not(.out)')&&!App.dragging&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,textarea'))){App.refresh();}checkReminders();}
 (function clock(){setTimeout(()=>{clockTick();clock();},60000-Date.now()%60000+50);})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){App.state._tdWin=null;clockTick();Gcal.refreshIfStale();try{Ical.sync();}catch(e){}}});
 /* keyboard on Today: arrows change day, T goes to today, N adds a task */
-document.addEventListener('keydown',e=>{if((e.key==='c'||e.key==='C')&&!sheetStack.length&&!$('.menu')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!(e.target.matches&&e.target.matches('input,textarea,select'))){e.preventDefault();captureSheet(null);}});
-document.addEventListener('keydown',e=>{if(App.state.view!=='calendar'||sheetStack.length||$('.menu')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches&&e.target.matches('input,textarea,select'))return;
+document.addEventListener('keydown',e=>{if((e.key==='c'||e.key==='C')&&!sheetStack.length&&!$('.menu:not(.out)')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!(e.target.matches&&e.target.matches('input,textarea,select'))){e.preventDefault();captureSheet(null);}});
+document.addEventListener('keydown',e=>{if(App.state.view!=='calendar'||sheetStack.length||$('.menu:not(.out)')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches&&e.target.matches('input,textarea,select'))return;
   if(e.key==='ArrowLeft'){calStep(-1);e.preventDefault();}else if(e.key==='ArrowRight'){calStep(1);e.preventDefault();}else if(e.key==='t'){calNow();}});
-document.addEventListener('keydown',e=>{if(App.state.view!=='today'||sheetStack.length||$('.menu')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches&&e.target.matches('input,textarea,select'))return;
+document.addEventListener('keydown',e=>{if(App.state.view!=='today'||sheetStack.length||$('.menu:not(.out)')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches&&e.target.matches('input,textarea,select'))return;
   if(e.key==='ArrowLeft'){goDay(addK(App.state.sel,-1));e.preventDefault();}else if(e.key==='ArrowRight'){goDay(addK(App.state.sel,1));e.preventDefault();}else if(e.key==='t'){goDay(todayK());}else if(e.key==='n'){e.preventDefault();taskSheet(null,{date:App.state.sel});}});
 /* the small Today bar follows the scroll in motion.js (todayHeaderScroll) */
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(shortcutAction(v))return;if(v&&v!==App.state.view&&/^[a-z]+$/.test(v))App.go(v);});
@@ -133,7 +133,7 @@ setTimeout(checkReminders,1500);
 /* swipe in from the left edge to go back, like an iPhone app (pages with a back button only).
    v228: the page you came from sits underneath, shifted left and dimmed, and slides into place as you drag */
 (()=>{const EDGE=26;let t=null;const V=()=>$('#view');
-  const canBack=()=>!sheetStack.length&&!$('.menu')&&!$('.confirm.on')&&!TOPS.includes(App.state.view)&&!!document.querySelector('#view .pghead .back');
+  const canBack=()=>!sheetStack.length&&!$('.menu:not(.out)')&&!$('.confirm.on')&&!TOPS.includes(App.state.view)&&!!document.querySelector('#view .pghead .back');
   const underFor=()=>{const S=App.state,st=S.stack||[],sn=(App._snaps||{})[st.length];if(!sn||!st.length||st[st.length-1].view!==sn.view)return null;
     const v=V(),cs=getComputedStyle(v),u=el('div',{class:'swipe-under','aria-hidden':'true',inert:''}),inner=el('div',{class:'su-in'}),dim=el('div',{class:'su-dim'});
     const c=sn.node.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
@@ -152,7 +152,7 @@ setTimeout(checkReminders,1500);
     else{reset(v,true);if(s.un){s.un.inner.style.transition='transform var(--dur-base) var(--ease)';s.un.dim.style.transition='opacity var(--dur-base)';place(s.un,0);drop(s.un,300);}}};
   addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',end,{passive:true});})();
 
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(get.settings().mode==='auto')App.refresh();});}catch(e){}
+
 
 /* v228 · re-lay Today when the window crosses the two-column width */
 (()=>{const two=()=>innerWidth>=BP.tablet&&!(innerWidth>=BP.desktop&&innerWidth<BP.wide);let wide=two();addEventListener('resize',()=>{const w=two();if(w!==wide){wide=w;if(App.state.view==='today')App.refresh();}});})();
@@ -161,7 +161,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if
   const keys=[['C','Quick capture'],['N','New task (Today)'],['T','Jump to today'],['← →','Previous or next day or period'],['1 2 3 4','Today, Studio, Calendar, More'],['/','Search'],['Esc','Close a sheet or menu'],['⌘K','Command bar: search and run anything'],['?','Show these shortcuts']];
   const help=()=>openSheet({title:'Keyboard shortcuts',build:b=>b.append(el('div',{class:'kbdlist'},keys.map(([k,t])=>el('div',{class:'kbdrow'},el('span',{},t),el('span',{class:'kbds'},k.split(' ').map(x=>el('kbd',{},x))))))) });
   addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented)return;
-    if(typing(e.target)||sheetStack.length||App.dragging||$('.menu')||$('.confirm.on'))return;
+    if(typing(e.target)||sheetStack.length||App.dragging||$('.menu:not(.out)')||$('.confirm.on'))return;
     const S=App.state,k=e.key,tabs={'1':'today','2':'studio','3':'calendar','4':'more'};
     if(tabs[k]){e.preventDefault();if(S.view!==tabs[k])App.go(tabs[k]);}
     else if((k==='t'||k==='T')&&S.view!=='today'&&S.view!=='calendar'){e.preventDefault();S.sel=todayK();S._fresh=true;App.go('today');}
@@ -177,7 +177,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if
   const mark=n=>{$$('.kfocus').forEach(x=>x.classList.remove('kfocus'));if(!n)return;if(!n.matches('button,a,[tabindex]'))n.setAttribute('tabindex','-1');n.classList.add('kfocus');n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',behavior:motionOK()?'smooth':'auto'});};
   const sw=n=>[n,n&&n.parentElement].find(x=>x&&x._sw);
   addEventListener('pointerdown',()=>$$('.kfocus').forEach(x=>x.classList.remove('kfocus')),true);
-  addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented)return;if(typing(e.target)||sheetStack.length||$('.menu')||$('.confirm.on'))return;
+  addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented)return;if(typing(e.target)||sheetStack.length||$('.menu:not(.out)')||$('.confirm.on'))return;
     const k=e.key;if(!['ArrowDown','ArrowUp','x','X','Delete','Backspace','Enter'].includes(k))return;
     const c=cur();
     if(k==='ArrowDown'||k==='ArrowUp'){const l=rows();if(!l.length)return;e.preventDefault();const i=c?l.indexOf(c):-1;mark(l[Math.max(0,Math.min(l.length-1,i<0?(k==='ArrowDown'?0:l.length-1):i+(k==='ArrowDown'?1:-1)))]);return;}

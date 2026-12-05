@@ -13,8 +13,9 @@ const view = d => ({ title: d.title || 'List', sections: (d.sections || []).map(
   items: (d.items || []).map(i => ({ id: i.id, t: String(i.t || ''), d: !!i.d, sec: i.sec || null, by: i.by ? String(i.by).slice(0, 40) : null })) });
 
 /* v357 · accountability buddy: a habit or goal shared read-only, with cheers */
-const dk = d => d.toISOString().slice(0, 10);
-const progress = d => {
+/* v389 · days are the owner's days (their time zone, like Siri logging in inbox.js), not UTC: in a US evening UTC is already tomorrow */
+const dkIn = tz => d => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } };
+const progress = (d, tz) => { const dk = dkIn(tz);
   if (d.kind === 'habit') { const days = []; for (let i = 27; i >= 0; i--) { const x = new Date(Date.now() - i * 864e5), k = dk(x), v = (d.logs || {})[k]; days.push({ d: k, on: !!v && (typeof v !== 'number' || v >= (d.goalN || 1)) }); }
     let streak = 0; for (let i = days.length - 1; i >= 0; i--) { if (days[i].on) streak++; else if (i < days.length - 1) break; }
     return { kind: 'habit', title: d.title || 'Habit', target: d.target || null, days, streak, cheers: (d.cheers || []).slice(-5) }; }
@@ -28,14 +29,15 @@ export default async function handler(req, res) {
   const db = admin();
   const row = await find(db, token);
   if (!row) return res.status(404).json({ error: 'not found' });
-  if (req.method === 'GET') return res.status(200).json(row.data.kind === 'list' ? view(row.data) : progress(row.data));
+  let tz = null; if (row.data.kind === 'habit') { try { const { data: st } = await db.from('records').select('data').eq('user_id', row.user_id).eq('id', 'settings').limit(1); tz = (st && st[0] && st[0].data && st[0].data.tz) || null; } catch (e) {} }
+  if (req.method === 'GET') return res.status(200).json(row.data.kind === 'list' ? view(row.data) : progress(row.data, tz));
   if (req.method === 'POST' && row.data.kind !== 'list') {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const who = String(body.cheer || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40);
     if (!who) return res.status(400).json({ error: 'say who you are' });
     const cheers = [...(row.data.cheers || []), { by: who, at: Date.now() }].slice(-50);
     const { error } = await db.from('records').update({ data: { ...row.data, cheers } }).eq('user_id', row.user_id).eq('id', row.id);
-    return error ? res.status(500).json({ error: 'save failed' }) : res.status(200).json(progress({ ...row.data, cheers }));
+    return error ? res.status(500).json({ error: 'save failed' }) : res.status(200).json(progress({ ...row.data, cheers }, tz));
   }
   if (req.method === 'POST') {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});

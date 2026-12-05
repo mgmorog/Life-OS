@@ -366,3 +366,10 @@ global.__todayMore.push(async({ev,ok,W})=>{
   ok('v387 Noticed sits inside Reviews',await ev(()=>!!document.querySelector('#view .revnoticed')));
   await ev(()=>window.__lifeos.App.go('today'));await W(300);
 });
+/* v389 · design pass: Today's cards sit on an alpha hairline and its toasts keep equal sides */
+global.__todayMore.push(async({ev,ok,today})=>{
+  await today();
+  const r=await ev(()=>{const c=document.querySelector('#view .card');if(!c)return null;const cs=getComputedStyle(c);return{edge:cs.boxShadow+' '+cs.borderTopColor};});
+  ok('v389 Today cards use an alpha edge',!!r&&/rgba\(/.test(r.edge),r);
+});
+

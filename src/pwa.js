@@ -133,7 +133,7 @@ function pullRefresh(){
     let fly=null;if(b.classList.contains('p-ok')){const pd=b.querySelector('.p-done');fly=pd.animate([{transform:'none',opacity:1},{transform:`translateY(${-PTR.hold}px)`,opacity:1,offset:.6},{transform:`translateY(${-PTR.hold-12}px)`,opacity:0}],{duration:MOT.base,easing:MOT.ease,fill:'forwards'});}
     setTimeout(()=>{if(fly)fly.cancel();if(on||busy)return;b.classList.remove('p-ok','p-spin','p-ease');const v=view();if(v){v.classList.remove('ptr-ease','ptr-move');v.style.transform='';}},380);};
   const reset=()=>{if(!box)return;close();};
-  const blocked=t=>sheetStack.length||busy||!!document.querySelector('.menu,.ghost,.lift')||(t&&t.closest&&t.closest('input,textarea,select,[contenteditable],.grid,.weekstrip,.sbody,.wcol,.hscroll,.dock,.mscrim'));
+  const blocked=t=>sheetStack.length||busy||!!document.querySelector('.menu:not(.out),.ghost,.lift')||(t&&t.closest&&t.closest('input,textarea,select,[contenteditable],.grid,.weekstrip,.sbody,.wcol,.hscroll,.dock,.mscrim'));
   const top=()=>(document.scrollingElement||document.documentElement).scrollTop;
   document.addEventListener('touchstart',e=>{on=false;dead=true;if(e.touches.length!==1||top()>0||blocked(e.target))return;dead=false;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;},{passive:true});
   document.addEventListener('touchmove',e=>{if(dead)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);

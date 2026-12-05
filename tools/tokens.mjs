@@ -36,11 +36,17 @@ const out = root + 'design-system/tokens.json';
 const prev = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {};
 const usage = new Map();
 for (const fam of Object.values(prev)) if (fam && Array.isArray(fam.tokens)) for (const t of fam.tokens) if (t.usage) usage.set(t.name, t.usage);
-const isColor = v => /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(v);
+const isColor = v => /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|oklch\()/i.test(v);
+// v389 · OKLCH tokens also carry a hex fallback (the design system and older readers want hex)
+const oklchHex = v => { const m = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/i.exec(v || ''); if (!m) return null; const L = +m[1] / (m[2] ? 100 : 1), C = +m[3], H = +m[4] * Math.PI / 180, a = C * Math.cos(H), b = C * Math.sin(H);
+  const l = (L + .3963377774 * a + .2158037573 * b) ** 3, mm = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.2914855480 * b) ** 3;
+  const ch = x => { x = Math.max(0, Math.min(1, x)); x = x <= .0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - .055; return Math.round(x * 255).toString(16).padStart(2, '0'); };
+  return ('#' + ch(4.0767416621 * l - 3.3077115913 * mm + .2309699292 * s) + ch(-1.2684380046 * l + 2.6097574011 * mm - .3413193965 * s) + ch(-.0041960863 * l - .7034186147 * mm + 1.7076147010 * s)).toUpperCase(); };
 const fam = (names, pick) => ({ tokens: [...all].filter(([n]) => pick(n)).map(([n, v]) => ({ name: n, value: resolve(v), ...(usage.get(n) ? { usage: usage.get(n) } : {}) })) });
 const colorTokens = [...all].filter(([n, v]) => isColor(resolve(v)) && !/^(shadow|e-)/.test(n)).map(([n, v]) => {
   const alias = /^var\(--([\w-]+)\)$/.exec(v);
-  return { name: n, value: alias && isColor(resolve(v)) ? `{${alias[1]}}` : resolve(v), ...(usage.get(n) ? { usage: usage.get(n) } : {}) };
+  const rv = resolve(v), hx = oklchHex(rv);
+  return { name: n, value: alias && isColor(rv) ? `{${alias[1]}}` : (hx || rv), ...(hx && !alias ? { oklch: rv } : {}), ...(usage.get(n) ? { usage: usage.get(n) } : {}) };
 });
 
 // type styles come from the nine --fs-* sizes and three --fw-* weights
@@ -69,7 +75,7 @@ const ds = {
   meta: { source: 'github.com/Mgmorog/life-os · src/style.css :root', generated: new Date().toISOString() },
   color: { themes: [{ id: 'light', name: 'Light' }], tokens: colorTokens },
   type: typeOf(),
-  spacing: fam(0, n => /^(s\d|pad|gap-section)$/.test(n)),
+  spacing: fam(0, n => /^(s\d|pad|gap-section|gap-stat)$/.test(n)),
   radius: fam(0, n => /^r-/.test(n)),
   shadow: fam(0, n => /^e-(raised|floating|overlay|focus)$/.test(n)),
   zIndex: fam(0, n => /^z-/.test(n)),
@@ -79,8 +85,11 @@ const ds = {
   icon: fam(0, n => /^icon-(xs|sm|md|lg|xl)$/.test(n)),
   lineHeight: fam(0, n => /^lh-/.test(n)),
   duration: fam(0, n => /^dur-/.test(n)),
+  easing: fam(0, n => /^(ease|exit|spring|soft|celebrate)$/.test(n)),
+  motion: fam(0, n => /^(stagger|blur-swap|confirm-scale|press-fab|pop)$/.test(n)),
+  border: fam(0, n => /^(hair|hair-soft|hair-strong|card-edge|border|divider)$/.test(n)),
 };
-for (const [k, v] of Object.entries(ds)) if (v && Array.isArray(v.tokens) && k !== 'color') v.tokens = v.tokens.filter(t => /^[A-Za-z0-9 #%(),./+_-]{1,200}$/.test(String(t.value)));
+for (const [k, v] of Object.entries(ds)) if (v && Array.isArray(v.tokens) && k !== 'color') v.tokens = v.tokens.filter(t => /^[A-Za-z0-9 #%(),./+*_-]{1,200}$/.test(String(t.value)));
 mkdirSync(root + 'design-system', { recursive: true });
 writeFileSync(out, JSON.stringify(ds, null, 1) + '\n');
 console.log(`tokens: ${all.size} in ${groups.length} groups → TOKENS.md, design-system/tokens.json (${colorTokens.length} colours)`);

@@ -161,7 +161,7 @@ function todayHeaderScroll(){
   if(d){d.style.transformOrigin='left center';d.style.transform=motionOK()?`scale(${1-.28*p})`:'';d.style.opacity=String(1-Math.max(0,(p-.55)/.45));}
   if(eb)eb.style.opacity=String(1-Math.min(1,p*1.8));
   /* v332 · theme colours, so the bar is dark in dark mode */
-  Object.assign(m.style,{visibility:p>.02?'visible':'hidden',color:`color-mix(in srgb,var(--text) ${Math.round(Math.max(0,(p-.6)/.4)*100)}%,transparent)`,backgroundColor:`color-mix(in srgb,var(--surface) ${Math.round(p*100)}%,transparent)`,borderBottomColor:`color-mix(in srgb,var(--card-edge) ${Math.round(p*100)}%,transparent)`,pointerEvents:p>.9?'auto':'none',boxShadow:p>=1?'var(--e-raised)':'none',transition:'none'});
+  Object.assign(m.style,{visibility:p>.02?'visible':'hidden',color:`color-mix(in oklch,var(--text) ${Math.round(Math.max(0,(p-.6)/.4)*100)}%,transparent)`,backgroundColor:`color-mix(in oklch,var(--surface) ${Math.round(p*100)}%,transparent)`,borderBottomColor:`color-mix(in oklch,var(--card-edge) ${Math.round(p*100)}%,transparent)`,pointerEvents:p>.9?'auto':'none',boxShadow:p>=1?'var(--e-raised)':'none',transition:'none'});
 }
 /* v229 · every page: its big title fades into the same compact bar as Today; tap the bar to go back to the top */
 function pageTitleScroll(m){/* v363 · Studio's period title shrinks into the bar too */const h=$('#view .pgtitle')||$('#view .studio2 .ptitle');if(!h){if(m._pg){m.style.cssText='';m.textContent='';m.onclick=null;m._pg=null;}return;}
@@ -171,7 +171,7 @@ function pageTitleScroll(m){/* v363 · Studio's period title shrinks into the ba
   /* the big title is gone before the small one appears, so there's never a half-faded copy of both */
   const big=Math.max(0,1-p*1.7),small=Math.max(0,(p-.7)/.3);
   h.style.transformOrigin='left center';h.style.transform=motionOK()&&p>0?`scale(${1-.12*p})`:'';h.style.opacity=p>0?String(big):'';
-  Object.assign(m.style,{visibility:p>.02?'visible':'hidden',color:`color-mix(in srgb,var(--text) ${Math.round(small*100)}%,transparent)`,backgroundColor:`color-mix(in srgb,var(--surface) ${Math.round(p*100)}%,transparent)`,borderBottomColor:`color-mix(in srgb,var(--card-edge) ${Math.round(p*100)}%,transparent)`,pointerEvents:p>.9?'auto':'none',boxShadow:'none',transition:'none'});
+  Object.assign(m.style,{visibility:p>.02?'visible':'hidden',color:`color-mix(in oklch,var(--text) ${Math.round(small*100)}%,transparent)`,backgroundColor:`color-mix(in oklch,var(--surface) ${Math.round(p*100)}%,transparent)`,borderBottomColor:`color-mix(in oklch,var(--card-edge) ${Math.round(p*100)}%,transparent)`,pointerEvents:p>.9?'auto':'none',boxShadow:'none',transition:'none'});
   {const mb=m.querySelector('.mback');if(mb)mb.style.opacity=String(small);}
 }
 addEventListener('scroll',todayHeaderScroll,{passive:true});
@@ -244,7 +244,7 @@ function morphSheetIn(sheet,h0){
   [...(sheet.querySelector('.sbody')||sheet).children].slice(0,8).forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:MOT.base,delay:60+i*40,easing:EASE,fill:'backwards'}));
 }
 /* Lists that just changed under a search box: rows settle in one after another */
-function settleIn(box){if(!motionOK()||!box)return;$$('.li,.lbl',box).slice(0,12).forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:MOT.base,delay:i*35,easing:EASE,fill:'backwards'}));}
+function settleIn(box){if(!motionOK()||!box)return;$$('.li,.lbl',box).slice(0,12).forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:MOT.base,delay:i*MOT.stagger,easing:EASE,fill:'backwards'}));}
 /* "What should I do now?": spin through what's on your plate, land on the pick, then let the rest settle */
 function nowReveal(){
   const card=$('.nowcard');if(!card||!motionOK())return;const first=card.querySelector('.list .li .tt');if(!first)return;
@@ -410,7 +410,7 @@ function storyPlay(cards,title){
 /* Loading placeholders melt into the real content */
 function skeletonMelt(gs,root){if(!gs.length)return;if(!motionOK()){gs.forEach(g=>g.remove());return;}
   gs.forEach(g=>g.animate([{opacity:1},{opacity:0}],{duration:MOT.slow,easing:EASE,fill:'forwards'}).onfinish=()=>g.remove());
-  const pg=root.firstElementChild;pg&&[...pg.children].slice(0,6).forEach((c,i)=>c.animate([{opacity:0,filter:'blur(3px)'},{opacity:1,filter:'blur(0)'}],{duration:MOT.slow,delay:i*50,easing:EASE,fill:'backwards'}));}
+  const pg=root.firstElementChild;pg&&[...pg.children].slice(0,6).forEach((c,i)=>c.animate([{opacity:0,filter:'blur(3px)'},{opacity:1,filter:'blur(0)'}],{duration:MOT.slow,delay:i*MOT.stagger,easing:EASE,fill:'backwards'}));}
 
 /* ---------- round 9 ---------- */
 const CKSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

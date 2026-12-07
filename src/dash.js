@@ -278,6 +278,7 @@ function areaDueRows(dk){const off=n=>hubHidden(n),rows0=[],care=toolOf('Health'
   const rowOf=(id,done,tick,title,sub,go,late)=>({id,done,title,sub,go,late:!!late,tick,el:el('div',{class:'li tick-host'+(done?' done':''),'data-flip':id,style:''},tick||el('span',{class:'ddt',style:'width:var(--size-24);height:var(--size-24);background:none;color:var(--action-text)',html:ic('chevr',IC.sm)}),el('button',{class:'grow',style:'text-align:left',onclick:go},el('b',{style:'font-weight:var(--fw-medium);display:block'},title),sub?el('small',{class:late?'late':null},sub):null))});
   {const hr=hmTodayRow(dk);if(hr)rows0.push(rowOf(hr.id,!!hr.done,null,hr.t,hr.s,hr.go,hr.late));}
   vtTodayRows(dk).forEach(r=>rows0.push(rowOf(r.id,!!r.done,r.tick?tk(!!r.done,v=>r.tick(v),`${r.t} done`):null,r.t,r.s,r.go,r.late)));
+  {const rr=rlTodayRow(dk);if(rr)rows0.push(rowOf(rr.id,!!rr.done,null,rr.t,rr.s,rr.go,rr.late));}
   {const fr=fnTodayRow(dk);if(fr)rows0.push(rowOf(fr.id,!!fr.done,fr.tick?tk(false,v=>fr.tick(v),`${fr.t} done`):null,fr.t,fr.s,fr.go,fr.late));}
   if(dk===todayK()){const L0=lnTodayRow(dk);if(L0)rows0.push(rowOf(L0.id,!!L0.done,null,L0.t,L0.s,L0.go));}
   if(!off('Personal growth').includes('experiments')&&dk===todayK())expLive().forEach(x=>{if((x.f.date||dk)<=dk&&expDay(x)===(+x.f.len||14)-1)rows0.push(rowOf('dx'+x.id,!!(x.f.log||{})[dk],null,`Last day of ${x.f.what}`,'Experiment · log today, then wrap it up',()=>App.go('tool',{hub:'Personal growth',tool:'experiments'})));});

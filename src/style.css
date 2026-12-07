@@ -5490,3 +5490,7 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .fncats{display:grid;gap:var(--s1);margin-top:var(--s2)}.fnemerg{padding:var(--s2) var(--s1)}.fnemerg b{font-size:var(--fs-row)}
 .fnamt{font-size:40px;width:100%;text-align:center;border:0;background:none;padding:var(--s4) 0;font-variant-numeric:tabular-nums}.fnamt:focus{outline:none}
 .fnpage .fnblur{filter:blur(6px);transition:filter var(--dur-med) var(--ease);cursor:pointer}.fnpage .fnblur.fnshow{filter:none}
+/* ---------- v397 · Relationships ---------- */
+.rlhead{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s1)}.rlhead b{font-size:var(--fs-row);font-weight:var(--fw-medium)}
+.pinit.rlbig{width:var(--size-52);height:var(--size-52);font-size:var(--fs-row)}.rlacts{margin:var(--s2) 0}.rlacts .btn{flex:1;text-align:center}
+.rlrow .pinit{flex:none}

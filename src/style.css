@@ -5475,3 +5475,10 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .vtcard{width:100%;border-radius:var(--r-card);margin-bottom:var(--s3)}.vtcmp{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}.vtcmp img{width:100%;border-radius:var(--r-row);aspect-ratio:3/4;object-fit:cover}
 .vtmx .list{margin-top:var(--s2)}.vtpage .card .lnbar span{font-size:var(--fs-micro)}
 @media (prefers-reduced-motion:reduce){.vtbreath{transition:none}}
+/* ---------- v395 · Home ---------- */
+.hmhero .list{margin-top:var(--s2)}.hmnote{margin:var(--s2) 0 0;color:var(--text-muted)}
+.hmqrbox{display:grid;place-items:center;padding:var(--s4) 0}.hmqr{width:220px;height:220px;border-radius:var(--r-row)}
+.hmsw{display:inline-block;width:var(--size-24);height:var(--size-24);border-radius:var(--r-full);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);flex:none}
+.hmcmp{display:grid;gap:var(--s3);overflow-x:auto}.hmcmp .card p{margin:var(--s1) 0}
+.hmtire b{display:block;font-weight:var(--fw-medium)}.hmmove .crhead{display:block;margin:var(--nudge) 0 var(--s2)}
+.hmrooms .chips{padding:0 var(--s1)}

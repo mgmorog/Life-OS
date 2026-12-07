@@ -5201,4 +5201,27 @@ section.card>.bl .linkbtn.small,section.card>.bl .blr .linkbtn{font-size:var(--f
 /* v389 · one soft pulse confirms a save or a log */
 .cpulse{animation:cpulse var(--dur-confirm) var(--ease)}
 @keyframes cpulse{50%{transform:scale(var(--confirm-scale))}}
-
+/* v390 · payday setup */
+.pdq{display:flex;flex-direction:column;gap:var(--s2)}
+.pdchips{flex-wrap:wrap}
+.pdf{display:flex;flex-direction:column;gap:var(--s3)}
+.pdalt{display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+/* v390 · finish setting up: a checklist on the area page until its modules have what they need */
+.astodo{display:flex;flex-direction:column;gap:var(--s3)}
+.astodo-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.astodo-h b{font-weight:var(--fw-medium);font-size:var(--fs-row)}
+.astodo-h small{color:var(--text-muted);font-size:var(--fs-small)}
+.astodo-bar{height:var(--track);border-radius:var(--r-xs);background:var(--track-bg);overflow:hidden}
+.astodo-bar i{display:block;height:100%;background:var(--action);border-radius:inherit;transition:width var(--dur-slow) var(--ease)}
+.astodo-l{display:flex;flex-direction:column}
+.astodo-r{display:flex;align-items:center;gap:var(--s2);min-height:var(--row);border-top:var(--hairline) solid var(--divider)}
+.astodo-r:first-child{border-top:0}
+.astodo-go{display:flex;align-items:center;gap:var(--s3);text-align:left;min-height:var(--size-48);min-width:0;padding-block:var(--s3)}
+.astodo-go b{display:block;font-weight:var(--fw-medium)}
+.astodo-go small{display:block;color:var(--text-muted);font-size:var(--fs-small);line-height:var(--lh-ui)}
+.astodo-c{width:var(--size-24);height:var(--size-24);border-radius:50%;border:var(--ring) solid var(--tick-ring);flex:none}
+.astodo-r.skipped .astodo-go{opacity:var(--o-muted)}
+.astodo-r.skipped .astodo-c{border-style:dashed}
+.astodo-f{display:flex;justify-content:flex-end}
+.pdbox{display:flex;flex-direction:column;gap:var(--s4)}
+.pdq .lbl{font-weight:var(--fw-medium);color:var(--text)}

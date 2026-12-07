@@ -130,7 +130,7 @@ const TOOL_INTRO={
  measure:{say:'Track a number that matters to your health, like weight or blood pressure.',shows:[['I','A chart over time']],add:'Track your first number'},
  care:{say:'Checkups, appointments and medications in one place, so nothing slips.',shows:[['T','Doses to take and visits that are due'],['C','Appointments you book']],add:'Add an appointment'},
  spending:{say:'See where your money goes each month, and how it compares to your plan.',shows:[['I','This month by category'],['R','Spent vs. your plan']],add:'Add an expense',run:(hub,t)=>expenseSheet(hub,t)},
- income:{say:'Your paychecks and other income, counted on each payday.',shows:[['I','Money in vs. money out']],add:'Add your income'},
+ income:{say:'Your paychecks and other income, counted on each payday.',shows:[['T','Your next payday and what’s due before it'],['I','Money in vs. money out']],add:'Set up payday',run:()=>paydaySheet(),inline:(box)=>paydayForm(box,{intro:true}),inlineHead:'Set up your payday'},
  bills:{say:'Every bill and when it’s due, so nothing sneaks up on you.',shows:[['T','Bills due in the next two days'],['S','Paid bills count toward spending']],add:'Add your first bill'},
  savings:{say:'Savings goals, with progress toward each one.',shows:[['I','Progress over time']],add:'Add a savings goal'},
  networth:{say:'Your accounts and debts, so you can watch your net worth grow.',shows:[['I','A monthly snapshot']],add:'Add an account'},
@@ -170,8 +170,10 @@ function toolIntroPage(page,hub,t){const ti=TOOL_INTRO[t.id]||t.intro,key=toolKe
   /* v336 · same four parts for every module: what it does, where it shows up, one question, starters */
   page.append(Card({cls:'ob-card'},el('p',{class:'ob-say'},ti.say),el('span',{class:'lbl'},'Shows up on'),el('div',{class:'ob-row'},ti.shows.map(([w,txt])=>Chip(TI_W[w][1],{as:'span',selected:true,icon:TI_W[w][0],title:txt})))));
   if(ask)page.append(Card({cls:'ob-card'},...ask));
+  /* v390 · a module that sets itself up right here (Income: payday) draws its form instead of Add / Start empty */
+  if(ti.inline){const box=el('div',{class:'pdbox'});page.append(SectionLabel(ti.inlineHead||'Set it up'),box);ti.inline(box,hub,t);return;}
   const sb=starterBlock(hub,t);if(sb)page.append(sb);const pickN=((App.state.obPick||{})[pinKey(hub,t.id)]||[]).length;
-  page.append(el('div',{style:'display:flex;flex-direction:column;gap:var(--s2)'},pickN?btnP(`Add ${pickN} and start`,()=>{const n=starterMake(hub,t);toolMark('toolSeen',key);toast(`${n} added`);App.refresh();},{style:'width:100%',icon:'check'}):btnP(ti.add,()=>{if(ti.run)ti.run(hub,t);else entrySheet(hub,t);},{style:'width:100%',icon:'plus'}),btnL('Start empty',()=>{toolMark('toolSeen',key);App.refresh();},{style:'width:100%'})));}
+  page.append(el('div',{style:'display:flex;flex-direction:column;gap:var(--s2)'},pickN?btnP(`Add ${pickN} and start`,()=>{const n=starterMake(hub,t);toolMark('toolSeen',key);toast(`${n} added`);App.refresh();},{style:'width:100%',icon:'check'}):btnP(ti.add,()=>{if(ti.run)ti.run(hub,t);else entrySheet(hub,t);},{style:'width:100%',icon:'plus'}),btnL(ti.skip||'Start empty',()=>{toolMark('toolSeen',key);if(ti.todo)try{todoSkip(hub,ti.todo,true);}catch(e){}App.refresh();},{style:'width:100%'}),ti.alt?Button(ti.alt[0],{variant:'link',onclick:()=>ti.alt[1](hub,t)}):null));}
 function toolAfterNote(hub,t){const s=get.settings(),key=toolKey(hub,t.id),ti=TOOL_INTRO[t.id]||t.intro;if(!ti||!(s.toolFresh||{})[key]||(s.toolNoted||{})[key])return null;const l=entries(hub,t.id);if(!l.length)return null;
   const first=l.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0],name=t.title?t.title(first):(first.f.what||''),places=ti.shows.map(([w])=>TI_W[w][1]).filter(x=>x!=='Search');
   const where=places.length?`It shows up ${andList(places.map(p=>p==='Today'?'on Today':p==='Calendar'?'on your calendar':p==='Weekly review'?'in your weekly review':p==='People'?'on their People page':'in '+p))}.`:'Find it any time from search.';

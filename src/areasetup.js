@@ -11,7 +11,7 @@ const AREA_SETUP={
     asG('care','Stay on top of appointments and meds','Checkups, refills and reminders',['care'],{ask:{tool:'care',type:'med',head:'A medication or vitamin, if you take one',keys:['what','time'],labels:{what:'Name'}}}),
     asG('feel','Notice how I feel','A ten-second check-in each day',['checkin'],{today:['checkin']}),
     asG('sleep','Sleep better','When you went to bed, when you got up, how rested you feel',['sleep'])],
-  Finances:[asG('pay','Know when I get paid and what’s due','Your next payday and the bills before it',['income','bills'],{today:['income'],ask:{tool:'income',type:'source',head:'When do you get paid?',keys:['start','every','amount','what'],labels:{what:'Paid by'},defs:{what:'Paycheck'}}}),
+  Finances:[asG('pay','Know when I get paid and what’s due','Your next payday and the bills before it',['income','bills'],{today:['income'],ask:{tool:'income',type:'source',head:'When do you get paid?',keys:['every','amount','start','acct','what'],labels:{every:'How often you’re paid',amount:'Take-home each payday',start:'Your next payday',what:'Source'},defs:{what:'Paycheck'}}}),
     asG('spend','See where my money goes','Log spending and watch it by category',['spending'],{today:['spending']}),
     asG('save','Save for something','A goal, a date, and how much to put aside',['savings'],{ask:{tool:'savings',head:'What are you saving for?',keys:['what','target','by']}}),
     asG('worth','Track what I own and owe','Accounts and debts in one number',['networth'])],
@@ -104,3 +104,59 @@ function areaSetupSheet(a){const G=AREA_SETUP[a];if(!G)return;const pick=new Set
   inst=openSheet({title:`Set up ${a}`,full:true,left:{label:'Not now'},build:()=>{},onClose:()=>{App.refresh();}});draw();return inst;}
 /* the area page offers it again once set up */
 function areaSetupAgain(page,a){if(!AREA_SETUP[a]||asState(a)!=='done')return;page.append(el('div',{class:'asagain'},Button(`Change what ${a} helps with`,{variant:'link',size:'sm',onclick:()=>areaSetupSheet(a)})));}
+
+/* ---------- v390 · Payday setup: how often, how much, where it lands, or skip ----------
+   The Income module starts here instead of a blank form. One-off income stays one tap away, second. */
+const PAY_EVERY=['Weekly','Every 2 weeks','Twice a month','Monthly'];
+const payAccts=()=>{try{return nwAccts().filter(a=>a.f.group!=='Debts'&&a.f.what).map(a=>a.f.what);}catch(e){return[];}};
+/* the payday form: in a sheet, or right on the Income page the first time (box = where it draws, close = what ends it) */
+function paydayForm(box,{close=()=>{},after=null,intro=false}={}){const hub='Finances',t=toolOf(hub,'income');if(!t)return;const D={what:'Paycheck',every:null,amount:'',start:todayK(),acct:null},accts=payAccts();let other=false,save=null;
+  const ok=()=>!!D.every&&+D.amount>0;
+  const draw=()=>{const b=box;b.replaceChildren();save=null;
+    if(!intro)b.append(el('p',{class:'ass'},'Your take-home pay counts itself on each payday, and Today shows what’s due before the next one.'));
+    const q=(head,...kids)=>el('div',{class:'pdq'},el('span',{class:'lbl'},head),...kids);
+    b.append(q('How often are you paid?',el('div',{class:'chips pdchips',role:'group','aria-label':'How often you’re paid'},PAY_EVERY.map(v=>Chip(v,{selected:D.every===v,'aria-pressed':String(D.every===v),onclick:()=>{D.every=v;buzz(6);draw();}})))));
+    const fb=el('div',{class:'pdf'});renderFields(fb,[F('amount','Take-home each payday','number'),F('start','Your next payday','date')],D,()=>{if(save)save.disabled=!ok();});b.append(fb);
+    b.append(q('Where does it go?',el('div',{class:'chips pdchips',role:'group','aria-label':'Where your pay is deposited'},
+      ...accts.map(v=>Chip(v,{selected:D.acct===v&&!other,'aria-pressed':String(D.acct===v&&!other),onclick:()=>{other=false;D.acct=D.acct===v?null:v;draw();}})),
+      Chip(accts.length?'Another account':'Name the account',{selected:other,'aria-pressed':String(other),onclick:()=>{other=!other;if(!other)D.acct=null;draw();}}),
+      Chip('Skip',{selected:!other&&!D.acct,'aria-pressed':String(!other&&!D.acct),onclick:()=>{other=false;D.acct=null;draw();}}))));
+    if(other){const ob=el('div',{class:'pdf'});renderFields(ob,[F('acct','Account','text',{ph:'Checking, savings…'})],D,()=>{});b.append(ob);}
+    const nb=el('div',{class:'pdf'});renderFields(nb,[F('what','Name it (optional)','text',{ph:'Paycheck'})],D,()=>{});b.append(nb);
+    save=btnP('Save payday',()=>{if(!ok())return;const f={t:'source',what:String(D.what||'').trim()||'Paycheck',amount:+D.amount,every:D.every,start:D.start||todayK()};const a=String(D.acct||'').trim();if(a)f.acct=a;
+      const r=create('entry',{hub,tool:'income',f});try{t.after&&t.after(r);}catch(e){}toolMark('toolSeen',toolKey(hub,'income'));close();toast('Payday saved');after&&after(r);App.refresh();},{cls:'asgo',disabled:ok()?null:true});
+    b.append(save,el('div',{class:'pdalt'},Button('Skip for now',{variant:'link',onclick:()=>{todoSkip(hub,'payday',true);toolMark('toolSeen',toolKey(hub,'income'));close();App.refresh();}}),
+      Button('No regular paycheck? Log other income',{variant:'link',size:'sm',onclick:()=>{close();setTimeout(()=>entrySheet(hub,t),220);}})));};
+  draw();}
+function paydaySheet({after=null}={}){let inst;inst=openSheet({title:'Set up payday',left:{label:'Cancel'},build:()=>{}});paydayForm(inst.body,{close:()=>inst.close(),after});return inst;}
+
+/* ---------- v390 · Finish setting up: a checklist per life area until its modules have what they need ----------
+   Each item is done when the data is there; any item can be skipped. Finances asks for the specific things
+   that make it work (payday, bills, a budget, accounts, debts); other modules ask for their first entry. */
+const todoState=a=>((get.settings().areaTodo||{})[a])||{};
+function todoSet(a,patch){const all=Object.assign({},get.settings().areaTodo||{});all[a]=Object.assign({},all[a]||{},patch);setSettings({areaTodo:all});}
+function todoSkip(a,key,on){const s=todoState(a),sk=Object.assign({},s.skip||{});if(on)sk[key]=true;else delete sk[key];todoSet(a,{skip:sk});}
+const AREA_TODO={
+  Finances:[
+    {key:'payday',tool:'income',t:'Add your payday',sub:'How often, how much and where it lands',done:()=>ofType('Finances','income','source').length>0,go:()=>paydaySheet()},
+    {key:'bills',tool:'bills',t:'Add your bills',sub:'Rent, utilities, subscriptions',done:()=>entries('Finances','bills').some(x=>!isCfg(x)),go:()=>entrySheet('Finances',toolOf('Finances','bills'))},
+    {key:'budget',tool:'spending',t:'Set a budget',sub:'A monthly amount for the categories you care about',done:()=>Object.keys(spendPlanMap()).length>0,go:()=>budgetSheet()},
+    {key:'accts',tool:'networth',t:'Add your accounts',sub:'Checking and savings, with today’s balance',done:()=>{try{return nwAccts().some(a=>a.f.group!=='Debts');}catch(e){return false;}},go:()=>entrySheet('Finances',toolOf('Finances','networth'),null,{type:'acct',preset:{group:'Cash'}})},
+    {key:'debts',tool:'networth',t:'Add any debts',sub:'Loans and cards, so net worth is the real number',done:()=>{try{return nwAccts().some(a=>a.f.group==='Debts');}catch(e){return false;}},go:()=>entrySheet('Finances',toolOf('Finances','networth'),null,{type:'acct',preset:{group:'Debts'}})},
+    {key:'savings',tool:'savings',t:'Add a savings goal',sub:'What it’s for and how much',done:()=>entries('Finances','savings').some(x=>!isCfg(x)),go:()=>entrySheet('Finances',toolOf('Finances','savings'))}],
+};
+function budgetSheet(){const c=cfg('Finances','spending'),plan=Object.assign({},c.f.plan||{});askFields({title:'Monthly budget',addLabel:'Save',fields:SPEND_CATS.map(n=>F(n,n,'number',{blank:true})),D:plan,save:D=>{c.f.plan={};SPEND_CATS.forEach(n=>{if(+D[n]>0)c.f.plan[n]=+D[n];});put(c);App.refresh();}});}
+/* the area's items: its own list for the modules that are on, then "add your first …" for any other module that's on and empty */
+function areaTodos(a){const on=id=>{try{return toolOn(a,id);}catch(e){return false;}},own=(AREA_TODO[a]||[]).filter(x=>on(x.tool)),covered=new Set(own.map(x=>x.tool));
+  const gen=toolsOf(a).filter(t=>!t.hide&&!t.always&&on(t.id)&&!covered.has(t.id)).map(t=>{const ti=TOOL_INTRO[t.id]||t.intro||{};return{key:'first:'+t.id,tool:t.id,t:ti.add||`Add your first ${t.word||'entry'}`,sub:ti.say||'',done:()=>entries(a,t.id).some(x=>!isCfg(x)),go:()=>{if(ti.run)ti.run(a,t);else entrySheet(a,t);}};});
+  return own.concat(gen).map(x=>{let d=false;try{d=!!x.done();}catch(e){}return Object.assign({},x,{isDone:d,skipped:!!(todoState(a).skip||{})[x.key]});});}
+function areaTodoCard(page,a){const st=todoState(a);if(st.hidden)return;const L=areaTodos(a);if(!L.length)return;const left=L.filter(x=>!x.isDone&&!x.skipped);if(!left.length)return;
+  const n=L.length-left.length,show=L.filter(x=>!x.isDone).slice(0,5);
+  page.append(el('section',{class:'card astodo','aria-label':`Finish setting up ${a}`},
+    el('div',{class:'astodo-h'},el('b',{},`Finish setting up ${a}`),el('small',{class:'tnum'},`${n} of ${L.length} done`)),
+    el('div',{class:'astodo-bar','aria-hidden':'true'},el('i',{style:`width:${Math.round(n/L.length*100)}%`})),
+    el('div',{class:'astodo-l'},show.map(x=>el('div',{class:'astodo-r'+(x.skipped?' skipped':''),'data-key':x.key},
+      el('button',{class:'grow astodo-go',onclick:()=>{if(x.skipped)todoSkip(a,x.key,false);x.go();}},el('span',{class:'astodo-c','aria-hidden':'true'}),el('span',{class:'grow'},el('b',{},x.t),el('small',{},x.skipped?'Skipped':x.sub))),
+      Button(x.skipped?'Undo':'Skip',{variant:'link',size:'sm',onclick:()=>{todoSkip(a,x.key,!x.skipped);App.refresh();}})))),
+    left.length>show.filter(x=>!x.skipped).length?el('small',{class:'muted'},`${left.length-show.filter(x=>!x.skipped).length} more after these`):null,
+    el('div',{class:'astodo-f'},Button('Hide this list',{variant:'link',size:'sm',onclick:()=>{todoSet(a,{hidden:true});App.refresh();}}))));}

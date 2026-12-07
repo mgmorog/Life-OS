@@ -53,4 +53,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
    await ev(()=>document.querySelectorAll('.sheet').forEach(x=>x.remove()));await go('plan',{id});
    const r=await ev(()=>{const s=[...document.querySelectorAll('#view svg[role=img]')].find(x=>/pace/.test(x.getAttribute('aria-label')||''));return s?{labels:[...s.querySelectorAll('text.dlab')].map(t=>t.textContent),legend:!!s.closest('.card').querySelector('.olegend')}:null;});
    ok('forecast lines are labelled where they run, with no legend',r&&r.labels.includes('Your pace')&&r.labels.includes('Pace needed')&&!r.legend,r);}
+  await ev(()=>document.querySelectorAll('.sheet').forEach(x=>x.remove()));await go('tool',{hub:'Finances',tool:'income'});
+  await ev(()=>document.querySelector('#view [aria-label="New income"]').click());await p.waitForTimeout(700);
+  {const f=await ev(()=>{const l=document.querySelector('.sheet.on label.field'),e=l&&l.querySelector('.eyebrow'),i=l&&l.querySelector('input');return l?{label:e&&e.textContent,vis:!!e&&e.getBoundingClientRect().width>2,ph:i&&i.placeholder}:null;});
+   ok('income asks for its Source with an example, not a bare "From"',f&&f.label==='Source'&&f.vis&&/Paycheck/.test(f.ph||''),f);}
   ok('no page errors',!errs.length,errs);await b.close();process.exit(fails?1:0);})();

@@ -97,10 +97,10 @@ function vCourses(page,hub,t){
   if(fin.length)page.append(SectionLabel('Completed'),rows(fin,x=>rowX({t:x.f.what,big:true,s:x.f.type,on:()=>entrySheet(hub,t,x)})));
 }
 const revCards=()=>ofType('Learning','review','');
-const revDue=()=>revCards().filter(x=>!x.f.last||dueState(x).over);
+const revDue=()=>lnDueToday().L;
 const revStreak=()=>{const d=cfg('Learning','review').f.days||{};let n=0,c=todayK();if(!d[c])c=addK(c,-1);while(d[c]){n++;c=addK(c,-1);}return n;};
 function revTile(){const n=revDue().length,s=revStreak();return{v:n,sub:n?'cards due today':'Nothing due',tag:s>1?`${s}-day streak`:null,viz:n?el('span',{class:'vzt'},`About ${Math.max(1,Math.ceil(n/3))} minutes`):null};}
-function startReview(){const ids=revDue().map(x=>x.id);if(!ids.length){toast('Nothing to review today');return;}App.state.t_rev={ids,i:0,r:false,start:Date.now(),n:ids.length};App.go('tool',{hub:'Learning',tool:'review'});}
+function startReview(){lnStartReview();}
 function vReview(page,hub,t){
   const R=sVal('rev',null);
   if(R){const c=cfg(hub,'review'),done=R.i>=R.ids.length;

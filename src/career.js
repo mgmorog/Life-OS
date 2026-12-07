@@ -55,7 +55,7 @@ function crRoleOf(w){if(w.f.role){const r=get.id(w.f.role);if(r&&!r.deleted)retu
 const crRoleWins=r=>crWinsOnly().filter(w=>{const o=crRoleOf(w);return !!o&&o.id===r.id;});
 const crSkills=()=>ofType(CR,'skills','').sort((a,b)=>crLv(b)-crLv(a)||(a.f.what||'').localeCompare(b.f.what||''));
 const crCerts=()=>ofType(CR,'skills','cert');
-const crCourses=()=>ofType(CR,'skills','course').sort(crByDate);
+const crCourses=()=>lnCourses().filter(c=>c.f.work).sort((a,b)=>(b.f.finOn||'9').localeCompare(a.f.finOn||'9'));
 const crJobs=()=>ofType(CR,'jobs','');
 const crStories=()=>ofType(CR,'jobs','story');
 const crPeople=()=>ofType(CR,'network','').sort((a,b)=>(a.f.what||'').localeCompare(b.f.what||''));
@@ -66,7 +66,7 @@ const crEndorse=s=>crFbAll().filter(w=>(w.f.skills||[]).includes(s.id));
 /* a skill with no linked win in 12 months has gone quiet: the number of months, or 0 */
 function crQuiet(s){const p=crProof(s).map(w=>w.f.date).filter(Boolean).sort(),last=p[p.length-1],tk=todayK();
   if(last)return daysBetween(last,tk)>365?Math.floor(daysBetween(last,tk)/30.4):0;const born=s.createdAt?k(new Date(s.createdAt)):tk;return daysBetween(born,tk)>365?Math.floor(daysBetween(born,tk)/30.4):0;}
-const crCe=c=>(+c.f.cgot0||0)+(c.f.log||[]).reduce((n,e)=>n+(+e.n||0),0);
+const crCe=c=>Math.round(((+c.f.cgot0||0)+(c.f.log||[]).reduce((n,e)=>n+(+e.n||0),0)+lnCeFor(c.id).reduce((n,e)=>n+(+e.n||0),0))*10)/10;
 const crCertHeld=c=>(c.f.state||'Held')!=='Working toward'&&c.f.state!=='Studying';
 const crPersonDue=x=>{const ev=+x.f.every||0;if(!ev)return null;if(!x.f.last)return{over:true,days:null};const n=addK(x.f.last,ev);return{over:n<=todayK(),on:n,days:daysBetween(n,todayK())};};
 const crAgo=d=>{if(!d)return 'Not yet';const n=daysBetween(d,todayK());if(n<=0)return 'Today';if(n<45)return `${n} day${n===1?'':'s'} ago`;const m=Math.round(n/30.4);return m<24?`${m} mo ago`:`${Math.round(m/12)} yrs ago`;};
@@ -281,9 +281,7 @@ function crCeEditor(D){const box=el('div');const draw=()=>{const got=(+D.cgot0||
     el('div',{class:'list'},(D.log||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>Row({as:'div',style:''},el('span',{class:'crri',html:ic('time',IC.sm)}),el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},e.t),el('small',{},[e.src,crMY(e.date)].filter(Boolean).join(' · '))),el('span',{class:'tnum small'},`${e.n} h`),el('button',{class:'x',type:'button','aria-label':`Remove ${e.t}`,html:ic('x',IC.xs),onclick:()=>{D.log=D.log.filter(x=>x!==e);draw();}})))),
     el('button',{class:'qempty addrow',type:'button',onclick:()=>crCeAdd(D,draw)},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Log CE hours'));};draw();return box;}
 function crCeAdd(D,after){askFields({title:'CE hours',addLabel:'Log',isEdit:false,word:'entry',fields:[F('t','What (webinar, course, conference)'),F('src','Source or provider'),F('n','Hours','number'),F('date','Date','date')],save:E=>{D.log=[...(D.log||[]),{id:uid('ce'),t:E.t,src:E.src||'',n:+E.n||0,date:E.date||todayK()}];after&&after();}});}
-function crCourseSheet(rec){const isEdit=!!rec,D=isEdit?clone(rec.f):{t:'course',what:'',hours:'',date:todayK(),org:'',files:[]};
-  return crForm({title:isEdit?'Edit course':'New course or training',word:'course',D,isEdit,label:'Course',ph:'Uniform Guidance deep dive',details:(ctx,box,D,rd)=>{crTextRow(ctx,box,D,'org','Provider',{icon:'shield',redraw:rd});crTextRow(ctx,box,D,'hours','Hours',{icon:'time',num:true,redraw:rd});crDateRow(ctx,box,D,'date','Finished',{blank:false,redraw:rd});},
-    extra:(body,D)=>body.append(SectionLabel('Certificate'),crFilesEditor(D,{word:'certificate'})),save:D=>{if(isEdit){rec.f=D;put(rec);toast('Saved');}else{create('entry',{hub:CR,tool:'skills',f:D});toast('Course added');}},del:isEdit?()=>crDel(rec,'Course'):null});}
+function crCourseSheet(rec){return lnCourseSheet(rec&&rec.hub==='Learning'?rec:null,{preset:{work:true}});}
 function crSkillRow(s){const lv=crLv(s),p=crProof(s),e2=crEndorse(s),q=crQuiet(s);
   const n=Row({as:'div',cls:'crskill',style:''},el('button',{class:'grow',type:'button',style:'text-align:left;min-width:0',onclick:()=>crSkillSheet(s)},el('b',{style:'font-weight:var(--fw-medium)'},s.f.what),el('small',{},[p.length?`Proved by ${p.length} win${p.length===1?'':'s'}`:'No proof yet',e2.length?`${e2.length} endorsement${e2.length===1?'':'s'}`:null].filter(Boolean).join(' · ')),p.length?el('span',{class:'crdots','aria-hidden':'true'},p.slice(0,8).map(()=>el('i'))):null),
     q?el('span',{class:'pill crquiet',title:'No linked win in a year'},`Quiet ${q} mo`):null,el('span',{class:'crlv l'+lv},CR_LV[lv]));
@@ -299,7 +297,7 @@ function crVSkills(page,hub,t){const S=crSkills(),C=crCerts(),held=C.filter(crCe
   if(S.length)page.append(lblRow('Skills',lnk('Add',()=>crSkillSheet(),'plus')),el('div',{class:'list'},S.map(crSkillRow)));
   page.append(lblRow('Credentials',lnk('Add',()=>crCertSheet(),'plus')),held.length?el('div',{class:'list'},held.map(crCertRow)):el('div',{class:'list'},el('button',{class:'qempty',onclick:()=>crCertSheet()},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Add a credential you hold')));
   if(want.length)page.append(lblRow('Working toward'),el('div',{class:'list'},want.map(crCertRow)));
-  page.append(lblRow('Courses and trainings',lnk('Add',()=>crCourseSheet(),'plus')),co.length?el('div',{class:'list'},co.map(c=>rowX({t:c.f.what,s:[c.f.org,c.f.hours?`${c.f.hours} h`:null,crMY(c.f.date),(c.f.files||[]).length?'certificate on file':null].filter(Boolean).join(' · '),on:()=>crCourseSheet(c)}))):el('div',{class:'list'},el('button',{class:'qempty',onclick:()=>crCourseSheet()},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Add a course you finished')));}
+  page.append(lblRow('Courses and trainings',lnk('Add',()=>crCourseSheet(),'plus')),co.length?el('div',{class:'list'},co.map(c=>rowX({t:c.f.what,s:[c.f.org,lnCHours(c)?`${lnCHours(c)} h`:null,lnCDone(c)?crMY(c.f.finOn):'In progress',c.f.cert||(c.f.files||[]).length?'certificate on file':null].filter(Boolean).join(' · '),on:()=>crCourseSheet(c)}))):el('div',{class:'list'},el('button',{class:'qempty',onclick:()=>crCourseSheet()},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Add a course you finished')));}
 
 /* ---------- Job search ---------- */
 const crJobF=(o={})=>Object.assign({what:'',co:'',status:'Saved',url:'',note:'',date:todayK(),appliedOn:'',stageAt:todayK(),fu:'',next:'',posting:'',resume:null,letters:[],payR:'',offer:{},rounds:[],prep:[],fuTask:null},o);

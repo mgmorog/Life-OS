@@ -166,7 +166,7 @@ function loadDemo(quiet){
   /* every module in every area */
   let n=0;allAreas.forEach(a=>toolsOf(a).forEach(tool=>{if(tool.hide||!Array.isArray(tool.fields))return;
     if(tool.id==='wheel'){for(let i=0;i<4;i++){const sc={};AREAS.forEach(x=>sc[x]=3+Math.floor(r()*8));mk('entry',{hub:a,tool:'wheel',f:{date:addK(t,-i*30),scores:sc}});n++;}return;}
-    if(!tool.fields.length)return;const bk=DEMO_BANK[tool.id]||[],cnt=bk.length?Math.min(bk.length,3+Math.floor(r()*4)):5+Math.floor(r()*6);/* one entry per example name: never the same item twice */for(let i=0;i<cnt;i++){mk('entry',{hub:a,tool:tool.id,f:demoFill(tool,i,r,t)});n++;}}));
+    if(!tool.fields.length||(a==='Learning'&&tool.id==='school'))return;const bk=DEMO_BANK[tool.id]||[],cnt=bk.length?Math.min(bk.length,3+Math.floor(r()*4)):5+Math.floor(r()*6);/* one entry per example name: never the same item twice */for(let i=0;i<cnt;i++){mk('entry',{hub:a,tool:tool.id,f:demoFill(tool,i,r,t)});n++;}}));
   /* merged modules: certifications in Skills, rooms in Home info, quotes in Lessons, a subject in Paths */
   [{hub:'Career',tool:'skills',f:{t:'cert',what:'Workday Pro Grants',state:'Held',renew:addK(t,200),cneed:10,cgot:4,note:'Issued by Workday'}},{hub:'Career',tool:'skills',f:{t:'cert',what:'CRA',state:'Held',renew:addK(t,410),cneed:80,cgot:35,note:''}},
    {hub:'Home',tool:'info',f:{t:'room',what:'Living room',floor:'Main',dims:'14 × 16 ft',paint:'Swiss Coffee, eggshell',rug:'8 × 10',bulbs:'A19 2700K'}},{hub:'Home',tool:'info',f:{t:'room',what:'Bedroom',floor:'Upstairs',dims:'12 × 13 ft',paint:'Pale Oak, matte',windows:'34 × 60 in'}},

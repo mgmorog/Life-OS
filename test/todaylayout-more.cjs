@@ -38,7 +38,7 @@ global.__todayMore.push(async({ev,ok,today,W,p})=>{
     ['did yoga','Health|workouts'],['read 20 pages','Learning|reading'],['weighed 172 lb','Health|measure'],['walked Biscuit 20 min','Pets|walks'],
     ['volunteered 3 hours at food bank','Community|volunteer'],['donated 50 to Red Cross','Community|giving'],['meditated 20 min','Health|mindful'],['20 minutes meditation','Health|mindful'],
     ['meditated','Health|mindful'],['journal: long day','Personal growth|journal'],['journaled','Personal growth|journal'],['prayed 15','Community|faith'],
-    ['practiced 30 min spanish','Learning|lang'],['allowance 10 Maya','Family|allowance'],['side business 120 logo job','Finances|sidebiz'],['symptom: headache','Health|symptoms'],
+    ['practiced 30 min spanish','Learning|paths'],['allowance 10 Maya','Family|allowance'],['side business 120 logo job','Finances|sidebiz'],['symptom: headache','Health|symptoms'],
     ['pay 42 rent',null],['buy milk',null],['call mom tomorrow',null],['dinner with Sam friday',null],['journal entry tomorrow',null],
     ['meeting at 3',null],['gym 3 times a week',null],['read Dune',null],['taxes due April 15',null],['spent',null]];
   const got=await ev(tb=>tb.map(([x])=>{const q=window.__lifeos.t.quickLog(x);if(!q)return null;if(q.hub)return`${q.hub}|${q.tool}`;

@@ -27,6 +27,9 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--line-2` | `#EFF0EA` |  |
 | `--line` | `#E5E7E1` |  |
 | `--line-strong` | `#C9CDC7` |  |
+| `--hair-soft` | `rgb(var(--shadow-ink) / .07)` | `rgb(20 30 25 / .07)` |
+| `--hair` | `rgb(var(--shadow-ink) / .11)` | `rgb(20 30 25 / .11)` |
+| `--hair-strong` | `rgb(var(--shadow-ink) / .23)` | `rgb(20 30 25 / .23)` |
 | `--red` | `#A24E36` |  |
 | `--red-soft` | `#F6E6DF` |  |
 | `--amber` | `#8A6731` |  |
@@ -36,28 +39,28 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--violet-soft` | `#E7E0F0` |  |
 | `--blue-soft` | `#E4EBF4` |  |
 
-## life areas: one even lightness, so no area shouts
+## life areas: built in OKLCH at one lightness and chroma (v389), so no area shouts; only the hue changes. Slate stays quieter.
 
 | Token | Value | Resolves to |
 | --- | --- | --- |
-| `--a-health` | `#5E7F70` |  |
-| `--a-health-soft` | `#ECF0EE` |  |
-| `--a-home` | `#8E7560` |  |
-| `--a-home-soft` | `#F1EEEC` |  |
-| `--a-finances` | `#76865A` |  |
-| `--a-finances-soft` | `#EFF0EB` |  |
-| `--a-relationships` | `#A07A77` |  |
-| `--a-relationships-soft` | `#F4EFEF` |  |
-| `--a-career` | `#647F9E` |  |
-| `--a-career-soft` | `#ECF0F3` |  |
-| `--a-learning` | `#80729A` |  |
-| `--a-learning-soft` | `#F0EEF3` |  |
-| `--a-recreation` | `#957A55` |  |
-| `--a-recreation-soft` | `#F2EFEB` |  |
-| `--a-travel` | `#5D8389` |  |
-| `--a-travel-soft` | `#ECF0F1` |  |
-| `--a-personal` | `#6A7280` |  |
-| `--a-personal-soft` | `#EDEEF0` |  |
+| `--a-health` | `oklch(.57 .052 165.2)` |  |
+| `--a-health-soft` | `oklch(.955 .011 165.2)` |  |
+| `--a-home` | `oklch(.57 .052 61.8)` |  |
+| `--a-home-soft` | `oklch(.955 .011 61.8)` |  |
+| `--a-finances` | `oklch(.57 .052 124.6)` |  |
+| `--a-finances-soft` | `oklch(.955 .011 124.6)` |  |
+| `--a-relationships` | `oklch(.57 .052 23.7)` |  |
+| `--a-relationships-soft` | `oklch(.955 .011 23.7)` |  |
+| `--a-career` | `oklch(.57 .052 252.2)` |  |
+| `--a-career-soft` | `oklch(.955 .011 252.2)` |  |
+| `--a-learning` | `oklch(.57 .052 300.5)` |  |
+| `--a-learning-soft` | `oklch(.955 .011 300.5)` |  |
+| `--a-recreation` | `oklch(.57 .052 74.9)` |  |
+| `--a-recreation-soft` | `oklch(.955 .011 74.9)` |  |
+| `--a-travel` | `oklch(.57 .052 208.2)` |  |
+| `--a-travel-soft` | `oklch(.955 .011 208.2)` |  |
+| `--a-personal` | `oklch(.57 .028 261.7)` |  |
+| `--a-personal-soft` | `oklch(.955 .006 261.7)` |  |
 | `--mood-1` | `var(--red)` | `#A24E36` |
 | `--mood-2` | `#D9A07A` |  |
 | `--mood-3` | `#C9C4A8` |  |
@@ -86,7 +89,7 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--text-muted` | `var(--ink-2)` | `#5B6560` |
 | `--text-faint` | `var(--ink-3)` | `#69716C` |
 | `--ink-soft` | `var(--ink-2)` | `#5B6560` |
-| `--border` | `var(--line)` | `#E5E7E1` |
+| `--border` | `var(--hair)` | `rgb(20 30 25 / .11)` |
 | `--line-3` | `var(--line-strong)` | `#C9CDC7` |
 | `--chev` | `var(--line-strong)` | `#C9CDC7` |
 | `--edge` | `transparent` |  |
@@ -115,8 +118,16 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--danger` | `var(--red)` | `#A24E36` |
 | `--danger-soft` | `var(--red-soft)` | `#F6E6DF` |
 | `--warn-soft` | `var(--amber-soft)` | `#F6EBD3` |
-| `--trip` | `var(--a-travel)` | `#5D8389` |
-| `--trip-soft` | `var(--a-travel-soft)` | `#ECF0F1` |
+
+## v389 · text on a tinted surface takes a dark shade of that hue, not ink
+
+| Token | Value | Resolves to |
+| --- | --- | --- |
+| `--on-amber-soft` | `oklch(.40 .076 76.1)` |  |
+| `--on-red-soft` | `oklch(.40 .106 36.8)` |  |
+| `--on-sage-soft` | `var(--accent-deep)` | `#2F4A3D` |
+| `--trip` | `var(--a-travel)` | `oklch(.57 .052 208.2)` |
+| `--trip-soft` | `var(--a-travel-soft)` | `oklch(.955 .011 208.2)` |
 | `--trip-band` | `#B7D0D3` |  |
 | `--h0` | `var(--sage-50)` | `#F1F5F2` |
 | `--h1` | `var(--sage-100)` | `#E2EBE6` |
@@ -124,11 +135,11 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--h3` | `var(--sage-400)` | `#9DBFAE` |
 | `--h4` | `var(--sage-600)` | `#466B5A` |
 | `--chart-1` | `var(--accent)` | `#466B5A` |
-| `--chart-2` | `var(--a-career)` | `#647F9E` |
-| `--chart-3` | `var(--a-recreation)` | `#957A55` |
-| `--chart-4` | `var(--a-learning)` | `#80729A` |
-| `--chart-5` | `var(--a-relationships)` | `#A07A77` |
-| `--chart-6` | `var(--a-finances)` | `#76865A` |
+| `--chart-2` | `var(--a-career)` | `oklch(.57 .052 252.2)` |
+| `--chart-3` | `var(--a-recreation)` | `oklch(.57 .052 74.9)` |
+| `--chart-4` | `var(--a-learning)` | `oklch(.57 .052 300.5)` |
+| `--chart-5` | `var(--a-relationships)` | `oklch(.57 .052 23.7)` |
+| `--chart-6` | `var(--a-finances)` | `oklch(.57 .052 124.6)` |
 | `--chart-other` | `var(--ink-faint)` | `#A8AEA9` |
 | `--chart-bar` | `var(--h2)` | `#CFE1D7` |
 | `--chart-now` | `var(--h3)` | `#9DBFAE` |
@@ -148,10 +159,10 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--circle-fg` | `var(--accent-deep)` | `#2F4A3D` |
 | `--circle` | `var(--size-48)` | `48px` |
 | `--card-bg` | `var(--surface-raised)` | `#FFFFFF` |
-| `--card-edge` | `#E9EAE4` |  |
+| `--card-edge` | `rgb(var(--shadow-ink) / .09)` | `rgb(20 30 25 / .09)` |
 | `--card-radius` | `var(--r-card)` | `20px` |
 | `--row-h` | `var(--row)` | `52px` |
-| `--tick-ring` | `#D7DAD3` |  |
+| `--tick-ring` | `rgb(var(--shadow-ink) / .17)` | `rgb(20 30 25 / .17)` |
 | `--track-bg` | `var(--line-2)` | `#EFF0EA` |
 | `--card-pad` | `var(--pad)` | `16px` |
 | `--card-title-fs` | `var(--fs-row)` | `15px` |
@@ -163,7 +174,7 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--link` | `var(--action-text)` | `#3E6252` |
 | `--link-quiet` | `var(--text-muted)` | `#5B6560` |
 | `--fab-size` | `var(--size-52)` | `52px` |
-| `--fab-shadow` | `0 4px 14px var(--focus-ring)` | `0 4px 14px color-mix(in srgb,#466B5A 20%,transparent)` |
+| `--fab-shadow` | `0 4px 14px var(--focus-ring)` | `0 4px 14px color-mix(in oklch,#466B5A 20%,transparent)` |
 | `--chip-h` | `var(--size-36)` | `36px` |
 | `--seg-track` | `var(--chip-bg)` | `#EFF0EA` |
 | `--seg-fg` | `var(--text-muted)` | `#5B6560` |
@@ -178,19 +189,19 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--field-h` | `var(--size-48)` | `48px` |
 | `--field-bg` | `var(--surface-raised)` | `#FFFFFF` |
 | `--field-radius` | `var(--r-row)` | `14px` |
-| `--field-edge` | `var(--card-edge)` | `#E9EAE4` |
+| `--field-edge` | `var(--card-edge)` | `rgb(20 30 25 / .09)` |
 | `--placeholder` | `var(--ink-faint)` | `#A8AEA9` |
 | `--tab-on-bg` | `var(--selected)` | `#E2EBE6` |
 | `--back-fg` | `var(--text-muted)` | `#5B6560` |
-| `--bar-bg` | `color-mix(in srgb,var(--surface) 82%,transparent)` | `color-mix(in srgb,#F4F4EF 82%,transparent)` |
-| `--bar-edge` | `var(--card-edge)` | `#E9EAE4` |
+| `--bar-bg` | `color-mix(in oklch,var(--surface) 82%,transparent)` | `color-mix(in oklch,#F4F4EF 82%,transparent)` |
+| `--bar-edge` | `var(--card-edge)` | `rgb(20 30 25 / .09)` |
 | `--toast-bg` | `var(--surface-raised)` | `#FFFFFF` |
 | `--toast-fg` | `var(--text)` | `#1E2622` |
 | `--toast-action` | `var(--action-text)` | `#3E6252` |
-| `--menu-shadow` | `0 0 0 1px var(--card-edge),var(--shadow-2)` | `0 0 0 1px #E9EAE4,0 10px 30px rgb(20 30 25 / .08)` |
+| `--menu-shadow` | `0 0 0 1px var(--card-edge),var(--shadow-2)` | `0 0 0 1px rgb(20 30 25 / .09),0 10px 30px rgb(20 30 25 / .08)` |
 | `--row-lead` | `24px` |  |
 | `--row-gap` | `var(--s3)` | `12px` |
-| `--divider` | `var(--line-2)` | `#EFF0EA` |
+| `--divider` | `var(--hair-soft)` | `rgb(20 30 25 / .07)` |
 | `--done-opacity` | `var(--o-muted)` | `.6` |
 | `--hol` | `var(--accent-deep)` | `#2F4A3D` |
 | `--hol-ring` | `1.5px` |  |
@@ -241,6 +252,7 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--pad-row` | `var(--s4)` | `16px` |
 | `--pad-card` | `var(--s4)` | `16px` |
 | `--gap-section` | `var(--s6)` | `24px` |
+| `--gap-stat` | `var(--s2)` | `8px` |
 
 ## Shape: inner corner = outer corner minus padding
 
@@ -254,6 +266,13 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--r-micro` | `6px` |  |
 | `--r-xs` | `4px` |  |
 | `--r-chip` | `var(--r-full)` | `999px` |
+
+## v389 · concentric corners: a container sets --r-outer and --inset; a child inside uses var(--r-nested)
+
+| Token | Value | Resolves to |
+| --- | --- | --- |
+| `--r-outer` | `var(--r-row)` | `14px` |
+| `--inset` | `var(--s1)` | `4px` |
 
 ## Size
 
@@ -280,14 +299,14 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 
 | Token | Value | Resolves to |
 | --- | --- | --- |
-| `--shadow-1` | `0 0 0 1px var(--card-edge)` | `0 0 0 1px #E9EAE4` |
+| `--shadow-1` | `0 0 0 1px var(--card-edge)` | `0 0 0 1px rgb(20 30 25 / .09)` |
 | `--shadow-2` | `0 10px 30px rgb(var(--shadow-ink) / .08)` | `0 10px 30px rgb(20 30 25 / .08)` |
 | `--shadow-3` | `0 18px 44px rgb(var(--shadow-ink) / .16)` | `0 18px 44px rgb(20 30 25 / .16)` |
 | `--e-flat` | `none` |  |
-| `--e-raised` | `var(--shadow-1)` | `0 0 0 1px #E9EAE4` |
+| `--e-raised` | `var(--shadow-1)` | `0 0 0 1px rgb(20 30 25 / .09)` |
 | `--e-floating` | `var(--shadow-2)` | `0 10px 30px rgb(20 30 25 / .08)` |
 | `--e-overlay` | `var(--shadow-3)` | `0 18px 44px rgb(20 30 25 / .16)` |
-| `--e-focus` | `0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)` | `0 0 0 4px color-mix(in srgb,#466B5A 22%,transparent)` |
+| `--e-focus` | `0 0 0 4px color-mix(in oklch,var(--accent) 22%,transparent)` | `0 0 0 4px color-mix(in oklch,#466B5A 22%,transparent)` |
 | `--z-base` | `0` |  |
 | `--z-raised` | `2` |  |
 | `--z-sticky` | `10` |  |
@@ -312,12 +331,29 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | Token | Value | Resolves to |
 | --- | --- | --- |
 | `--ease` | `cubic-bezier(.2,.8,.2,1)` |  |
-| `--spring` | `cubic-bezier(.3,1.2,.5,1)` |  |
-| `--soft` | `cubic-bezier(.3,1.1,.5,1)` |  |
 | `--exit` | `cubic-bezier(.4,0,1,1)` |  |
+
+## v389 · no bounce on everyday UI: --spring and --soft settle without overshoot; only celebrations overshoot
+
+| Token | Value | Resolves to |
+| --- | --- | --- |
+| `--spring` | `cubic-bezier(.22,1,.36,1)` |  |
+| `--soft` | `cubic-bezier(.32,.72,0,1)` |  |
+| `--celebrate` | `cubic-bezier(.3,1.2,.5,1)` |  |
 | `--dur-fast` | `.18s` |  |
 | `--dur-base` | `.3s` |  |
 | `--dur-slow` | `.5s` |  |
+
+## v389 · exits run ~80% of the enter; swaps overlap old and new with a little blur; one soft pulse confirms a save
+
+| Token | Value | Resolves to |
+| --- | --- | --- |
+| `--dur-exit` | `calc(var(--dur-fast) * .8)` | `0.144s` |
+| `--dur-swap` | `.15s` |  |
+| `--blur-swap` | `2px` |  |
+| `--dur-confirm` | `.32s` |  |
+| `--confirm-scale` | `1.03` |  |
+| `--stagger` | `30ms` |  |
 
 ## Extended scales: palettes, sizes, dots, strokes, lines, big type, motion, breakpoints and layout
 
@@ -333,8 +369,8 @@ Components use the **Roles**; palettes in Settings change the accent colours und
 | `--on-dark-faint` | `rgba(255,255,255,.35)` |  |
 | `--ring-on-dark` | `0 0 0 1.5px rgba(255,255,255,.9)` |  |
 | `--shadow-ink` | `20 30 25` |  |
-| `--red-tint` | `color-mix(in srgb,var(--red) 10%,transparent)` | `color-mix(in srgb,#A24E36 10%,transparent)` |
-| `--focus-ring` | `color-mix(in srgb,var(--accent) 20%,transparent)` | `color-mix(in srgb,#466B5A 20%,transparent)` |
+| `--red-tint` | `color-mix(in oklch,var(--red) 10%,transparent)` | `color-mix(in oklch,#A24E36 10%,transparent)` |
+| `--focus-ring` | `color-mix(in oklch,var(--accent) 20%,transparent)` | `color-mix(in oklch,#466B5A 20%,transparent)` |
 | `--e-glow` | `0 10px 26px rgb(var(--shadow-ink) / .08)` | `0 10px 26px rgb(20 30 25 / .08)` |
 | `--blur-bar` | `blur(18px) saturate(1.6)` |  |
 | `--blur-soft` | `blur(8px)` |  |

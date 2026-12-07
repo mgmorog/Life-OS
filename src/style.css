@@ -5482,3 +5482,11 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .hmcmp{display:grid;gap:var(--s3);overflow-x:auto}.hmcmp .card p{margin:var(--s1) 0}
 .hmtire b{display:block;font-weight:var(--fw-medium)}.hmmove .crhead{display:block;margin:var(--nudge) 0 var(--s2)}
 .hmrooms .chips{padding:0 var(--s1)}
+/* ---------- v396 · Finances ---------- */
+.fnleft{display:block;margin:var(--nudge) 0 var(--s1)}.fnhero .list{margin-top:var(--s2)}
+.fnsplit{display:flex;height:10px;border-radius:var(--r-full);overflow:hidden;margin:var(--s3) 0 var(--s2);background:var(--n2)}.fnsplit i{display:block;min-width:0}
+.fnsplit .b,.fnlegend .b::before{background:#5a6f8e}.fnsplit .s,.fnlegend .s::before{background:var(--action)}.fnsplit .y,.fnlegend .y::before{background:#c9893f}.fnsplit .p,.fnlegend .p::before{background:color-mix(in srgb,var(--action) 35%,white)}
+.fnlegend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);color:var(--text-muted)}.fnlegend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:var(--r-full);margin-right:6px}
+.fncats{display:grid;gap:var(--s1);margin-top:var(--s2)}.fnemerg{padding:var(--s2) var(--s1)}.fnemerg b{font-size:var(--fs-row)}
+.fnamt{font-size:40px;width:100%;text-align:center;border:0;background:none;padding:var(--s4) 0;font-variant-numeric:tabular-nums}.fnamt:focus{outline:none}
+.fnpage .fnblur{filter:blur(6px);transition:filter var(--dur-med) var(--ease);cursor:pointer}.fnpage .fnblur.fnshow{filter:none}

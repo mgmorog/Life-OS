@@ -53,8 +53,10 @@ export default async function handler(req, res) {
   const fromEmail = (/[^\s<>"]+@[^\s<>"]+/.exec(fromAddr) || [''])[0];
   if (isMail) {
     // only from your own addresses, when you've listed some (anything else is dropped quietly)
-    const allow = ((own.data && own.data.mailFrom) || []).map(x => String(x).toLowerCase().trim()).filter(Boolean);
-    if (allow.length && !allow.includes(fromEmail)) return res.status(200).json({ ok: true });
+    // v393 · with no list, only the account's own sign-in email is accepted (a leaked address can't fill the Inbox)
+    let allow = ((own.data && own.data.mailFrom) || []).map(x => String(x).toLowerCase().trim()).filter(Boolean);
+    if (!allow.length) { try { const { data: u } = await db.auth.admin.getUserById(uid); if (u && u.user && u.user.email) allow = [u.user.email.toLowerCase()]; } catch (e) {} }
+    if (!allow.includes(fromEmail)) return res.status(200).json({ ok: true });
   }
   const subj = String(body.subject || body.Subject || '').replace(/^\s*((re|fwd?|fw)\s*:\s*)+/i, '');
   const title = clean((isMail ? subj : body.text || body.title) || '', 200);

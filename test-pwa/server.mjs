@@ -38,6 +38,7 @@ export function startServer(port) {
       if (p === '/auth/v1/verify') { const b = JSON.parse(await body(req)); const us = users.get(b.email); if (!us || b.token !== '123456') return json(res, 403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' }); return json(res, 200, sessionFor(us)); }
       if (p === '/auth/v1/user') { const w = who(req); return w && w !== 'admin' ? json(res, 200, w) : json(res, 401, { msg: 'invalid' }); }
       if (p === '/auth/v1/token') { const b = JSON.parse(await body(req)); const us = tokens.get(String(b.refresh_token).replace(/^ref-/, '')); return us ? json(res, 200, sessionFor(us)) : json(res, 400, { error: 'invalid_grant' }); }
+      if (p.startsWith('/auth/v1/admin/users/')) { if (who(req) !== 'admin') return json(res, 401, { msg: 'invalid' }); const us = [...users.values()].find(x => x.id === decodeURIComponent(p.slice(21))); return us ? json(res, 200, us) : json(res, 404, { msg: 'User not found' }); }
       if (p === '/auth/v1/logout') { res.writeHead(204); return res.end(); }
       /* ---- database ---- */
       if (p.startsWith('/rest/v1/')) {

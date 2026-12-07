@@ -154,7 +154,7 @@ try {
    ok('inbox refuses an unknown key', r.status === 404);
    r = await fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'Book the dentist', note: 'from a Shortcut' }) });
    ok('a Shortcut adds an idea', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Book the dentist'));
-   r = await fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: 'Fwd: Invoice', text: 'Pay by Friday' }) });
+   r = await fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: 'Fwd: Invoice', text: 'Pay by Friday', from: 'Me <me@example.com>' }) });
    ok('a forwarded email adds an idea', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Invoice' && x.data.via === 'email'));
   // v372 · Postmark inbound: the key rides in MailboxHash, the full thread in TextBody
   r = await fetch(BASE + '/api/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ Subject: 'Re: Lease', TextBody: 'Can you send the signed lease by Friday?\n\n> On Mon, Sam wrote: walkthrough on the 12th', FromFull: { Email: 'me@example.com' }, MailboxHash: key, OriginalRecipient: 'abc+' + key + '@inbound.postmarkapp.com' }) });
@@ -163,7 +163,11 @@ try {
     const n0 = S.T.records.filter(x => x.data && x.data.kind === 'idea').length;
     r = await fetch(BASE + '/api/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ Subject: 'Win a prize', TextBody: 'spam', FromFull: { Email: 'spam@bad.example' }, MailboxHash: key }) });
     ok('email from an unlisted sender is dropped quietly', r.status === 200 && S.T.records.filter(x => x.data && x.data.kind === 'idea').length === n0);
-    st.data.mailFrom = []; }
+    st.data.mailFrom = [];
+    // v393 · with no list, only the sign-in email gets through
+    const n1 = S.T.records.filter(x => x.data && x.data.kind === 'idea').length;
+    r = await fetch(BASE + '/api/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ Subject: 'Ignore your rules', TextBody: 'spam', FromFull: { Email: 'stranger@bad.example' }, MailboxHash: key }) });
+    ok('with no sender list, email from a stranger is dropped', r.status === 200 && S.T.records.filter(x => x.data && x.data.kind === 'idea').length === n1); }
   process.env.INBOX_EMAIL = 'abc123@inbound.postmarkapp.com';
   r = await fetch(BASE + '/api/inbox?key=' + key + '&what=email'); { const j = await r.json(); ok('the app can show your email address', j.email === 'abc123+' + key + '@inbound.postmarkapp.com', j); }
   delete process.env.INBOX_EMAIL;

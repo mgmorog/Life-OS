@@ -8,15 +8,19 @@ import { db0, sha, rand, b64u, unb64u, sign, origin } from './_mcp.js';
 import { userFrom } from './_lib.js';
 
 const ACCESS_TTL = 30 * 864e5, CODE_TTL = 10 * 6e4;
-const okRedirect = u => { try { const x = new URL(u); return x.protocol === 'https:' || ((x.protocol === 'http:') && /^(localhost|127\.0\.0\.1)$/.test(x.hostname)); } catch (e) { return false; } };
+// v393 · only Claude's own addresses (claude.ai, claude.com) or this device (localhost, for Claude Code) may receive a sign-in,
+// so a look-alike app can't register itself as "Claude" and collect access to Life OS
+const CLAUDE_HOST = h => /^(?:[a-z0-9-]+\.)*claude\.(?:ai|com)$/i.test(h);
+const okRedirect = u => { try { const x = new URL(u); if (x.username || x.password) return false; return (x.protocol === 'https:' && CLAUDE_HOST(x.hostname)) || ((x.protocol === 'http:') && /^(localhost|127\.0\.0\.1)$/.test(x.hostname)); } catch (e) { return false; } };
+export const returnsTo = u => { try { const x = new URL(u); return /^(localhost|127\.0\.0\.1)$/.test(x.hostname) ? 'this device' : x.hostname; } catch (e) { return ''; } };
 const bodyOf = req => { const b = req.body; if (b && typeof b === 'object' && !Buffer.isBuffer(b)) return b; const s = Buffer.isBuffer(b) ? b.toString() : String(b || ''); try { return JSON.parse(s); } catch (e) { return Object.fromEntries(new URLSearchParams(s)); } };
 const err = (res, code, e, d) => res.status(code).json({ error: e, error_description: d });
 
 export async function clientInfo(id) {
   id = String(id || '');
-  if (id.startsWith('lo.')) { const [, data, sig] = id.split('.'); if (!data || sign(data) !== sig) return null; const c = unb64u(data); return c ? { id, name: c.n || 'Claude', redirects: c.r || [] } : null; }
-  if (/^https:\/\//.test(id)) { // a client ID metadata document (how Claude can identify itself)
-    try { const r = await fetch(id, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) }); if (!r.ok) return null; const m = await r.json(); if (m.client_id && m.client_id !== id) return null; return { id, name: m.client_name || new URL(id).hostname, redirects: (m.redirect_uris || []).filter(okRedirect) }; } catch (e) { return null; } }
+  if (id.startsWith('lo.')) { const [, data, sig] = id.split('.'); if (!data || sign(data) !== sig) return null; const c = unb64u(data); return c ? { id, name: c.n || 'Claude', redirects: (c.r || []).filter(okRedirect) } : null; }
+  if (/^https:\/\//.test(id)) { // a client ID metadata document (how Claude can identify itself); only Claude's own hosts are fetched
+    try { const h = new URL(id); if (h.username || h.password || (h.port && h.port !== '443') || !CLAUDE_HOST(h.hostname)) return null; const r = await fetch(id, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) }); if (!r.ok) return null; const m = await r.json(); if (m.client_id && m.client_id !== id) return null; return { id, name: m.client_name || new URL(id).hostname, redirects: (m.redirect_uris || []).filter(okRedirect) }; } catch (e) { return null; } }
   return null;
 }
 async function personFrom(req, b) {
@@ -47,7 +51,7 @@ export default async function handler(req, res) {
     const n = String(b.client_name || 'Claude').slice(0, 60), data = b64u({ r, n }), id = `lo.${data}.${sign(data)}`;
     return res.status(201).json({ client_id: id, client_id_issued_at: Math.floor(Date.now() / 1000), client_name: n, redirect_uris: r, token_endpoint_auth_method: 'none', grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'] });
   }
-  if (x === 'client') { const c = await clientInfo(req.query.client_id); if (!c) return err(res, 400, 'invalid_client', 'This app isn’t recognised. Start again from Claude.'); if (!c.redirects.includes(String(req.query.redirect_uri || ''))) return err(res, 400, 'invalid_request', 'The return address doesn’t match. Start again from Claude.'); return res.status(200).json({ name: c.name }); }
+  if (x === 'client') { const c = await clientInfo(req.query.client_id); if (!c) return err(res, 400, 'invalid_client', 'This app isn’t recognised. Start again from Claude.'); if (!c.redirects.includes(String(req.query.redirect_uri || ''))) return err(res, 400, 'invalid_request', 'The return address doesn’t match. Start again from Claude.'); return res.status(200).json({ name: c.name, to: returnsTo(req.query.redirect_uri) }); }
   if (x === 'approve') {
     if (req.method !== 'POST') return res.status(405).end(); const b = bodyOf(req);
     const c = await clientInfo(b.client_id); if (!c || !c.redirects.includes(String(b.redirect_uri || ''))) return err(res, 400, 'invalid_client', 'Start again from Claude.');

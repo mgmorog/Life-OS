@@ -36,7 +36,7 @@ const DEMO_BANK={
   wins:['Closed out 1,600 grants migration','Got promoted to Manager','Presented to the board','Cut PO turnaround to 2 weeks'],
   oneonones:['Jordan','Taylor','Morgan','Casey'],skills:['Workday reporting','SQL','Public speaking','Excel modeling'],
   jobs:['Senior Manager · Workday','Process Improvement Lead','Grants Systems Analyst'],
-  sidebiz:['Logo for Starring Buffalo','Consulting call'],network:['Coffee with Lee','Alumni mixer'],perfprep:['Q4 self-review'],interview:['Tell me about a time…','Biggest failure'],
+  sidebiz:['Logo for Starring Buffalo','Consulting call'],network:['Dana Reyes','Lee Park','Priya Shah'],roles:['Manager, Research Administration','Grant Operations Analyst','Assistant Grant Manager'],cdocs:['Résumé · general','Letter from Dana','FY26 performance review'],perfprep:['Q4 self-review'],interview:['Tell me about a time…','Biggest failure'],
   reading:['Atomic Habits','The Body Keeps the Score','Project Hail Mary','Four Thousand Weeks'],courses:['SQL for Analysts','Workday Adaptive'],
   review:['Spanish verbs','Workday terms'],paths:['Learn SQL','Run a half marathon'],lang:['Spanish','Duolingo streak'],
   trips:['Japan · spring','Chicago weekend','Outer Banks','Toronto'],packing:['Beach weekend','Work trip','Ski trip'],docs:['Passport','Global Entry','Travel insurance'],

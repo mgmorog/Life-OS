@@ -148,7 +148,7 @@ const AREA_TODO={
 function budgetSheet(){const c=cfg('Finances','spending'),plan=Object.assign({},c.f.plan||{});askFields({title:'Monthly budget',addLabel:'Save',fields:SPEND_CATS.map(n=>F(n,n,'number',{blank:true})),D:plan,save:D=>{c.f.plan={};SPEND_CATS.forEach(n=>{if(+D[n]>0)c.f.plan[n]=+D[n];});put(c);App.refresh();}});}
 /* the area's items: its own list for the modules that are on, then "add your first …" for any other module that's on and empty */
 function areaTodos(a){const on=id=>{try{return toolOn(a,id);}catch(e){return false;}},own=(AREA_TODO[a]||[]).filter(x=>on(x.tool)),covered=new Set(own.map(x=>x.tool));
-  const gen=toolsOf(a).filter(t=>!t.hide&&!t.always&&on(t.id)&&!covered.has(t.id)).map(t=>{const ti=TOOL_INTRO[t.id]||t.intro||{};return{key:'first:'+t.id,tool:t.id,t:ti.add||`Add your first ${t.word||'entry'}`,sub:ti.say||'',done:()=>entries(a,t.id).some(x=>!isCfg(x)),go:()=>{if(ti.run)ti.run(a,t);else entrySheet(a,t);}};});
+  const gen=a==='Career'?[]:toolsOf(a).filter(t=>!t.hide&&!t.always&&on(t.id)&&!covered.has(t.id)).map(t=>{const ti=TOOL_INTRO[t.id]||t.intro||{};return{key:'first:'+t.id,tool:t.id,t:ti.add||`Add your first ${t.word||'entry'}`,sub:ti.say||'',done:()=>entries(a,t.id).some(x=>!isCfg(x)),go:()=>{if(ti.run)ti.run(a,t);else entrySheet(a,t);}};});
   return own.concat(gen).map(x=>{let d=false;try{d=!!x.done();}catch(e){}return Object.assign({},x,{isDone:d,skipped:!!(todoState(a).skip||{})[x.key]});});}
 function areaTodoCard(page,a){const st=todoState(a);if(st.hidden)return;const L=areaTodos(a);if(!L.length)return;const left=L.filter(x=>!x.isDone&&!x.skipped);if(!left.length)return;
   const n=L.length-left.length,show=L.filter(x=>!x.isDone).slice(0,5);
@@ -159,4 +159,5 @@ function areaTodoCard(page,a){const st=todoState(a);if(st.hidden)return;const L=
       el('button',{class:'grow astodo-go',onclick:()=>{if(x.skipped)todoSkip(a,x.key,false);x.go();}},el('span',{class:'astodo-c','aria-hidden':'true'}),el('span',{class:'grow'},el('b',{},x.t),el('small',{},x.skipped?'Skipped':x.sub))),
       Button(x.skipped?'Undo':'Skip',{variant:'link',size:'sm',onclick:()=>{todoSkip(a,x.key,!x.skipped);App.refresh();}})))),
     left.length>show.filter(x=>!x.skipped).length?el('small',{class:'muted'},`${left.length-show.filter(x=>!x.skipped).length} more after these`):null,
+    a==='Career'&&typeof crPasteResume==='function'?Button('Or paste a résumé to set up Career',{variant:'link',size:'sm',style:'align-self:flex-start',onclick:()=>crPasteResume()}):null,
     el('div',{class:'astodo-f'},Button('Hide this list',{variant:'link',size:'sm',onclick:()=>{todoSet(a,{hidden:true});App.refresh();}}))));}

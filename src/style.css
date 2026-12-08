@@ -5526,3 +5526,16 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .trboard{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}.trdcard{display:grid;gap:4px;text-align:left;padding:var(--s3)}.trdcard b{font-weight:var(--fw-medium)}
 .trconf{font-size:20px;letter-spacing:.04em}.trjimg{width:40px;height:40px;border-radius:var(--r-sm);object-fit:cover;flex:none}
 .trmore{display:grid;gap:var(--s1);margin-top:var(--s3)}
+/* ---------- v400 · Personal growth ---------- */
+.gwword{font-size:var(--fs-page);line-height:1.12;margin-top:var(--s2);display:block}
+.gwcard{display:grid;place-items:center;min-height:160px;margin:var(--s3) 0}.gwcard b{font-size:32px;font-weight:var(--fw-regular)}
+.gwbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}.gwsort{display:grid;gap:var(--s2)}
+.gwfv{display:block;padding:var(--s2) 0;border:0;background:none;text-align:left}.gwfv b{font-size:28px;font-weight:var(--fw-regular)}
+.gwq{display:grid;gap:4px;width:100%;text-align:left;padding:var(--s2) 0;border:0;background:none}.gwq b{font-size:20px;font-weight:var(--fw-regular);line-height:1.3}
+.gwdots{display:flex;gap:6px;margin:var(--s2) 0}.gwdots .d{width:12px;height:12px;border-radius:var(--r-full);background:var(--h0)}.gwdots .d.on{background:var(--action)}.gwdots .d.td{box-shadow:0 0 0 1.5px var(--action)}
+.gwseg{cursor:pointer;transition:opacity var(--dur-med) var(--ease)}.gwseg:hover,.gwseg:focus{opacity:.85;outline:none}
+.gwnote{width:100%;border:0;background:none;padding:4px 0 0;font-size:var(--fs-label);color:var(--muted)}.gwnote:focus{outline:none;color:var(--text)}
+.gwyn{display:flex;gap:var(--s1)}.gwfav{border:0;background:none;font-size:20px;color:var(--h0);width:36px;height:36px;border-radius:var(--r-full)}.gwfav.on{color:var(--action)}
+.gwlesson,.gwmission{font-size:20px;line-height:1.35;margin:var(--s2) 0 0}.gwmission{padding:0 var(--s1);color:var(--muted);font-size:17px}.gwmean{font-size:18px;padding:0 var(--s1)}
+.gwprompt{display:block;font-size:22px;font-weight:var(--fw-regular);line-height:1.3;padding:var(--s2) var(--s1)}.gwletter{white-space:pre-wrap;font-size:18px;line-height:1.55;padding:var(--s2) var(--s1)}
+.gwcmp{display:grid}.gwcmph,.gwcmpr{display:grid;grid-template-columns:1fr 60px 110px;gap:var(--s2);padding:var(--s2) var(--s1);text-align:left}.gwcmph{font-size:var(--fs-label);color:var(--muted)}.gwcmpr{border:0;border-top:1px solid var(--line);background:none}

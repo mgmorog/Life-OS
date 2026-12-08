@@ -8,7 +8,7 @@ import { transform, build } from 'esbuild';
 const root = new URL('.', import.meta.url).pathname;
 const target = (process.argv.find(a => a.startsWith('--target=')) || '').split('=')[1] || process.argv[process.argv.indexOf('--target') + 1] || 'artifact';
 const minify = process.env.NOMIN !== '1';
-export const ORDER = ['core', 'sheets', 'capture', 'today', 'calendar', 'studio', 'more', 'demo', 'modules', 'organize', 'assist', 'hubs', 'tools', 'tools2', 'prep', 'onboard', 'areasetup', 'focus', 'plan', 'mods', 'mods2', 'mods3', 'fitness', 'pwa', 'dash', 'travel', 'prefs', 'fields', 'lock', 'views', 'learn', 'reports', 'planx', 'smart', 'smart2', 'claudecx', 'track', 'calx', 'motion', 'rewards', 'setx', 'app40', 'polish', 'claude3', 'claude4', 'career', 'career2', 'career3', 'study', 'study2', 'study3', 'vital', 'vital2', 'qrlib', 'home', 'home2', 'money', 'money2', 'rel', 'fun', 'fun2', 'fun3', 'trip', 'trip2', 'main'];
+export const ORDER = ['core', 'sheets', 'capture', 'today', 'calendar', 'studio', 'more', 'demo', 'modules', 'organize', 'assist', 'hubs', 'tools', 'tools2', 'prep', 'onboard', 'areasetup', 'focus', 'plan', 'mods', 'mods2', 'mods3', 'fitness', 'pwa', 'dash', 'travel', 'prefs', 'fields', 'lock', 'views', 'learn', 'reports', 'planx', 'smart', 'smart2', 'claudecx', 'track', 'calx', 'motion', 'rewards', 'setx', 'app40', 'polish', 'claude3', 'claude4', 'career', 'career2', 'career3', 'study', 'study2', 'study3', 'vital', 'vital2', 'qrlib', 'home', 'home2', 'money', 'money2', 'rel', 'fun', 'fun2', 'fun3', 'trip', 'trip2', 'growth', 'growth2', 'main'];
 
 const read = p => readFileSync(root + p, 'utf8');
 // media queries can't read custom properties, so the build fills in $bp-* from the --bp-* tokens in :root

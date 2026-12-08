@@ -5520,3 +5520,9 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .rcnoimg{font-size:20px;font-family:var(--font-serif,serif);color:var(--action-text)}.rcposter.s-md.rcnoimg{font-size:36px}
 .btn.rcplus,.rcplus{width:44px;height:44px;min-width:44px;padding:0;border-radius:var(--r-full);display:grid;place-items:center;flex:none}
 .rcsec-outputs.crouts{grid-template-columns:repeat(2,1fr)}
+/* ---------- v399 · Travel ---------- */
+.tptop{display:grid;gap:var(--s2);margin-bottom:var(--s2)}.trstrip{display:flex;flex-wrap:wrap;gap:var(--s1)}.trstrip:empty{display:none}
+.trgaps .list{margin-top:var(--s1)}.trready{display:flex;gap:var(--s3);align-items:center;margin:var(--s2) 0}
+.trboard{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}.trdcard{display:grid;gap:4px;text-align:left;padding:var(--s3)}.trdcard b{font-weight:var(--fw-medium)}
+.trconf{font-size:20px;letter-spacing:.04em}.trjimg{width:40px;height:40px;border-radius:var(--r-sm);object-fit:cover;flex:none}
+.trmore{display:grid;gap:var(--s1);margin-top:var(--s3)}

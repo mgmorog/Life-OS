@@ -48,6 +48,11 @@ function dashTools(page,name,hub){const off=hubHidden(name);page.append(lblRow('
     const needL=show.filter(o=>NEED.test(txOf(o))),restL=show.filter(o=>!needL.includes(o));const fr=document.createDocumentFragment();
     if(needL.length){fr.append(el('div',{class:'lbl modsub'},'Needs you today'),el('div',{class:'list modlist'},needL.map(o=>mrow(o,true))));if(restL.length)fr.append(el('div',{class:'lbl modsub'},'Everything else'));}
     const grid=el('div',{class:'list modlist'},restL.map(o=>mrow(o,false)));if(restL.length)fr.append(grid);if(used.length&&idle.length){const q=el('div',{class:'modquiet'},el('span',{class:'mqlab'},'Also'));idle.forEach(({t},i)=>q.append(el('button',{class:'mqb',onclick:()=>App.go('tool',{hub:name,tool:t.id})},t.name+(i<idle.length-1?',':''))));fr.append(q);}return fr;})());}
+/* v401 · shared by the rebuilt area pages: rows whose status needs you today come first, under their own label. rows: [button, status, inUse] */
+const MOD_NEED=/\b(\d+ due|due today|not yet today|overdue|past due|refill|runs out)\b/i;
+function modNeedList(rows){const fr=document.createDocumentFragment(),need=rows.filter(r=>r[2]!==false&&MOD_NEED.test(String(r[1]||''))),rest=rows.filter(r=>!need.includes(r));
+  if(need.length){fr.append(el('div',{class:'lbl modsub'},'Needs you today'),el('div',{class:'list modlist'},need.map(r=>r[0])));if(rest.length)fr.append(el('div',{class:'lbl modsub'},'Everything else'));}
+  if(rest.length)fr.append(el('div',{class:'list modlist'},rest.map(r=>r[0])));return fr;}
 /* a module's one-line status, or nothing when it would only say zero or "nothing" */
 function modSub(v){let x=String(v==null?'':v).trim();if(!x||/^(\$?0(\.0+)?\b|0 [a-z]|nothing|no |none|not yet|all caught up|all up to date|all good)/i.test(x)||/\b0 consistency\b/.test(x))return null;
   x=x.replace(/(^|[^\d.,])1 ([a-z]+?)((?<!ser)ies|ren|(?<![su]|thi|ha|wa|i)s)\b/gi,(m,a,w,e)=>a+'1 '+w+(e.toLowerCase()==='ies'?'y':e.toLowerCase()==='ren'?'':''));return el('small',{class:'l2'},x);}

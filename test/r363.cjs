@@ -70,6 +70,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await go('area',{name:'Health'});
   ok('35 compact level header',await ev(()=>!!document.querySelector('.rwlvl2 .rwlring')));
   ok('36 modules that need you come first',/Needs you today/.test(await txt()));
+  ok('v401 rebuilt Health page: check-in sits under Needs you today, rest under Everything else',await ev(()=>{const ls=[...document.querySelectorAll('.crmods .lbl.modsub')].map(x=>x.textContent);const first=document.querySelector('.crmods .lbl.modsub+.modlist');return ls[0]==='Needs you today'&&ls[1]==='Everything else'&&!!first&&/Daily check-in/.test(first.textContent)&&!/Workouts/.test(first.textContent);}));
+  ok('v401 modNeedList puts needs first and skips unused modules',await ev(()=>{const f=window.__lifeos.x.modNeedList,b=t=>{const x=document.createElement('button');x.textContent=t;return x;};const d=document.createElement('div');d.append(f([[b('A'),'3 this week',true],[b('B'),'2 due',true],[b('C'),'Not yet today',false]]));const L=[...d.children].map(x=>x.textContent);const one=document.createElement('div');one.append(f([[b('A'),'fine',true]]));return L.join('|')==='Needs you today|B|Everything else|AC'&&one.children.length===1&&!one.querySelector('.modsub');}));
   // Reviews
   await go('reviews');ok('37 three tabs',await ev(()=>/This week/.test(document.querySelector('.revtabs').textContent)&&/Trends/.test(document.querySelector('.revtabs').textContent)));
   await ev(()=>{window.__lifeos.App.state.revTab='trends';window.__lifeos.App.refresh();});await p.waitForTimeout(600);

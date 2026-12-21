@@ -373,3 +373,13 @@ global.__todayMore.push(async({ev,ok,today})=>{
   ok('v389 Today cards use an alpha edge',!!r&&/rgba\(/.test(r.edge),r);
 });
 
+/* v401 · skincare routines show on Today as habits and open their checklist */
+global.__todayMore.push(async({ev,ok,today,W})=>{
+  await ev(()=>{const c={id:'cfg-Health-skin',kind:'entry',hub:'Health',tool:'skin',f:{t:'cfg',steps:[{id:'face',n:'Face',w:''}],prods:{c1:{n:'Cleanser',step:'face',s:'use',img:''},m1:{n:'Moisturizer',step:'face',s:'use',img:''}},rt:{am:[{id:'a1',pid:'c1',g:'Face'}],pm:[{id:'p1',pid:'c1',g:'Face'},{id:'p2',pid:'m1',g:'Face'}]}}};window.__learning.put(c);window.__lifeos.App.refresh();});
+  await today();await W(300);
+  const r=await ev(()=>{const n=[...document.querySelectorAll('#view .fhab, #view .trow')].filter(x=>/(AM|PM) skincare/.test(x.textContent));return n.length;});
+  ok('v401 AM and PM skincare show on Today',r>=2,r);
+  await ev(()=>{const b=[...document.querySelectorAll('#view .fhab, #view .trow')].find(x=>/AM skincare/.test(x.textContent));(b.matches('.fhab')?b:b.querySelector('.t')).click();});await W(500);
+  ok('v401 tapping it opens the checklist',await ev(()=>{const s=document.querySelector('.sheet.on');return !!s&&/AM skincare/.test(s.textContent);}));
+  await ev(()=>document.querySelectorAll('.sheet.on').forEach(s=>{const c=[...s.querySelectorAll('button')].find(b=>/^(Done|Close)$/.test(b.textContent.trim()));c&&c.click();}));await W(400);
+});

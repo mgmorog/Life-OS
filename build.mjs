@@ -8,7 +8,7 @@ import { transform, build } from 'esbuild';
 const root = new URL('.', import.meta.url).pathname;
 const target = (process.argv.find(a => a.startsWith('--target=')) || '').split('=')[1] || process.argv[process.argv.indexOf('--target') + 1] || 'artifact';
 const minify = process.env.NOMIN !== '1';
-export const ORDER = ['core', 'sheets', 'capture', 'today', 'calendar', 'studio', 'more', 'demo', 'modules', 'organize', 'assist', 'hubs', 'tools', 'tools2', 'prep', 'onboard', 'areasetup', 'focus', 'plan', 'mods', 'mods2', 'mods3', 'fitness', 'pwa', 'dash', 'travel', 'prefs', 'fields', 'lock', 'views', 'learn', 'reports', 'planx', 'smart', 'smart2', 'claudecx', 'track', 'calx', 'motion', 'rewards', 'setx', 'app40', 'polish', 'claude3', 'claude4', 'career', 'career2', 'career3', 'study', 'study2', 'study3', 'vital', 'vital2', 'qrlib', 'home', 'home2', 'money', 'money2', 'rel', 'fun', 'fun2', 'fun3', 'trip', 'trip2', 'growth', 'growth2', 'main'];
+export const ORDER = ['core', 'sheets', 'capture', 'today', 'calendar', 'studio', 'more', 'demo', 'modules', 'organize', 'assist', 'hubs', 'tools', 'tools2', 'prep', 'onboard', 'areasetup', 'focus', 'plan', 'mods', 'mods2', 'mods3', 'fitness', 'pwa', 'dash', 'travel', 'prefs', 'fields', 'lock', 'views', 'learn', 'reports', 'planx', 'smart', 'smart2', 'claudecx', 'track', 'calx', 'motion', 'rewards', 'setx', 'app40', 'polish', 'claude3', 'claude4', 'career', 'career2', 'career3', 'study', 'study2', 'study3', 'vital', 'vital2', 'qrlib', 'home', 'home2', 'money', 'money2', 'rel', 'fun', 'fun2', 'fun3', 'trip', 'trip2', 'growth', 'growth2', 'skin', 'main'];
 
 const read = p => readFileSync(root + p, 'utf8');
 // media queries can't read custom properties, so the build fills in $bp-* from the --bp-* tokens in :root
@@ -99,7 +99,7 @@ ${BODY}
 `;
   writeFileSync(out + 'index.html', html);
   writeFileSync(out + 'version.json', JSON.stringify({ build: buildId, version: +ver }));
-  cpSync(root + 'pwa/icons', out + 'icons', { recursive: true }); cpSync(root + 'pwa/fonts', out + 'fonts', { recursive: true }); cpSync(root + 'pwa/share.html', out + 'share.html'); cpSync(root + 'pwa/authorize.html', out + 'authorize.html'); cpSync(root + 'pwa/splash', out + 'splash', { recursive: true });
+  cpSync(root + 'pwa/icons', out + 'icons', { recursive: true }); cpSync(root + 'pwa/fonts', out + 'fonts', { recursive: true }); cpSync(root + 'pwa/skin', out + 'skin', { recursive: true }); cpSync(root + 'pwa/share.html', out + 'share.html'); cpSync(root + 'pwa/authorize.html', out + 'authorize.html'); cpSync(root + 'pwa/splash', out + 'splash', { recursive: true });
   writeFileSync(out + 'manifest.webmanifest', read('pwa/manifest.webmanifest'));
   const precache = ['/', '/index.html', `/${jsName}`, `/${cssName}`, `/${shimName}`, '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/figtree.woff2', '/fonts/newsreader.woff2'];
   writeFileSync(out + 'sw.js', read('pwa/sw.js').replace('__BUILD__', buildId).replace('__PRECACHE__', JSON.stringify(precache)));

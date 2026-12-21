@@ -69,7 +69,11 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('33 you usually buy',/You usually buy/.test(await txt()));
   await go('area',{name:'Health'});
   ok('35 compact level header',await ev(()=>!!document.querySelector('.rwlvl2 .rwlring')));
-  ok('36 modules that need you come first',/Needs you today/.test(await txt()));
+  /* v394 rebuilt Health with its own Today hero and module list (vtModules), so "Needs you today" no longer
+     shows there: Today leads the page and a module that is due carries a warn pill. The v363 grouping still
+     lives in dashTools for areas without their own page; check that on a plain area too. */
+  ok('36 modules that need you come first',await ev(()=>{const v=document.querySelector('#view').innerText,due=[...document.querySelectorAll('.crmods .modrow')].find(r=>/Grooming/.test(r.textContent));return v.indexOf('\nToday\n')>-1&&v.indexOf('\nToday\n')<v.indexOf('\nModules\n')&&!!due&&!!due.querySelector('.hpill.warn');}));
+  ok('36b plain areas group modules that need you',await ev(()=>{const page=document.createElement('div'),A='Health';const orig=window.__lifeos.x&&window.__lifeos.x.dashTools;if(typeof orig!=='function')return 'no hook';orig(page,A,{});return /Needs you today/.test(page.textContent)&&page.querySelector('.modneed')!=null;}));
   // Reviews
   await go('reviews');ok('37 three tabs',await ev(()=>/This week/.test(document.querySelector('.revtabs').textContent)&&/Trends/.test(document.querySelector('.revtabs').textContent)));
   await ev(()=>{window.__lifeos.App.state.revTab='trends';window.__lifeos.App.refresh();});await p.waitForTimeout(600);

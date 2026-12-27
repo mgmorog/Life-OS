@@ -22,16 +22,15 @@ const PWA={
     /* v364 · habits that remind you at your usual time */try{if(typeof sm2HabitRems==='function')sm2HabitRems(push);}catch(e){}
     /* v368 · wind down before your bedtime goal */try{const S1=get.settings();if(S1.bedGoal!=null&&S1.windDown!==false)for(let i=0;i<7;i++){const dk=addK(tk,i),at=(+S1.bedGoal<300?+S1.bedGoal+1440:+S1.bedGoal)-30;push({kind:'note',id:'winddown',title:'Time to wind down',time:at%1440},dk,fromK(dk).getTime()+at*6e4,0);}}catch(e){}
     get.all('allday').forEach(r=>{if(r.reminder==null||r.reminder<14*1440)return;for(let i=15;i<=60;i++){const dk=addK(tk,i);if(occursOn(r.start,r.repeat,dk,r.skip))push({kind:'allday',id:r.id,title:r.title},dk,fromK(dk).getTime(),r.reminder);}});
-    /* v235 · morning digest: one notification at your chosen time with the Top 3, the first commitment and habits due */
     try{for(let i=0;i<=7;i++){const dk=addK(tk,i);(dayItems(dk).timed||[]).forEach(e=>{const tr=+(e.rec&&e.rec.travel)||0;if(!tr||e.kind!=='block'||e.done||e.cont)return;const fire=fromK(dk).getTime()+(e.time-tr)*6e4;if(fire<=now)return;out.push({key:'leave|'+e.id+'|'+dk,fire_at:new Date(fire).toISOString(),title:'Leave now',body:`${e.title} at ${fmtT(e.time)}${e.rec.place?` · ${e.rec.place}`:` · ${fmtDurS(tr)} away`}`,url:'/#today'});});}}catch(e){}
     try{if(BT){const at=get.settings().batchAt??750;Object.entries(BT).forEach(([dk,L])=>{const fire=fromK(dk).getTime()+at*6e4;if(fire<=now)return;out.push({key:'batch|'+dk,fire_at:new Date(fire).toISOString(),title:`Life OS · ${L.length} thing${L.length===1?'':'s'}`,body:`${L.slice(0,4).join(' · ')}${L.length>4?` and ${L.length-4} more`:''}`,url:'/#today'});});}}catch(e){}
-    /* v239 · evening habit nudge: habits still open that day, at the time you choose; nothing if they're all done */
-    try{const hn=get.settings().habitNudge||{};if(hn.on!==false){const tm=hn.time!=null?hn.time:1200;for(let i=0;i<=7;i++){const dk=addK(tk,i),fire=fromK(dk).getTime()+tm*6e4;if(fire<=now)continue;const so=!!get.settings().hnStreak;const open=get.all('habit').filter(h=>!h.paused&&occursHabit(h,dk)&&!habitDone(h,dk)&&(!so||habitStreak(h).n>=7));if(!open.length)continue;const names=open.map(h=>h.title);out.push({key:'hnudge|'+dk,fire_at:new Date(fire).toISOString(),title:so&&open.length===1?`Your ${habitStreak(open[0]).n}-day ${open[0].title} streak ends tonight`:open.length===1?'One habit still open':`${open.length} habits still open`,body:`${names.slice(0,3).join(' · ')}${names.length>3?` and ${names.length-3} more`:''}. Tap to check in.`,url:'/#habits'});}}}catch(e){}
+    /* v402 · three daily notifications: morning, afternoon and evening, each with its own switch and time */
+    DAILY.forEach(D=>{try{const S1=get.settings(),c=dailyCfg(D);if(!c.on)return;for(let i=0;i<=13;i++){const dk=addK(tk,i),fire=fromK(dk).getTime()+c.time*6e4;if(fire<=now)continue;
+      if(D.id==='evening'&&S1.shutdownAt===dk)continue;/* already done for the day */const m=D.text(dk,c.time);if(!m)continue;out.push({key:D.key+'|'+dk,fire_at:new Date(fire).toISOString(),title:m.title,body:m.body,url:'/#today'});}}catch(e){}});
     try{const bk=get.settings().focusBreak;if(bk){const end=bk.start+bk.min*6e4;if(end>now+3e4)out.push({key:'break|'+bk.start,fire_at:new Date(end).toISOString(),title:'Break’s over',body:'Ready for the next focus session?',url:'/#timer'});}}catch(e){}
     try{const fr=get.settings().focusRun;if(fr&&!fr.pausedAt){const end=fr.start+(fr.paused||0)+fr.plan*6e4;if(end>now+3e4)out.push({key:'focus|'+fr.start+'|'+fr.plan,fire_at:new Date(end).toISOString(),title:'Focus time is up',body:`${fr.title} · ${fmtDurS(fr.plan)} done. Finish, or keep going.`,url:'/#timer'});}}catch(e){}
     /* v322 · a reminder on review day, while a review is still waiting */
     try{const S3=get.settings();if(S3.revRemind!==false){const rd=S3.reviewDay??0,tm=S3.revAt??1080;for(let i=0;i<=13;i++){const dk=addK(tk,i),d=fromK(dk);if(d.getDay()!==rd)continue;const per=reviewPeriod(dk);if(!per||S3.checkinDone===dk)continue;const fire=d.getTime()+tm*6e4;if(fire<=now)continue;out.push({key:'rev|'+dk,fire_at:new Date(fire).toISOString(),title:per==='quarter'?'Quarterly review':per==='month'?'Monthly review':'Weekly review',body:'A few minutes to look back and set up what’s next.',url:'/#reviews'});}}}catch(e){}
-    try{const S1=get.settings(),dg=S1.digest||{};if(dg.on){const tmin=dg.time!=null?dg.time:450;for(let i=0;i<=7;i++){const dk=addK(tk,i),fire=fromK(dk).getTime()+tmin*6e4;if(fire<=now)continue;const b=digestText(dk);if(!b)continue;out.push({key:'digest|'+dk,fire_at:new Date(fire).toISOString(),title:`Life OS · ${new Date(fire).toLocaleDateString(undefined,{weekday:'long'})}`,body:b,url:'/#today'});}}}catch(e){}
     return out.sort((a,b)=>a.fire_at<b.fire_at?-1:1).slice(0,300);
   },
   /* the next 90 days as an iCalendar file, for the subscribed calendar on iPhone */
@@ -80,12 +79,13 @@ const PWA={
       setToggle(ctx,g,null,'Reminders when the app is closed','Sent to this device',on,async v=>{if(v){const r=await p.enable();if(r!=='ok'){toast(r==='denied'?'Notifications are off for Life OS in your phone’s Settings.':'Couldn’t turn on notifications. Try again.');App.refresh();return;}this._sig.r=null;this.afterChange();toast('Reminders will reach you here');}else{await p.disable();toast('Notifications off on this device');}App.refresh();});
       if(on)g.append(condRow(Row({style:'color:var(--action-text);font-weight:var(--fw-medium)',onclick:async()=>{const r=await p.test();toast(r?'Sent. It should arrive in a few seconds.':'Couldn’t send a test. Check your connection.');}},'Send a test notification')));
       /* v324 · one "What to send" list, time rows like the rest of Settings */
-      {const gw=group('What to send'),hn=s.habitNudge||{},dg=s.digest||{};
-        if(!on)gw.append(Row({as:'div',style:'display:block;padding-block:var(--s3)'},el('small',{style:'white-space:normal'},'These need Reminders when the app is closed, above.')));
-        setToggle(ctx,gw,null,'Evening habit nudge','Habits still open. Skipped if all done.',hn.on!==false,v=>{setSettings({habitNudge:{...hn,on:v}});App.refresh();});
-        if(hn.on!==false){const t=hn.time!=null?hn.time:1200;gw.append(condRow(setRow('Send the nudge at',null,fmtT(t),()=>clockSheet('Evening habit nudge',t,m=>setSettings({habitNudge:{...(get.settings().habitNudge||{}),time:m}})))));}
-        setToggle(ctx,gw,null,'Morning digest','Your Top 3, first commitment and habits',!!dg.on,v=>{setSettings({digest:{...dg,on:v}});App.refresh();});
-        if(dg.on){const t=dg.time!=null?dg.time:450;gw.append(condRow(setRow('Send the digest at','Tomorrow: '+digestText(addK(todayK(),1)),fmtT(t),()=>clockSheet('Morning digest',t,m=>setSettings({digest:{...(get.settings().digest||{}),on:true,time:m}})))));}
+      {const gd=group('Daily notifications');
+        if(!on)gd.append(Row({as:'div',style:'display:block;padding-block:var(--s3)'},el('small',{style:'white-space:normal'},'These need Reminders when the app is closed, above.')));
+        DAILY.forEach(D=>{const c=dailyCfg(D),save=o=>setSettings({[D.set]:{...(get.settings()[D.set]||{}),...o}});
+          setToggle(ctx,gd,null,D.label,D.sub,c.on,v=>{save({on:v});App.refresh();});
+          if(c.on){const n=dailyNext(D);gd.append(condRow(setRow(D.label.replace('notification','time'),n?`${n.when}: ${n.body}`:null,fmtT(c.time),()=>clockSheet(D.label,c.time,m=>save({on:true,time:m})))));}});
+        /* the three sit first, right under the switch for this phone */{const dl=gd.previousElementSibling,first=page.querySelector('.list');if(first&&dl&&first!==gd&&!first.contains(gd))first.after(dl,gd);}
+        const gw=group('What else to send');
         setToggle(ctx,gw,null,'Review reminder','On your review day, while a review is waiting',s.revRemind!==false,v=>{setSettings({revRemind:v});App.refresh();});
         if(s.revRemind!==false)gw.append(condRow(setRow('Send the reminder at',null,fmtT(s.revAt??1080),()=>clockSheet('Review reminder',s.revAt??1080,m=>setSettings({revAt:m})))));
         if(jobsOf(s).some(j=>j.flex))setToggle(ctx,gw,null,'Work hours','When a flexible job needs next period’s hours',s.flexRemind!==false,v=>setSettings({flexRemind:v}));}
@@ -154,9 +154,49 @@ function pullRefresh(){
 pullRefresh();
 if(PWA.on){document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>PWA.badge(),1500);});setTimeout(()=>PWA.badge(),4000);}
 
-/* v235 · the digest text for one day: "Top 3: a, b, c. First up: X at 9:00. 2 habits today." */
-function digestText(dk){try{const d=dayItems(dk),tops=t3Get(dk).map(x=>get.id(x.id)).filter(r=>r&&!(r.kind==='task'?taskDone(r):false)).map(r=>r.title).slice(0,3);
-  const first=d.timed.filter(e=>e.time!=null&&e.kind!=='habit'&&!e.done).sort((a,b)=>a.time-b.time)[0];
-  const hab=[...d.allDay,...d.timed].filter(e=>e.kind==='habit'&&!e.done).length,ad=d.allDay.filter(e=>e.kind==='allday').map(e=>e.title).slice(0,2);
-  const parts=[];if(tops.length)parts.push(`Top ${tops.length}: ${tops.join(', ')}.`);if(first)parts.push(`First up: ${first.title} at ${fmtT(first.time)}.`);if(ad.length)parts.push(`${ad.join(' · ')}.`);if(hab)parts.push(`${hab} habit${hab>1?'s':''} today.`);
-  return parts.length?parts.join(' '):'Nothing planned yet. Open Today to set your Top 3.';}catch(e){return '';}}
+/* ---------- v402 · the three daily notifications ----------
+   The words come from the day itself, so each one says something you can act on. Settings keys: digest (morning),
+   midday (afternoon), habitNudge (evening); the first and last keep their older names so saved choices carry over. */
+const DAILY=[
+  {id:'morning',set:'digest',key:'digest',at:450,label:'Morning notification',sub:'Your priorities and first commitment',text:dk=>dailyMorning(dk)},
+  {id:'afternoon',set:'midday',key:'midday',at:780,label:'Afternoon notification',sub:'What’s done and what’s next',text:(dk,t)=>dailyAfternoon(dk,t)},
+  {id:'evening',set:'habitNudge',key:'hnudge',at:1200,label:'Evening notification',sub:'What’s still open and a look at tomorrow',text:dk=>dailyEvening(dk)}];
+const dailyCfg=D=>{const c=get.settings()[D.set]||{};return{on:c.on!==false,time:c.time!=null?c.time:D.at};};
+/* the next one to go out, shown under its time in Settings */
+function dailyNext(D){try{const c=dailyCfg(D),n=new Date(),tk=todayK(),s=get.settings(),gone=c.time<=n.getHours()*60+n.getMinutes()||(D.id==='evening'&&s.shutdownAt===tk),m=D.text(gone?addK(tk,1):tk,c.time);return m?{when:gone?'Tomorrow':'Today',...m}:null;}catch(e){return null;}}
+function dailyDay(dk){const d=dayItems(dk),live=e=>{try{return !areaPausedFor(e);}catch(x){return true;}},all=[...d.timed,...d.anytime].filter(live);
+  const isT=e=>e.kind==='task'||e.kind==='step',top=t3Get(dk).map(x=>x.id),rank=e=>{const i=top.indexOf(e.id);return i<0?9:i;};
+  const tasks=all.filter(isT),open=tasks.filter(e=>!e.done).sort((a,b)=>rank(a)-rank(b));
+  /* a priority can be something that isn't dated today, such as a goal or an undated task */
+  const extra=t3Get(dk).map(x=>get.id(x.id)).filter(r=>r&&!all.some(e=>e.id===r.id)&&!(r.kind==='task'&&taskDone(r))).map(r=>({id:r.id,title:r.title}));
+  const list=[...open.filter(e=>rank(e)<9),...extra].sort((a,b)=>rank(a)-rank(b));
+  return{open:[...list,...open.filter(e=>rank(e)===9)],tops:list,done:tasks.filter(e=>e.done).length,
+    habits:all.filter(e=>e.kind==='habit'&&!e.rec.paused),events:d.timed.filter(e=>live(e)&&e.time!=null&&!isT(e)&&e.kind!=='habit'&&e.kind!=='routine'&&!e.done&&!e.cont),
+    allDay:d.allDay.filter(e=>e.kind==='allday').map(e=>e.title)};}
+const dailyCut=(t,n=44)=>{t=String(t||'').trim().replace(/[.\s]+$/,'');return t.length>n?t.slice(0,n-1).trimEnd()+'…':t;};
+const dailyAt=e=>`${dailyCut(e.title)} at ${fmtT(e.time)}`;
+function dailyMorning(dk){const d=dailyDay(dk),nm=String(get.settings().userName||'').trim().split(/\s+/)[0],P=[],t=d.tops.slice(0,3).map(e=>dailyCut(e.title));
+  if(t.length)P.push(`Start with ${t[0]}.`,t.length>1?`Then ${andList(t.slice(1))}.`:'');
+  else if(d.open.length===1)P.push(`One task today: ${dailyCut(d.open[0].title)}.`);
+  else if(d.open.length)P.push(`${d.open.length} tasks today. Pick the one that matters most.`);
+  else P.push('Nothing on your list yet. Pick one thing worth finishing.');
+  if(d.events[0])P.push(`First up: ${dailyAt(d.events[0])}.`);
+  if(d.allDay.length)P.push(`Also today: ${andList(d.allDay.slice(0,2).map(x=>dailyCut(x)))}.`);
+  const h=d.habits.filter(e=>!e.done).length;if(h)P.push(`${h} habit${h>1?'s':''} to check off.`);
+  return{title:nm?`Good morning, ${nm}`:'Good morning',body:P.filter(Boolean).join(' ')};}
+function dailyAfternoon(dk,at){const d=dailyDay(dk),n=d.open.length,P=[];
+  if(n&&d.done)P.push(`${d.done} done, ${n} to go. Next: ${dailyCut(d.open[0].title)}.`);
+  else if(n)P.push(`One thing to move forward: ${dailyCut(d.open[0].title)}.`);
+  else if(d.done)P.push('Your list is done. The rest of the day is yours.');
+  else P.push('Nothing on your list. Try one small thing, or enjoy the space.');
+  const e=d.events.find(x=>x.time>=at);if(e)P.push(`Coming up: ${dailyAt(e)}.`);
+  return{title:'Afternoon check-in',body:P.join(' ')};}
+function dailyEvening(dk){const d=dailyDay(dk),so=!!get.settings().hnStreak,P=[];
+  const late=e=>e.rec.tod==='morning'?1:0,hs=d.habits.filter(e=>!e.done&&(!so||habitStreak(e.rec).n>=7)).sort((a,b)=>late(a)-late(b)),n=d.open.length;
+  if(so&&!hs.length)return null;/* "only for streaks" stays silent unless one is at risk */
+  if(hs.length)P.push(`Still open: ${hs.length>3?`${hs.slice(0,2).map(e=>dailyCut(e.title)).join(', ')} and ${hs.length-2} more`:andList(hs.map(e=>dailyCut(e.title)))}.`);
+  if(n)P.push(`${n} task${n>1?'s':''} to finish or move.`);
+  if(!hs.length&&!n&&(d.done||d.habits.length))P.push('Everything’s done today. Nice work.');
+  const m=dailyDay(addK(dk,1));
+  P.push(m.events[0]?`Tomorrow starts with ${dailyAt(m.events[0])}.`:m.tops[0]?`First tomorrow: ${dailyCut(m.tops[0].title)}.`:'Pick tomorrow’s first priority before bed.');
+  return{title:so&&hs.length===1?`Your ${habitStreak(hs[0].rec).n}-day streak ends tonight`:'Wrap up your day',body:P.join(' ')};}

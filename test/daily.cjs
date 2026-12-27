@@ -1,0 +1,33 @@
+// v402 · Daily notifications: `bash mk.sh && node test/daily.cjs`. Exits 1 on failure.
+const {chromium}=require('playwright');const path=require('path');
+const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome';
+(async()=>{const b=await chromium.launch({executablePath:CHROME});
+  const p=await (await b.newContext({viewport:{width:390,height:844},timezoneId:'America/New_York'})).newPage();
+  const errs=[];p.on('pageerror',x=>errs.push(x.message));
+  await p.clock.install({time:new Date('2027-01-05T11:00:00Z')}); // Tuesday 6 AM
+  await p.goto('file://'+path.join(__dirname,'page.html'));await p.clock.runFor(2000);
+  let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+JSON.stringify(i)));if(!c)fails++;};
+  const ups=()=>p.evaluate(()=>window.__lifeos.fx.PWA.upcoming().filter(x=>/^(digest|midday|hnudge)\|/.test(x.key)));
+  const day=(U,dk)=>Object.fromEntries(U.filter(x=>x.key.endsWith(dk)).map(x=>[x.key.split('|')[0],x]));
+  await p.evaluate(()=>{const X=window.__lifeos;['task','habit','block','allday','routine'].forEach(k=>X.get.all(k).slice().forEach(r=>X.del?X.del(r):X.put(Object.assign(r,{deleted:true,archived:true,paused:true,date:null,start:k==='allday'?'2000-01-01':r.start,days:[]}))));X.t.setSettings({top3:{},userName:null});});
+  const far='2027-01-15';let U=await ups(),D=day(U,'2027-01-05');
+  ok('three a day, 14 days ahead',U.length===42,U.length);
+  ok('default times',['digest','midday','hnudge'].map(x=>D[x].fire_at.slice(11,16)).join()==='12:30,18:00,01:00',D);
+  console.log('  empty day:',JSON.stringify(Object.values(D).map(x=>x.title+' / '+x.body),null,1));
+  await p.evaluate(()=>{const X=window.__lifeos,T=(t,o)=>X.create('task',Object.assign({title:t,date:'2027-01-05',steps:[],notes:'',repeat:{type:'never'}},o));
+    const a=T('Send the 30 Under 30 application'),c=T('Pull credit report');T('Order contacts');
+    X.create('block',{title:'Huron onboarding',date:'2027-01-05',start:540,dur:60,repeat:{type:'never'}});X.create('block',{title:'Dentist',date:'2027-01-05',start:930,dur:60,repeat:{type:'never'}});X.create('block',{title:'Team sync',date:'2027-01-06',start:570,dur:30,repeat:{type:'never'}});
+    ['AM skincare','PM skincare','Strength training','Wind-down routine'].forEach(t=>X.create('habit',{title:t,days:[0,1,2,3,4,5,6],tod:/^AM/.test(t)?'morning':'anytime',logs:{},target:7,startDate:'2027-01-01'}));
+    X.t.setSettings({top3:{'2027-01-05':[{id:c.id},{id:a.id}]}});window.__c=c;});
+  U=await ups();D=day(U,'2027-01-05');console.log('  full day:',JSON.stringify(Object.values(D).map(x=>x.title+' / '+x.body),null,1));
+  ok('morning leads with the first priority',/^Start with Pull credit report\. Then Send the 30 Under 30 application\. First up: Huron onboarding at 9:00 AM\./.test(D.digest.body),D.digest.body);
+  ok('afternoon skips what has passed',/Coming up: Dentist at 3:30 PM/.test(D.midday.body)&&!/Huron/.test(D.midday.body),D.midday.body);
+  ok('evening lists morning habits last and looks ahead',/^Still open: PM skincare, Strength training and 2 more\. 3 tasks to finish or move\. Tomorrow starts with Team sync at 9:30 AM\.$/.test(D.hnudge.body),D.hnudge.body);
+  await p.evaluate(()=>window.__lifeos.fx.toggleItem({kind:'task',rec:window.__c,id:window.__c.id},'2027-01-05'));
+  D=day(await ups(),'2027-01-05');ok('afternoon counts what is done',/^1 done, 2 to go\. Next: Send the 30/.test(D.midday.body),D.midday.body);
+  await p.evaluate(()=>window.__lifeos.t.setSettings({midday:{on:false},digest:{on:true,time:420}}));
+  D=day(await ups(),'2027-01-05');ok('switch off and new time are honoured',!D.midday&&D.digest.fire_at.slice(11,16)==='12:00',D);
+  await p.evaluate(()=>window.__lifeos.t.setSettings({shutdownAt:'2027-01-05',midday:{on:true}}));
+  U=await ups();ok('done for the day skips tonight only',!day(U,'2027-01-05').hnudge&&!!day(U,'2027-01-06').hnudge,0);
+  await p.evaluate(()=>window.__lifeos.t.setSettings({shutdownAt:null,hnStreak:true}));ok('streak-only evening stays silent',!(await ups()).some(x=>x.key.startsWith('hnudge')),0);
+  ok('no page errors',!errs.length,errs);await b.close();process.exit(fails?1:0);})();

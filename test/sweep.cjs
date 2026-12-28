@@ -21,7 +21,7 @@ const closeSheets=async()=>{await p.evaluate(()=>{document.querySelectorAll('.sh
 
 await p.evaluate(()=>window.__lifeos.loadDemo(true));await p.waitForTimeout(400);
 const ids=await p.evaluate(()=>{const L=window.__lifeos,a=k=>(L.get.all(k)||[]);const plan=[...a('project'),...a('goal')];return{habit:(a('habit')[0]||{}).id,routine:(a('routine')[0]||{}).id,list:(a('list')[0]||{}).id,project:(a('project')[0]||{}).id,goal:(a('goal')[0]||{}).id,trip:(a('trip')[0]||{}).id,area:(L.get.settings().areas||[])[0]};});
-const routes=[['today'],['studio'],['calendar'],['more'],['inbox'],['tasks'],['habits'],['goals'],['projects'],['routines'],['lists'],['areas'],['reviews'],['review'],['insights'],['archive'],['trash'],['photos'],['search'],['planweek'],['timer'],['modules'],['foundation'],
+const routes=[['today'],['studio'],['calendar'],['more'],['inbox'],['tasks'],['habits'],['goals'],['projects'],['routines'],['lists'],['areas'],['reviews'],['review'],['insights'],['archive'],['trash'],['search'],['planweek'],['timer'],['modules'],['foundation'],
   ['habit',{id:ids.habit}],['routine',{id:ids.routine}],['list',{id:ids.list}],['plan',{id:ids.project}],['plan',{id:ids.goal}],['area',{name:ids.area}],['trip',{id:ids.trip}],
   ...['planning','tasks','reviews','calendar','areas','display','data','connect','notify'].map(id=>['setpage',{id}])].filter(r=>!r[1]||Object.values(r[1])[0]);
 const calModes=['day','week','month','quarter','year'];

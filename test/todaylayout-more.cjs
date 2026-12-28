@@ -194,12 +194,12 @@ global.__todayMore.push(async({ev,ok,setL,today,base,W})=>{
   ok('v339 unfold and unpin restore Today',!r.folded&&!r.note,r);
 });
 
-// v346 · a saved view as a Today card, kept by the layout cleaner and dropped when the view is deleted
+// v404 · saved views are gone; a leftover view card is cleaned out of the layout
 global.__todayMore.push(async({ev,ok,setL,today,base,W})=>{
   await ev(()=>window.__lifeos.t.setSettings({views:[{id:'vt1',name:'Quick wins',src:'task',layout:'list',filter:{done:'open'},group:'none',sort:'due'}]}));
   await setL([{id:'v:vt1'},...base]);await today();
   let r=await ev(()=>({card:!!document.querySelector('[data-tk="v:vt1"]'),kept:window.__lifeos.t.todayLayout().some(x=>x.id==='v:vt1')}));
-  ok('v346 view card shows on Today',r.card&&r.kept,r);
+  ok('v404 an old view card is dropped from Today',!r.card&&!r.kept,r);
   await ev(()=>window.__lifeos.t.setSettings({views:[]}));await today();
   r=await ev(()=>({card:!!document.querySelector('[data-tk="v:vt1"]'),kept:window.__lifeos.t.todayLayout().some(x=>x.id==='v:vt1')}));
   ok('v346 deleting the view drops its card',!r.card&&!r.kept,r);
@@ -358,7 +358,7 @@ global.__todayMore.push(async({ev,ok,W})=>{
       gone:!/Import tasks|Recently deleted|Noticed|Insights|Saved\b|Data\b/.test(tx),arch:!!pg.querySelector('.morearch'),photos:/Photos/.test(tx)};});
   ok('v387 More has Organize and Review lists only',r.lbls.includes('Organize')&&r.lbls.includes('Review')&&!r.lbls.includes('Plan')&&!r.lbls.includes('Insights'),r.lbls);
   ok('v387 no banner, no foot link, menu in header',r.noBanner&&r.noFoot&&r.menu);
-  ok('v387 life areas swipe, Archive row at the bottom, Photos in Organize',r.rail&&r.arch&&r.photos);
+  ok('v387 life areas swipe, Archive is in Settings, Photos is gone',r.rail&&!r.arch&&!r.photos);
   ok('v387 Import, Recently deleted and Noticed are off More',r.gone);
   await ev(()=>window.__lifeos.App.go('archive'));await W(300);
   ok('v387 Recently deleted sits inside Archive',await ev(()=>!!document.querySelector('#view .archtrash')));

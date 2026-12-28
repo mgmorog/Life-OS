@@ -1,9 +1,9 @@
 /* ---------- More, search, and every place behind it ---------- */
 const PLACES={
  inbox:{n:'Inbox',i:'inbox',g:'organize'},tasks:{n:'Tasks',i:'task',g:'organize'},habits:{n:'Habits',i:'habit',g:'organize'},routines:{n:'Routines',i:'routine',g:'organize'},projects:{n:'Projects',i:'project',g:'organize'},goals:{n:'Goals',i:'target',g:'organize'},lists:{n:'Lists',i:'list',g:'organize'},done:{n:'Done',i:'check',g:'organize'},
- photos:{n:'Photos',i:'image'},trash:{n:'Recently deleted',i:'trash'},
+ trash:{n:'Recently deleted',i:'trash'},
  reviews:{n:'Reviews',i:'clip',g:'reflect'},insights:{n:'Insights',i:'chart',g:'reflect'},discover:{n:'Discover',i:'compass'},tools:{n:'Tools & Resources',i:'books'},archive:{n:'Archive',i:'archive'},areas:{n:'Life areas',i:'leaf'},
- today:{n:'Today',i:'sun'},studio:{n:'Studio',i:'layers'},calendar:{n:'Calendar',i:'cal'},views:{n:'Views',i:'grid'},noticed:{n:'Noticed',i:'spark'},reports:{n:'Reports',i:'chart'},trackers:{n:'Trackers',i:'pulse'},mydash:{n:'My dashboard',i:'gauge'},year:{n:'Year at a glance',i:'cal'},goalsboard:{n:'Goals overview',i:'target'},
+ today:{n:'Today',i:'sun'},studio:{n:'Studio',i:'layers'},calendar:{n:'Calendar',i:'cal'},noticed:{n:'Noticed',i:'spark'},year:{n:'Year at a glance',i:'cal'},goalsboard:{n:'Goals overview',i:'target'},
 };
 /* v325 · the page you came from, even when it's the same kind of page */
 function sameSpot(a,b){if(!a||!b||a.view!==b.view)return false;try{return JSON.stringify(a.params||{})===JSON.stringify(b.params||{});}catch(e){return true;}}
@@ -51,12 +51,10 @@ function viewMore(root){
   const row=(i,n,sub,on,subCls)=>Row({style:'',onclick:on},IconTile(null,{html:ic(i,IC.md)}),el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},n),sub?el('small',{class:subCls||null},sub):null),RowEnd('chevron'));
   const place=id=>id==='reviews'?(()=>{const nr=nextReviewLine();return row(PLACES[id].i,PLACES[id].n,(nr&&nr[0])||(rwBadgeDot()?'New badge':null),()=>App.go(id),nr&&nr[1]?'duenow':null);})():row(PLACES[id].i,PLACES[id].n,null,()=>App.go(id));
   /* anything pinned above isn't listed a second time below */
-  const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','projects','lists','views','photos','reports','trackers','mydash','year','done','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
+  const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','projects','lists','year','done','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
   /* v373 · Plan splits into what you plan, what you look back on, and your numbers */
-  mark('plan');/* v387 · two lists: Organize, and Review (Insights joined it; Noticed lives inside Reviews) */[['Organize',['inbox','tasks','habits','goals','routines','projects','lists','views','photos']],['Review',['reviews','done','year','reports','trackers','mydash']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list morelist'},L.map(place)));});
-  /* v387 · Archive is one row at the bottom (Recently deleted is inside it); Import tasks moved to Settings › Data */
-  mark('saved');page.append(el('div',{class:'list morelist morearch'},row('archive','Archive',null,()=>App.go('archive'))));
-  mark('end');{/* v340 · your order and hidden sections */const kids=[...page.childNodes],order=['pinned','views','areas','plan','saved'],chunk={};order.forEach((id,i)=>{chunk[id]=kids.slice(secAt[id],secAt[order[i+1]||'end']);});const head=kids.slice(0,secAt.pinned);page.replaceChildren(...head,...MS.filter(x=>!x.hidden).flatMap(x=>chunk[x.id]||[]));}
+  mark('plan');/* v387 · two lists: Organize, and Review (Insights joined it; Noticed lives inside Reviews) */[['Organize',['inbox','tasks','habits','goals','routines','projects','lists']],['Review',['reviews','done','year']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list morelist'},L.map(place)));});
+  mark('end');{/* v340 · your order and hidden sections */const kids=[...page.childNodes],order=['pinned','views','areas','plan'],chunk={};order.forEach((id,i)=>{chunk[id]=kids.slice(secAt[id],secAt[order[i+1]||'end']);});const head=kids.slice(0,secAt.pinned);page.replaceChildren(...head,...MS.filter(x=>!x.hidden).flatMap(x=>chunk[x.id]||[]));}
   root.append(page);
 }
 /* choose a few places and put them in order: used by pins and the bottom bar */
@@ -76,8 +74,8 @@ function orderSheet({title,init,max,word,limit,groups,info,exact=false,onDone,pr
     if(extra)box.append(extra.build(X,draw));}
   return inst;
 }
-const pinInfo=id=>{if(id&&id.startsWith('v:')){const v=vwById(id.slice(2));return v?{n:v.name,i:(VW_LAYOUTS.find(x=>x[0]===v.layout)||VW_LAYOUTS[0])[2],go:()=>App.go('view',{id:v.id}),c:''}:null;}if(id&&id.startsWith('area:')){const a=id.slice(5);return (get.settings().areas||AREAS).includes(a)?{n:a,i:areaIcon(a),go:()=>App.go('area',{name:a}),c:''}:null;}const p=PLACES[id];if(!p||id==='tools'||id==='discover')return null;return{n:p.n,i:p.i,go:()=>App.go(id),c:placeCount(id).c};};
-function editPins(){const s=get.settings();orderSheet({title:'Edit pinned',init:(s.pinned||[]).filter(pinInfo),max:4,word:'pinned',limit:'Four is the limit. Remove one to add another.',info:pinInfo,groups:[['Places',['inbox','tasks','habits','goals','projects','routines','lists','reviews','photos','archive','trash','today','calendar','studio','areas']],['Life areas',(s.areas||AREAS).map(a=>'area:'+a)]],onDone:D=>setSettings({pinned:D})});}
+const pinInfo=id=>{if(id&&id.startsWith('area:')){const a=id.slice(5);return (get.settings().areas||AREAS).includes(a)?{n:a,i:areaIcon(a),go:()=>App.go('area',{name:a}),c:''}:null;}const p=PLACES[id];if(!p||id==='tools'||id==='discover')return null;return{n:p.n,i:p.i,go:()=>App.go(id),c:placeCount(id).c};};
+function editPins(){const s=get.settings();orderSheet({title:'Edit pinned',init:(s.pinned||[]).filter(pinInfo),max:4,word:'pinned',limit:'Four is the limit. Remove one to add another.',info:pinInfo,groups:[['Places',['inbox','tasks','habits','goals','projects','routines','lists','reviews','archive','trash','today','calendar','studio','areas']],['Life areas',(s.areas||AREAS).map(a=>'area:'+a)]],onDone:D=>setSettings({pinned:D})});}
 /* search */
 function searchIndex(){
   const out=[];const push=(type,t,sub,icon,go,n,m)=>out.push(Object.assign({type,t:t||'',sub,icon,go,n:n||''},m||{}));const cd=r=>r.createdAt?k(new Date(r.createdAt)):null;
@@ -267,27 +265,16 @@ function viewTrash(root){
   page.append(el('div',{class:'list'},list.map(t=>Row({as:'div',style:'flex-wrap:wrap'},el('span',{class:'grow',style:'min-width:150px'},el('b',{style:'font-weight:var(--fw-medium)'},trashTitle(t)),el('small',{},meta(t))),el('span',{style:'display:flex;gap:var(--s2)'},Chip('Restore',{onclick:()=>{trashRestore(t);toast(`Restored to ${t.rec.kind==='entry'?`${t.rec.hub} › ${trashWhat(t)}`:(PLACES[t.rec.kind+'s']?PLACES[t.rec.kind+'s'].n:trashWhat(t))}`);}}),Chip('Delete',{onclick:()=>askConfirm({title:'Delete for good?',body:`“${trashTitle(t)}” can’t be brought back.`,yes:'Delete for good',no:'Keep it',onYes:()=>remove(t.id,{hard:true})})}))))));
   root.append(page);
 }
-/* 5: every photo you've attached, in one place */
+/* 5: every photo you've attached, for search */
 function allPhotos(){const out=[];[...recs.values()].forEach(r=>{if(r.kind==='trashed')return;const ph=r.photos||(r.f&&r.f.photos);if(!(ph||[]).length)return;const t=r.kind==='entry'?toolOf(r.hub,r.tool):null,title=t?t.title(r):r.title||r.notes||'Untitled',what=t?t.name:(KINDN[r.kind]||'Item');ph.forEach(p=>out.push({p,r,title,what,at:r.updatedAt||0}));});return out.sort((a,b)=>b.at-a.at);}
 const openPhotoRec=r=>{if(r.kind==='entry'){const t=toolOf(r.hub,r.tool);if(t)App.go('tool',{hub:r.hub,tool:r.tool});}else openRec(r);};
-function removePhoto(r,p){const holder=r.photos?r:r.f;const before=clone(holder.photos);holder.photos=holder.photos.filter(q=>q!==p&&q.url!==p.url);put(r);toast('Photo removed',()=>{holder.photos=before;put(r);});}
-function viewPhotos(root){
-  const list=allPhotos(),page=el('div',{class:'page'});
-  page.append(pageHead('Photos',list.length?`${list.length} photo${list.length===1?'':'s'}`:null,{icon:'image'}));
-  if(!list.length){page.append(el('div',{class:'list'},emptyState('No photos yet','Photos you add anywhere, like ideas, tasks, recipes or home info, all show up here.')));root.append(page);return;}
-  const src=r=>r.kind==='idea'?'Ideas':r.kind==='task'?'Tasks':r.kind==='entry'?'Life areas':r.kind==='list'?'Lists':'Other',counts={};list.forEach(x=>{const k0=src(x.r);counts[k0]=(counts[k0]||0)+1;});const S=App.state;if(S.phSrc&&!counts[S.phSrc])S.phSrc=null;
-  if(Object.keys(counts).length>1)page.append(chipsH([['All','All',list.length],...['Ideas','Tasks','Life areas','Lists','Other'].filter(k0=>counts[k0]).map(k0=>[k0,k0,counts[k0]])],S.phSrc||'All',v=>{S.phSrc=v==='All'?null:v;App.refresh();}));
-  const groups=new Map();list.filter(x=>!S.phSrc||src(x.r)===S.phSrc).forEach((x,i)=>{const key=x.r.id;if(!groups.has(key))groups.set(key,{x,items:[]});groups.get(key).items.push(x.p);});
-  groups.forEach(({x,items})=>{page.append(el('button',{class:'sh2',style:'text-align:left;width:100%',onclick:()=>openPhotoRec(x.r)},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium);display:block'},x.title),Caption(x.what)),RowEnd('chevron')),el('div',{class:'pgrid'},items.map((p,i)=>el('button',{class:'pcell',style:`background-image:url("${p.url}")`,'aria-label':`Open photo ${i+1} of ${x.title}`,onclick:()=>photoViewer(items,i,{onRemove:at=>removePhoto(x.r,items[at])})})).map((c,i)=>{onPress(c,(mx,my)=>openMenu(mx,my,[{label:`Open ${x.title}`,icon:'arrow',onclick:()=>openPhotoRec(x.r)},{label:'View photo',icon:'image',onclick:()=>photoViewer(items,i,{onRemove:at=>removePhoto(x.r,items[at])})},{label:'Delete photo',icon:'trash',danger:true,onclick:()=>removePhoto(x.r,items[i])}]));c.addEventListener('click',e=>{if(Date.now()-(c._pressed||0)<700){e.stopPropagation();e.preventDefault();}},true);return c;})));});
-  root.append(page);
-}
 function viewArchive(root){
   const S=App.state;S.archType=S.archType||'all';S.archSort=S.archSort||'new';
   let all=[...recs.values()].filter(r=>r.archived);if(S.archType!=='all')all=all.filter(r=>r.kind===S.archType);
   all.sort((a,b)=>S.archSort==='new'?(b.archivedAt||0)-(a.archivedAt||0):(a.archivedAt||0)-(b.archivedAt||0));
   const page=el('div',{class:'page'});
   const anyArch=[...recs.values()].some(r=>r.archived);
-  page.append(pageHead('Archive',anyArch?`${all.length} item${all.length===1?'':'s'}`:null,{icon:'archive'}));
+  page.append(pageHead('Archive',anyArch?`${all.length} item${all.length===1?'':'s'}`:null,{icon:'archive',back:'Settings',to:'prefs'}));
   /* v387 · Recently deleted moved here from More */{page.append(el('div',{class:'list archtrash'},Row({style:'',onclick:()=>App.go('trash')},IconTile(null,{html:ic('trash',IC.md)}),el('span',{class:'grow'},el('b',{},'Recently deleted')),RowEnd('chevron'))));}
   if(!anyArch){page.append(el('div',{class:'list'},emptyState('Nothing archived','Finished goals, habits you’ve set down and old projects rest here.')));root.append(page);return;}
   const kinds=[...new Set([...recs.values()].filter(r=>r.archived).map(r=>r.kind))];
@@ -415,7 +402,7 @@ function importTasksSheet(){let found=null,inst;const box=el('div',{});/* v357 �
   inst=openSheet({title:'Import tasks',left:{label:'Cancel'},build:b=>{b.append(Caption('From Todoist (Export as a CSV file), TickTick (Settings › Backup), or any CSV with a title column. You see everything before it’s added.',{as:'p',style:'margin:0 var(--s1) var(--s3)'}),Button('Choose a CSV file',{variant:'secondary',full:true,icon:'plus',onclick:()=>file.click()}),file,Field({label:'Paste',control:ta,style:'margin-top:var(--s3)'}),box);}});}
 
 /* v340 · More page sections: order and visibility, from Settings › Bottom bar or the foot of More */
-const MORE_SECS=[['pinned','Pinned'],['views','Main views'],['areas','Life areas'],['plan','Organize and Review'],['saved','Archive']];
+const MORE_SECS=[['pinned','Pinned'],['views','Main views'],['areas','Life areas'],['plan','Organize and Review']];
 function moreSecs(s){const L=Array.isArray(s.moreSecs)?s.moreSecs.filter(x=>MORE_SECS.some(m=>m[0]===x.id)):[];MORE_SECS.forEach(([id])=>{if(!L.some(x=>x.id===id))L.push({id,hidden:false});});return L;}
 function toggleOrderSheet({title,items,onDone,preview=null}){let L=items.map(x=>Object.assign({},x)),inst;const draw=b=>{b.replaceChildren(...(preview?[preview(L)]:[]),el('div',{class:'list'},L.map((x,i)=>el('div',{class:'rorow'},Switch({on:!x.hidden,label:x.label,sub:x.hidden?'Hidden':null,onChange:v=>{x.hidden=!v;draw(b);}}),IconButton(`Move ${x.label} up`,{size:'sm',html:ic('chevu',IC.sm),disabled:i===0,onclick:()=>{[L[i-1],L[i]]=[L[i],L[i-1]];draw(b);}}),IconButton(`Move ${x.label} down`,{size:'sm',html:ic('chevd',IC.sm),disabled:i===L.length-1,onclick:()=>{[L[i+1],L[i]]=[L[i],L[i+1]];draw(b);}}),null))));};
   inst=openSheet({title,left:{label:'Cancel'},right:{label:'Done',onclick:()=>{inst.close();onDone(L);}},build:b=>draw(b)});}

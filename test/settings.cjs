@@ -9,7 +9,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   const go=async(v,o)=>{await p.evaluate(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(500);};
   await go('prefs');
   const hub=await p.evaluate(()=>({labels:[...document.querySelectorAll('.setbody .sectionlabel, .setbody .slabel, .setbody h2, .setbody h3')].map(n=>n.textContent.trim()),rows:[...document.querySelectorAll('.setbody > .list b')].map(n=>n.textContent.trim()),icons:[...document.querySelectorAll('.setbody > .list .li, .setbody > .list > *')].map(r=>(r.querySelector('svg')||{}).innerHTML).filter(Boolean)}));
-  ok('hub rows',JSON.stringify(hub.rows.filter(r=>r!=='Personalized foundation'))===JSON.stringify(['Today','Tasks, habits & capture','Reviews','About you','Your week & planning','Life areas','Fields, tags & statuses','Suggestions on Today','Smart','Claude','Appearance','Bottom bar & More','Accessibility & motion','Formats & start','Rewards','Calendars','Notifications','Data & help']),hub.rows);
+  ok('hub rows',JSON.stringify(hub.rows.filter(r=>r!=='Personalized foundation'))===JSON.stringify(['Today','Tasks, habits & capture','Reviews','About you','Your week & planning','Life areas','Fields, tags & statuses','Suggestions on Today','Smart','Claude','Appearance','Bottom bar & More','Accessibility & motion','Formats & start','Rewards','Calendars','Notifications','Data & help','Archive']),hub.rows);
   ok('no two hub icons alike',new Set(hub.icons).size===hub.icons.length,hub.icons.length);
   for(const id of ['fields','today','tasks','reviews','planning','areas','display','rewards','calendar','notify','data','holidays','connect']){await go('setpage',{id});const t=await p.evaluate(()=>document.querySelector('.page h1')?.textContent||'');ok('page '+id+' renders: '+t,!!t,t);}
   await go('setpage',{id:'connect'});ok('connect → Calendars',(await p.evaluate(()=>document.querySelector('.page h1').textContent)).includes('Calendars'));
@@ -66,8 +66,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('v340 four tabs float the +',!nv.inBar&&nv.float&&nv.cols===4,nv);
   await p.evaluate(()=>window.__lifeos.t.setSettings({navFour:false}));await go('today');
   nv=await p.evaluate(()=>({inBar:!!document.querySelector('#nav-in .fab'),float:!!document.querySelector('body > .fab.fabfloat')}));ok('v340 back to five puts + in the bar',nv.inBar&&!nv.float,nv);
-  await p.evaluate(()=>window.__lifeos.t.setSettings({moreSecs:[{id:'saved',hidden:false},{id:'pinned',hidden:false},{id:'views',hidden:true},{id:'areas',hidden:true},{id:'plan',hidden:false}]}));await go('more');
-  const mt=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v340 More follows your order and hides sections',mt.indexOf('Archive')>=0&&mt.indexOf('Archive')<mt.indexOf('Pinned')&&!/Life areas/.test(mt),mt.slice(0,300));
+  await p.evaluate(()=>window.__lifeos.t.setSettings({moreSecs:[{id:'saved',hidden:false},{id:'plan',hidden:false},{id:'pinned',hidden:false},{id:'views',hidden:true},{id:'areas',hidden:true}]}));await go('more');
+  const mt=await p.evaluate(()=>document.querySelector('.page').innerText);ok('v340 More follows your order and hides sections',mt.indexOf('Organize')>=0&&mt.indexOf('Organize')<mt.indexOf('Pinned')&&!/Life areas/.test(mt),mt.slice(0,300));
   await p.evaluate(()=>window.__lifeos.t.setSettings({moreSecs:null}));
   const tk=await p.evaluate(()=>{const L=window.__lifeos;const r=L.create('task',{title:'Renew passport',date:L.todayK()});return r.id;});
   await p.evaluate(id=>{try{localStorage.setItem('lifeos-recent',JSON.stringify([id]));}catch(e){}},tk);await go('search');
@@ -121,13 +121,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   {await p.evaluate(()=>{const L=window.__lifeos,tk=L.todayK();L.t.setSettings({statuses:[{id:'s1',name:'In progress',sym:'◐'}]});const base={steps:[],notes:'',photos:[],repeat:{type:'never'},priority:'normal'};L.create('task',Object.assign({},base,{title:'View me',date:tk,deadline:tk,status:'s1',area:'Home'}));});
    for(const lay of ['table','board','gallery','timeline']){await p.evaluate(l=>{window.__lifeos.App.state._vw=null;window.__lifeos.App.go('view',{src:'task',fresh:true,layout:l,group:l==='board'?'status':'none'});},lay);await p.waitForTimeout(400);
      const got=await p.evaluate(l=>({t:!!document.querySelector(l==='table'?'.vwtbl':l==='board'?'.vwboard .vwcol':l==='gallery'?'.vwgal .vwcard':'.vwtl .vwbar'),txt:document.querySelector('.vwbody').innerText}),lay);ok(`v346 ${lay} view renders`,got.t&&/View me/.test(got.txt),got.txt.slice(0,120));}
-   await p.evaluate(()=>[...document.querySelectorAll('.vwfoot button')].find(b=>/Save this view/.test(b.textContent)).click());await p.waitForTimeout(400);
-   await p.fill('#f-x-n','Due soon');await p.waitForTimeout(200);await p.evaluate(()=>[...document.querySelectorAll('.sheet .sfoot-btn')].pop().click());await p.waitForTimeout(600);
-   const vid=await p.evaluate(()=>(window.__lifeos.get.id('settings').views||[]).find(v=>v.name==='Due soon')?.id);ok('v346 view saved',!!vid,vid);
-   await p.evaluate(id=>{const T=window.__lifeos.t;const L=T.todayLayout();L.splice(0,0,{id:'v:'+id});T.setTodayLayout(L);},vid);await go('today');
-   ok('v346 a saved view can be a Today card',await p.evaluate(id=>!!document.querySelector(`[data-tk="v:${id}"]`)&&/View me/.test(document.querySelector(`[data-tk="v:${id}"]`).innerText),vid));
-   await p.evaluate(id=>{const T=window.__lifeos.t;T.setTodayLayout(T.todayLayout().filter(x=>x.id!=='v:'+id));},vid);
-   await go('more');ok('v346 More lists Views',/Views/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));}
+   ok('v404 no saving views any more',await p.evaluate(()=>!document.querySelector('.vwfoot')));}
   // v347 · row details, task sheet parts, swipe choices, rename in place
   {await p.evaluate(()=>{const L=window.__lifeos,tk=L.todayK();L.create('task',{title:'Row test',steps:[],notes:'',photos:[],repeat:{type:'never'},priority:'normal',date:tk,area:'Home'});L.t.setSettings({rowHide:['area'],sheetHide:['notes','photos']});});
    await go('tasks');const rt=await p.evaluate(()=>[...document.querySelectorAll('[data-k^="t:"]')].map(r=>r.innerText).join('|'));ok('v347 row details hide the area',/Row test/.test(rt)&&!/Home/.test(rt.split('|').find(x=>/Row test/.test(x))||''),rt.slice(0,200));
@@ -171,17 +165,13 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
    ok('v352 review drafts wins, asks your question, tells the month story',/Draft me/.test(r.wins)&&r.q&&r.story,r);
    await go('setpage',{id:'reviews'});ok('v352 reviews settings: your questions and drafts',/Your questions[\s\S]*Draft my review/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
    await p.evaluate(()=>{window.__lifeos.t.setSettings({rvQs:[]});try{localStorage.removeItem('lo-rv-draft');}catch(e){}window.__lifeos.App.state.rv=null;});}
-  // v353 · reports, trackers, dashboard
-  {await p.evaluate(()=>window.__lifeos.App.go('report',{id:'b:tasks'}));await p.waitForTimeout(500);ok('v353 a ready-made report draws a chart',await p.evaluate(()=>!!document.querySelector('.repage .dchart')));
-   await p.evaluate(()=>{window.__lifeos.App.state._rep=null;window.__lifeos.App.go('report',{fresh:true});});await p.waitForTimeout(400);
-   await p.evaluate(()=>[...document.querySelectorAll('#view .repage .chip')].find(b=>/^Bar|^Line|^Table/.test(b.textContent)).click());await p.waitForTimeout(300);await p.evaluate(()=>[...document.querySelectorAll('[role=menuitem]')].filter(b=>b.textContent.trim()==='Table').pop().click());await p.waitForTimeout(400);
-   ok('v353 a report can be a table',await p.evaluate(()=>!!document.querySelector('#view .repage .reptbl')));
-   await p.evaluate(()=>{const L=window.__lifeos;L.t.setToolOn('Health','measure',true);L.create('entry',{hub:'Health',tool:'measure',f:{t:'',what:'Water',unit:'cups',goal:8,agg:'sum',step:1,logs:[]}});});await go('trackers');
-   await p.evaluate(()=>[...document.querySelectorAll('.trcard')].find(c=>/Water/.test(c.innerText)).querySelector('button.btn,button:last-child').click());await p.waitForTimeout(400);
-   ok('v353 tracker + adds to today',/1 of 8 cups today/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
-   await go('mydash');ok('v353 dashboard shows tiles',await p.evaluate(()=>document.querySelectorAll('.dashgrid > *').length>=2));
+  // v404 · reports, trackers and the dashboard are gone; Archive lives in Settings
+  {
    await p.evaluate(()=>{window.__lifeos.App.state._vw=null;window.__lifeos.App.go('view',{src:'task',fresh:true,layout:'list'});});await p.waitForTimeout(400);await p.evaluate(()=>[...document.querySelectorAll('#view .vwlay')].find(b=>/Table/.test(b.textContent)).click());await p.waitForTimeout(400);ok('v353 switching layout on a new view sticks',await p.evaluate(()=>!!document.querySelector('#view .vwtbl')));
-   await go('more');ok('v353 More lists Reports and Trackers',/Reports[\s\S]*Trackers/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));}
+   await go('more');ok('v404 More has only what is left',!/Reports|Trackers|dashboard|Archive|Views|Photos/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
+   for(const v of ['reports','report','trackers','mydash','views','photos']){await go(v);ok('v404 an old '+v+' link lands safely',await p.evaluate(()=>!!document.querySelector('#view .page')));}
+   await go('prefs');await p.evaluate(()=>document.querySelector('.setarch').click());await p.waitForTimeout(500);ok('v404 Settings opens Archive, with Recently deleted inside',await p.evaluate(()=>document.querySelector('.page h1').textContent.includes('Archive')&&!!document.querySelector('.archtrash')&&/Settings/.test(document.querySelector('#view .back').textContent)));
+   await go('prefs');await p.fill('#f-set-q','recently del');await p.waitForTimeout(300);await p.evaluate(()=>[...document.querySelectorAll('.setbody .li, .page .li')].find(r=>/^Recently deleted/.test(r.textContent.trim())).click());await p.waitForTimeout(500);ok('v404 Settings search finds Recently deleted',await p.evaluate(()=>/Recently deleted/.test(document.querySelector('.page h1').textContent)));}
   // v354 · goals overview, year at a glance, ask your data
   {await p.evaluate(()=>{const L=window.__lifeos,dl=new Date().getFullYear()+'-12-15';L.create('goal',{title:'Glance goal',steps:[],deadline:dl,area:'Health'});const tk=L.todayK();L.create('entry',{hub:'Health',tool:'workouts',f:{what:'Run',min:30,date:tk}});});
    await go('goalsboard');ok('v354 goals overview lists goals',/Glance goal/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));

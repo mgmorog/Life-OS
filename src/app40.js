@@ -1,7 +1,7 @@
 /* ---------- v369 · the app-wide round: 36 kept ideas ----------
    Today: check-ins fold to a line, triage what carried over, counted habits, tomorrow after shutdown, drag onto a day.
    Capture: tap a chip to fix it, @list and #area. Motion: undo ring, calm settle, ripple, placeholders, half sheets.
-   Pages: life areas as circles, recently opened, list rings, trackers in place, Done by area, budget circles,
+   Pages: life areas as circles, recently opened, list rings, Done by area, budget circles,
    one check-in, shopping and cook modes, chore sprint, session times, pause and color an area, three numbers,
    Sunday plan, time to next, year dots, repeat last week, search, focus sounds, setup in five questions. */
 SET_INDEX.push(['Set up in five questions','data'],['Pause an area','areas'],['Area colors','areas'],['Focus sounds','tasks']);
@@ -85,11 +85,6 @@ function recentCircles(){let ids=[];try{ids=readRecent();}catch(e){}const KI={ta
 
 /* ---------- Lists: a ring for how far along ---------- */
 function listRing(l){const it=l.items||[];if(!it.length)return null;const d=it.filter(i=>i.d).length;return Progress(d/it.length,{kind:'ring',size:'sm',label:'',cls:'lring','aria-label':`${d} of ${it.length} checked`});}
-
-/* ---------- Trackers: log in place ---------- */
-function trInline(x){const sum=trAgg(x)==='sum',st=+x.f.step||1;if(sum){const tk=todayK(),mine=(x.f.logs||[]).filter(l=>l.date===tk);return el('span',{class:'trstep'},!mine.length?null:el('button',{'aria-label':'Take one off',onclick:()=>{const L=(x.f.logs||[]).slice();for(let i=L.length-1;i>=0;i--)if(L[i].date===tk){L.splice(i,1);break;}x.f.logs=L;put(x);buzz(6);App.refresh();}},'−'),el('b',{class:'tnum'},String(trToday(x)??0)),el('button',{'aria-label':`Add ${st}`,onclick:()=>trAdd(x,st)},'+'));}
-  const last=trLast(x),v=last?+last.v:null;if(v==null)return Button('Log',{variant:'secondary',size:'sm',onclick:()=>{try{mxLog(x);}catch(e){}}});const set=n=>{const tk=todayK();x.f.logs=[...(x.f.logs||[]).filter(l=>l.date!==tk),{date:tk,v:Math.round(n*100)/100}];put(x);buzz(6);App.refresh();};
-  return el('span',{class:'trstep'},el('button',{'aria-label':'Lower',disabled:v==null||null,onclick:()=>set(v-st)},'−'),el('button',{class:'trv tnum',onclick:()=>{try{mxLog(x);}catch(e){}}},v==null?'Log':String(Math.round(v*10)/10)),el('button',{'aria-label':'Raise',disabled:v==null||null,onclick:()=>set(v+st)},'+'));}
 
 /* ---------- Done, by life area ---------- */
 function doneByArea(page,items){const by=new Map();items.forEach(x=>{const a=x.area||'No area';if(!by.has(a))by.set(a,[]);by.get(a).push(x);});[...by.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([a,l])=>{page.append(lblRow(a,String(l.length)),el('div',{class:'list'},l.slice(0,40).map(x=>Row({onclick:x.go,cls:'rwdone'},el('span',{class:'tickp on','aria-hidden':'true',html:ic('check',IC.xs)}),el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},x.title),el('small',{},[x.type,relDay(x.d)].filter(Boolean).join(' · ')))))),l.length>40?Caption(`${l.length-40} more`,{as:'p',style:'padding:var(--s2) var(--s1)'}):null);});}

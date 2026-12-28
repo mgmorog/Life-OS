@@ -36,7 +36,6 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   // 10 · spending
   ok('10 budgets in one place',await ev(async()=>{const L=window.__lifeos;L.t.setSettings({budgets:{'Dining out':250}});L.App.go('tool',{hub:'Finances',tool:'spending'});await new Promise(r=>setTimeout(r,600));const t=document.querySelector('#view').innerText;return /Budgets/.test(t)&&!/Plan by category/.test(t);}));
   // 11,12,13 · trackers, areas, year
-  await go('trackers');ok('11 trackers say Log until there’s a value',await ev(()=>[...document.querySelectorAll('.trcard button')].some(b=>b.textContent==='Log')&&!document.querySelector('.trcard .trstep button:disabled')));
   await go('areas');ok('12 area cards fit on one line',await ev(()=>[...document.querySelectorAll('.acell .actx small')].every(s=>s.scrollWidth<=s.clientWidth+1)));
   await go('year');ok('13 month letters on the year dots',await ev(()=>document.querySelectorAll('.ydmon span').length===12));
   // 23,39 · counts

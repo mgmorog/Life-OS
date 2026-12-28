@@ -71,8 +71,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('20 Read a receipt in the Inbox menu',await ev(()=>typeof window.__lifeos.x.sm2==='object'));
   await ev(()=>{window.__lifeos.App.state.revTab='trends';});await go('reviews');t=await txt();
   ok('26 sleep card in Trends',/After 7 or more hours of sleep/.test(t));ok('30 slip card in Trends',/Home tasks slip most/.test(t));
-  await ev(()=>{try{localStorage.removeItem('lo-rv-draft');}catch(e){}window.__lifeos.App.state.rv=null;window.__lifeos.App.state.revTab='week';});await go('review');
-  ok('29 review starts as a draft',await ev(()=>{const w=document.getElementById('f-rv-wins');return !!w&&w.value.length>0;})||/Write it with Claude/.test(await txt()));
+  await ev(()=>{try{localStorage.removeItem('lo-rv-draft');}catch(e){}window.__lifeos.App.state.rv=null;window.__lifeos.App.state.revTab='week';});await go('review');await ev(()=>{window.__lifeos.App.state.rv.s='ask';window.__lifeos.App.render();});await p.waitForTimeout(300);await ev(()=>[...document.querySelectorAll('.rvlinks button')].find(x=>/Redraft/.test(x.textContent)).click());await p.waitForTimeout(400);
+  ok('29 review starts as a draft',await ev(()=>{const w=document.getElementById('f-rv-wins2');return !!w&&w.value.length>0;})||/Write it with Claude/.test(await txt()));
   ok('29 Write it with Claude button',/Write it with Claude/.test(await txt()));
   ok('no page errors',!errs.length,errs.slice(0,3));
   await b.close();process.exit(fails?1:0);})();

@@ -229,16 +229,6 @@ function rwReviewsSection(page){if(!rwOn())return;const r=rwRec();
     if(rows.length||hs.length)page.append(SectionLabel('Personal bests'),el('div',{class:'list'},...rows,...hs));}}
 const rwBadgeDot=()=>{if(!rwOn('rwBadges'))return false;const r=get.id('rewards');return !!r&&RW_BADGES.some(b=>(r.badges||{})[b[0]]&&!(r.seen||{})[b[0]]);};
 
-/* ---------- Sunday score: the opening card of the weekly review ---------- */
-function rwScoreCard(a,b,stats){if(!rwOn('rwScore')||!stats.planned)return null;const pc=Math.round(Math.min(1,stats.done/stats.planned)*100);
-  const days=[...Array(7)].map((_,i)=>{const d=addK(a,i);if(d>todayK())return[d,0];const it=dayItems(d);let n=0;[...it.timed,...it.anytime].forEach(e=>{if(['task','step','habit','routine'].includes(e.kind)&&e.done)n++;});return[d,n];});
-  const mx=Math.max(1,...days.map(x=>x[1])),bi=days.reduce((bi,x,i)=>x[1]>days[bi][1]?i:bi,0);
-  const list=get.all('review').filter(r=>(r.period||'week')==='week'),ws=new Set(list.map(r=>r.week));let run=0,w=addK(a,-7);while(ws.has(w)){run++;w=addK(w,-7);}
-  const word=pc>=85?'A strong week':pc>=60?'A solid week':pc>=35?'A mixed week':'A light week';
-  return Card({cls:'rwscore'},el('div',{class:'rwsh'},el('div',{},el('span',{class:'lbl'},`Week of ${mdS(fromK(a))}`),el('div',{class:'serif rwsw'},word)),el('div',{class:'rwsn'},el('span',{class:'serif tnum','data-count':String(pc)},`${pc}%`),el('small',{},'of your plan, done'))),
-    el('div',{class:'rwbars','aria-hidden':'true'},days.map(([d,n],i)=>el('div',{class:i===bi&&days[bi][1]?'best':''},el('i',{style:`height:${Math.max(4,Math.round(n/mx*100))}%`}),el('span',{},i===bi&&days[bi][1]?'Best':DOW[fromK(d).getDay()].slice(0,1))))),
-    el('small',{class:'rwsx'},[`${stats.done} done`,days[bi][1]?`${DOW[fromK(days[bi][0]).getDay()]} was your best day`:null,run?`${run+1} reviews in a row`:null].filter(Boolean).join(' · ')));}
-
 /* ---------- Year in review as a story ---------- */
 function rwYearStory(y){const H=yirHighlights(y),r=rwRec(),a=`${y}-01-01`,b=`${y}-12-31`,cards=[];
   if(H.tasks)cards.push([H.tasks,'tasks done']);

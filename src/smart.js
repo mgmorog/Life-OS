@@ -219,7 +219,7 @@ async function smHelpStart(t){let inst;const draw=(b,L)=>{if(!L){smBusy(b,'Break
   const L=((j&&j.steps)||[]).filter(x=>x&&x.t).slice(0,6).map(x=>({t:String(x.t).slice(0,120),min:Math.max(5,Math.min(240,+x.min||15)),on:true}));if(!L.length){inst.close();return;}draw(inst.body,L);}
 
 /* ---------- 16 · every goal has a next step (Studio) ---------- */
-function smGoalStepCard(P){try{const a=P.slots[0].id,b=P.slots[P.slots.length-1].id;const G=get.all('goal').filter(g=>!g.finished&&!g.paused&&!g.archived).filter(g=>{const L=linkedOf(g);const inWk=d=>d&&d>=a&&d<=b;if((g.steps||[]).some(st=>!st.d&&inWk(st.date)))return false;if(L.tasks.some(t=>inWk(t.date)&&isOpenTask(t)))return false;if(L.habits.some(h=>!h.paused))return false;return true;});
+function smGoalStepCard(P){try{const a=P.slots[0].id,b=P.slots[P.slots.length-1].id;const G=get.all('goal').filter(g=>!g.finished&&!g.paused&&!g.archived&&!rvResting(g)).filter(g=>{const L=linkedOf(g);const inWk=d=>d&&d>=a&&d<=b;if((g.steps||[]).some(st=>!st.d&&inWk(st.date)))return false;if(L.tasks.some(t=>inWk(t.date)&&isOpenTask(t)))return false;if(L.habits.some(h=>!h.paused))return false;return true;});
   if(!G.length)return null;return el('div',{class:'stghost smgoal'},el('span',{class:'grow'},el('b',{},G.length===1?`${G[0].title} has nothing this week`:`${G.length} goals have nothing this week`),el('small',{},'One small step keeps a goal moving')),Button('Add a step',{variant:'link',size:'sm',onclick:()=>smGoalStepSheet(G,P)}));}catch(e){return null;}}
 function smGoalStepSheet(G,P){let inst;const days=P.slots.map(x=>x.id).filter(d=>d>=todayK());if(!days.length)days.push(todayK());
   /* v363 · each goal's next milestone with a suggested day (the lightest one left), one tap to place */

@@ -85,8 +85,8 @@ const SHOTS=process.env.SHOTS||'';
   ok('9 the empty Inbox shows the garden',await ev(()=>!!document.querySelector('.rwgarden svg')));
 
   // 10 · Sunday score in the weekly review
-  await go('review');await shot('review');
-  const s10=await ev(()=>({card:!!document.querySelector('.rwscore'),pc:(document.querySelector('.rwsn .serif')||{}).textContent}));
+  await ev(()=>{L.App.state.rvNums=true;});await go('review');await shot('review');
+  const s10=await ev(()=>({card:!!document.querySelector('.rvnums'),pc:([...document.querySelectorAll('.rvnums .li')].find(x=>/Of your plan/.test(x.textContent))||{textContent:'none'}).textContent}));
   ok('10 the weekly review opens with your score',s10.card&&/%$/.test(s10.pc||''),s10);
 
   // 11 · Plan tomorrow forecast

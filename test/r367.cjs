@@ -46,7 +46,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await go('setpage',{id:'planning'});const pt=await txt();['Meeting limit','Weekly anchors','Protected time','Away days','Where you usually work'].forEach(s=>ok('Your week: '+s,pt.includes(s),s));
   await go('prefs');ok('About you in Settings hub',(await txt()).includes('About you'));
   // Weekly review more/less
-  await go('review',{per:'week'});await p.waitForTimeout(300);
+  await go('review');await ev(()=>{window.__lifeos.App.state.rv.s='mol';window.__lifeos.App.render();});await p.waitForTimeout(300);
   ok('26 more of / less of in the weekly review',await X(()=>!!document.querySelector('#f-rv-more')&&!!document.querySelector('#f-rv-less')));
   ok('28 decisions look-back row',await X(()=>{const L=window.__lifeos,tk=L.todayK(),out=[];L.create('decision',{title:'Take the new role',chose:'Yes',lookBack:tk});L.x.tr.rows(tk,t=>out.push(t));return out.some(t=>/Look back: Take the new role/.test(t));}));
   await go('today');ok('Today renders',/\S/.test(await txt()));

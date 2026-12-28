@@ -140,8 +140,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   /* Studio asks three career questions in quarter view; the Sunday check-in gets a career line */
   await ev(()=>{const L=window.__lifeos;L.App.state.studio=null;L.t.setSettings({defView:Object.assign({},L.get.settings().defView||{},{studio:'quarter'})});});await go('studio');
   ok('Studio quarter view has the career check-in',/What did I prove\?/.test(await view())&&/One move this quarter/.test(await view()),(await view()).slice(0,300));
-  await ev(()=>window.__lifeos.x.a40.sundayPlan());await p.waitForTimeout(700);
-  ok('the Sunday check-in has a career line',await ev(()=>{const s=[...document.querySelectorAll('.sheet.on')].pop();return !!s&&/Career: \d+ win/.test(s.innerText);}));
+  await ev(()=>{const L=window.__lifeos;L.App.state.rvNums=true;L.App.go('review');});await p.waitForTimeout(700);
+  ok('the weekly review’s numbers have a career line',await ev(()=>{const s=document.querySelector('.rvnums');return !!s&&/Career: /.test(s.innerText);}),await ev(()=>document.querySelector('.page').innerText.slice(0,900)));
   await closeAll();
   /* example data fills Career without errors */
   await ev(()=>{const L=window.__lifeos;L.loadDemo&&L.loadDemo();});await p.waitForTimeout(900);await go('area',{name:'Career'});

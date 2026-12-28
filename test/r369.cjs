@@ -58,7 +58,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   // 29 · session slots
   ok('29 plan a session offers free times',await ev(()=>{const L=window.__lifeos,h=L.get.all('habit').find(x=>/Workout/.test(x.title))||L.get.all('habit')[0];const s=L.x.a40.sessionSlots(h);return s.length>=1&&s[0].t>=420;}));
   // 33,36 · Studio
-  ok('33 Sunday plan walks three steps',await ev(async()=>{const L=window.__lifeos;L.x.a40.sundayPlan();await new Promise(r=>setTimeout(r,400));const s=()=>document.querySelector('.sheet.on');const a=/Look back/.test(s().innerText);const nx=()=>[...s().querySelectorAll('button')].find(x=>x.textContent==='Next'||x.textContent==='Finish');nx().click();await new Promise(r=>setTimeout(r,200));const b2=/focus/.test(s().innerText);nx().click();await new Promise(r=>setTimeout(r,200));const c=/Place what needs a day/.test(s().innerText);nx().click();await new Promise(r=>setTimeout(r,300));return a&&b2&&c&&!!L.get.settings().sundayPlan;}));
+  await ev(()=>window.__lifeos.x.a40.sundayPlan());await p.waitForTimeout(600);ok('33 planning the week opens the review at Choose',await ev(()=>{const f=document.querySelector('.rvf');return !!f&&f.querySelector('.rvph .on').textContent==='Choose';}));
   // 34 · time to next
   ok('34 time to the next thing',await ev(()=>{const L=window.__lifeos,tk=L.todayK(),d=new Date();const m=d.getHours()*60+d.getMinutes();if(m>1380)return true;L.create('block',{title:'Soon thing',date:tk,start:m+25,dur:30,repeat:{type:'never'}});return /min to Soon thing|to Soon thing/.test(L.x.a40.nextUpLabel())||L.x.a40.nextUpLabel();}));
   // 35 · year dots

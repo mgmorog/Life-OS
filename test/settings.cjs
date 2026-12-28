@@ -161,7 +161,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
    await p.evaluate(()=>window.__lifeos.t.setSettings({shorthand:[]}));}
   // v352 · review draft, your questions, month story
   {await p.evaluate(()=>{const L=window.__lifeos,tk=L.todayK();const t=L.create('task',{title:'Draft me',steps:[],notes:'',photos:[],repeat:{type:'never'},priority:'high',date:tk});t.doneDates={[tk]:Date.now()};L.put(t);L.t.setSettings({rvQs:[{id:'q1',q:'What gave you energy?',per:[]}]});try{localStorage.removeItem('lo-rv-draft');}catch(e){}L.App.state.rv=null;L.App.go('review',{period:'month'});});await p.waitForTimeout(700);
-   const r=await p.evaluate(()=>({wins:document.querySelector('#f-rv-wins')?.value||'',q:!!document.querySelector('#f-rvq-q1'),story:/Month story/.test(document.querySelector('.page').innerText)}));
+   const st0=await p.evaluate(()=>/Month story/.test(document.querySelector('.page').innerText));await p.evaluate(()=>{window.__lifeos.App.state.rv.s='ask';window.__lifeos.App.render();});await p.waitForTimeout(300);const q0=await p.evaluate(()=>/What gave you energy/.test(document.querySelector('.rvh').textContent));await p.evaluate(()=>[...document.querySelectorAll('.rvlinks button')].find(x=>/Redraft/.test(x.textContent)).click());await p.waitForTimeout(400);
+   const r=await p.evaluate(([q,story])=>({wins:document.querySelector('#f-rv-wins2')?.value||'',q,story}),[q0,st0]);
    ok('v352 review drafts wins, asks your question, tells the month story',/Draft me/.test(r.wins)&&r.q&&r.story,r);
    await go('setpage',{id:'reviews'});ok('v352 reviews settings: your questions and drafts',/Your questions[\s\S]*Draft my review/.test(await p.evaluate(()=>document.querySelector('.page').innerText)));
    await p.evaluate(()=>{window.__lifeos.t.setSettings({rvQs:[]});try{localStorage.removeItem('lo-rv-draft');}catch(e){}window.__lifeos.App.state.rv=null;});}

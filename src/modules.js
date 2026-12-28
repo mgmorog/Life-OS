@@ -13,8 +13,22 @@ function habitStreak(h){
 }
 function celebrateStreak(h,dk){if(!habitDone(h,dk)||celebOf(get.settings()).habit==='off')return;const s=habitStreak(h);if(!CELEB.includes(s.n)||(h.celebrated||{})[s.n])return;h.celebrated=Object.assign({},h.celebrated,{[s.n]:todayK()});put(h,{silent:true});setTimeout(()=>{const inst=openSheet({title:'',build:b=>b.append(el('div',{class:'celebrate'},el('div',{class:'num'},String(s.n)),el('h2',{class:'serif',style:'font-size:var(--fs-xl)'},`${s.n} ${s.unit}s of ${h.title}`),el('p',{class:'muted'},'That rhythm is yours now.'),Button('Keep going',{variant:'primary',onclick:()=>inst.close()})))});},640);}
 function habitMeta(h,dk){const base=habitMeta0(h,dk),af=h.after&&get.id(h.after);return af&&!af.archived?[base,`after ${af.title}`].filter(Boolean).join(' · '):base;}
-function habitMeta0(h,dk){const v=h.logs&&h.logs[dk];if(h.track==='count')return `${typeof v==='number'?v:v?h.goalN:0} of ${h.goalN} ${h.unit||''}`.trim();if(h.track==='time')return `${typeof v==='number'?v:v?h.goalN:0} of ${h.goalN} min`;return (h.days&&h.days.length)?'Habit':`Habit · ${habitWeek(h,dk)} of ${h.target} this week`;}
+function habitMeta0(h,dk){const v=h.logs&&h.logs[dk];if(h.track==='count')return `${typeof v==='number'?v:v?h.goalN:0} of ${h.goalN} ${h.unit||''}`.trim();if(h.track==='time')return `${typeof v==='number'?v:v?h.goalN:0} of ${h.goalN} min`;return (h.days&&h.days.length)?'Habit':`Habit · ${weekOf(habitWeek(h,dk),h.target||1)}`;}
 const TOD=[['anytime','Anytime'],['morning','Morning'],['afternoon','Afternoon'],['evening','Evening'],['set','At a set time']];
+/* v407 · versions: what a habit or goal grows into. nowV is the version you're on (once you've moved up), nextV the next one, idealV where it ends up, versions the ones you've finished */
+function growFields(D,{open=false}={}){const box=el('div',{class:'growf'});
+  const draw=()=>box.replaceChildren(SectionLabel('Where it’s going'),...[D.nowV?fieldNotes('f-nowv','Now','The version you’re on',D.nowV,v=>D.nowV=v):null,fieldNotes('f-nextv','Next version','A small step up, for when this feels easy',D.nextV,v=>D.nextV=v),fieldNotes('f-idealv','Ideal version','Where you’d love this to end up',D.idealV,v=>D.idealV=v)].filter(Boolean));
+  if(open||D.nextV||D.idealV)draw();else box.append(Button('+ Next and ideal version',{variant:'link',size:'sm',onclick:()=>{draw();if(!isTouch())$('#f-nextv',box).focus({preventScroll:true});}}));return box;}
+const growTrim=D=>{['nowV','nextV','idealV'].forEach(x=>{if(D[x]!==undefined)D[x]=String(D[x]||'').trim();});};
+const growNow=r=>r.nowV||(r.kind==='habit'?habitSched(r):goalTrackText(r));
+/* four weeks at 80% or better means it's ready */
+function growReady(h){if(!h.nextV||h.kind!=='habit'||h.paused||h.everyN)return null;const tk=todayK(),st=h.versionAt||h.startDate||k(new Date(h.createdAt||Date.now()));if(daysBetween(st,tk)<28)return null;const want=(habitWeekly(h)?(+h.target||1):(h.days||[]).length||7)*4;let got=0;for(let i=0;i<28;i++)if(habitDone(h,addK(tk,-i)))got++;const p=Math.min(1,got/want);return p>=.8?Math.round(p*100):null;}
+function levelUpSheet(r){let after='',inst;const was={nowV:r.nowV,nextV:r.nextV,versions:r.versions,versionAt:r.versionAt};
+  inst=openSheet({title:'Move up a version',left:{label:'Cancel'},right:{label:'Move up',onclick:()=>{r.versions=[...(r.versions||[]),{d:todayK(),t:growNow(r)}].slice(-40);r.nowV=r.nextV;r.nextV=after.trim();r.versionAt=todayK();put(r);inst.close();toast('Moved up. Nice work.',()=>{Object.assign(r,was);put(r);});if(r.kind==='habit')setTimeout(()=>habitSheet(r),420);}},build:b=>b.append(el('div',{class:'growup'},el('small',{},'From'),el('p',{},growNow(r)),el('small',{},'To'),el('p',{class:'to'},r.nextV)),fieldNotes('f-afterv','What comes after that?','Optional. You can add it later',after,v=>after=v),r.kind==='habit'?Caption('Next you can change how often, if the new version needs it.',{as:'p',style:'margin:var(--s2) var(--s1) 0'}):'')});return inst;}
+function growCard(r,edit){if(r.finished)return[];const past=(r.versions||[]).slice().reverse(),ready=growReady(r);
+  if(!r.nextV&&!r.idealV&&!past.length)return[el('button',{class:'glinkl',onclick:edit},el('span',{style:'display:grid',html:ic('plus',IC.sm)}),'Add a next version')];
+  const row=(l,t,cls)=>t?el('button',{class:'grow3 gv-'+cls,onclick:edit},el('i',{}),el('span',{class:'grow'},el('small',{},l),el('span',{},t))):null;
+  return[el('div',{class:'lbl dlhead'},'Where it’s going'),Card({as:'div',cls:'growc'},...past.slice(0,3).reverse().map(v=>row(fmtMD(v.d),v.t,'was')),row('Now',growNow(r),'now'),row('Next',r.nextV,'next'),row('Ideal',r.idealV,'ideal'),ready?Caption(`${ready}% over four weeks. You’re ready when you are.`,{as:'p',cls:'growr'}):null,r.nextV?Button('Move up to the next version',{variant:ready?'primary':'secondary',full:true,onclick:()=>levelUpSheet(r)}):null)];}
 function habitSheet(rec,seed={}){
   const isEdit=!!rec,after=seed.after;
   const D=isEdit?clone(rec):Object.assign({title:'',notes:'',target:get.settings().defaultHabitTarget||3,dur:30,days:[],tod:'anytime',setTime:null,startDate:todayK(),track:'check',goalN:8,unit:'',area:null,color:defCol(),icon:null,logs:{},sessions:{},part:null,reminder:null,remUnit:'minute',photos:[]},seed);delete D.after;
@@ -43,12 +57,12 @@ function habitSheet(rec,seed={}){
       track.append(Caption(D.track==='check'?'On Today: a circle you tick.':D.track==='count'?`On Today: 0 of ${D.goalN}${D.unit?' '+D.unit:''}, with a +1 button.`:`On Today: 0 of ${D.goalN} min, with a Log button.`,{as:'p',style:'margin:var(--s2) var(--s1) 0'}));
       ctx.partRow(det,D,{types:['goal']});ctx.areaRow(det,D);ctx.lookRows(det,D,{word:'habit'});};
     render();
-     {const cfe=cfEditor(D,'habit');if(cfe)body.append(cfe);}
+     body.append(growFields(D,{open:isEdit}));{const cfe=cfEditor(D,'habit');if(cfe)body.append(cfe);}
      if(isEdit){const lb=linksBlock(rec,{onChange:()=>{inst.close();habitSheet(get.id(rec.id));}});if(lb)body.append(lb);}
     if((D.photos||[]).length)body.append(SectionLabel('Attached'),photosEditor(D));
     if(isEdit)body.append(el('button',{class:'delete',onclick:()=>archiveFlow(rec,i)},'Archive habit'));else focusIfKeyboard(T.input);
   }});
-  function commit(){D.title=D.title.trim();if(D.howOften!=='every')D.everyN=null;if(D.howOften==='every')D.target=7;if(D.howOften==='days')D.target=D.days.length;if(D.track==='time')D.dur=D.goalN;if(isEdit){Object.assign(rec,D);put(rec);toast('Saved');}else{const r=create('habit',D);toast('Habit added',null,'Undo',{open:dest('habits')});after&&after(r);}}
+  function commit(){D.title=D.title.trim();growTrim(D);if(D.howOften!=='every')D.everyN=null;if(D.howOften==='every')D.target=7;if(D.howOften==='days')D.target=D.days.length;if(D.track==='time')D.dur=D.goalN;if(isEdit){Object.assign(rec,D);put(rec);toast('Saved');}else{const r=create('habit',D);toast('Habit added',null,'Undo',{open:dest('habits')});after&&after(r);}}
   return inst;
 }
 function logHabit(h,dk,delta,{set}={}){h.logs=h.logs||{};const cur=typeof h.logs[dk]==='number'?h.logs[dk]:h.logs[dk]?h.goalN:0;const v=set!=null?set:Math.max(0,cur+delta);if(v)h.logs[dk]=v;else delete h.logs[dk];if(h.skips)delete h.skips[dk];put(h,{silent:true});syncHabitGoals(h);celebrateStreak(h,dk);App.refresh();}
@@ -98,12 +112,12 @@ function goalSheet(rec,opts={}){
       ctx.areaRow(det,D);
       if(!isEdit){const hs=get.all('habit').filter(h=>!h.part),cur=D._habit&&get.id(D._habit);if(hs.length)det.append(ctx.row('sup','habit','Supported by',null,{expand:false,tap:()=>pickOne('Supported by',[['','Nothing'],...hs.map(h=>[h.id,h.title])],D._habit||'',v=>{D._habit=v||null;render();}),trailing:el('span',{class:cur?'on':''},cur?cur.title:'A habit')}));}};
     render();
-     {const cfe=cfEditor(D,'goal');if(cfe)body.append(cfe);}
+     body.append(growFields(D,{open:isEdit}));{const cfe=cfEditor(D,'goal');if(cfe)body.append(cfe);}
      body.append(iconCoverBlock(D));
      if(isEdit){const lb=linksBlock(rec,{onChange:()=>{inst.close();goalSheet(get.id(rec.id));}});if(lb)body.append(lb);}
     if((D.photos||[]).length)body.append(SectionLabel('Attached'),photosEditor(D));
     if(isEdit)body.append(el('button',{class:'delete',onclick:()=>archiveFlow(rec,i)},'Archive goal'));else focusIfKeyboard(T.input);}});
-  function commit(){D.title=D.title.trim();D.steps=(D.steps||[]).filter(s=>s.t.trim());if(isEdit){Object.assign(rec,D);put(rec);toast('Saved');}else{const hb=D._habit;delete D._habit;const r=create('goal',D);if(hb){const h=get.id(hb);if(h){h.part=r.id;put(h,{silent:true});}}toast('Goal added',null,'Undo',{open:dest('plan',{id:r.id})});opts.after&&opts.after(r);}}
+  function commit(){D.title=D.title.trim();growTrim(D);D.steps=(D.steps||[]).filter(s=>s.t.trim());if(isEdit){Object.assign(rec,D);put(rec);toast('Saved');}else{const hb=D._habit;delete D._habit;const r=create('goal',D);if(hb){const h=get.id(hb);if(h){h.part=r.id;put(h,{silent:true});}}toast('Goal added',null,'Undo',{open:dest('plan',{id:r.id})});opts.after&&opts.after(r);}}
   return inst;
 }
 function goalRecap(g){const L=linkedOf(g),st=(g.steps||[]).filter(x=>x.d).length,td=L.tasks.filter(taskDone).length,bits=[g.createdAt?`${span(Date.now()-g.createdAt)} in the making`:'',st?`${st} milestone${st>1?'s':''}`:'',td?`${td} task${td>1?'s':''} done`:'',g.track==='number'&&(g.numLog||[]).length?`${g.numLog.length} check-in${g.numLog.length>1?'s':''}`:''].filter(Boolean);return bits.length?bits.join(' · '):'';}

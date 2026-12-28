@@ -282,9 +282,10 @@ function dayCard(dk){
   if(t3)wireRingDrop(todo,dk);
   todo.dataset.tk='tasks';out.push(todo);
   /* Habits */
-  const loose=isToday?get.all('habit').filter(h=>(h.target||0)>habitWeek(h,dk)-(habitDone(h,dk)?1:0)&&!(h.sessions||{})[dk]&&!occursHabit(h,dk)&&!(h.days&&h.days.length)):[];
+  const loose=isToday?get.all('habit').filter(h=>((h.target||0)>habitWeek(h,dk)||habitDone(h,dk))&&!(h.sessions||{})[dk]&&!occursHabit(h,dk)&&!(h.days&&h.days.length)):[];
   const habE=[...habAny,...habTimed];
-  if(habE.length||loose.length){
+  /* v407 · goal already met this week: still one tap away, never counted as left to do */const extraH=isToday?get.all('habit').filter(h=>!h.paused&&habitWeekly(h)&&!h.everyN&&habitDue(h,dk)&&habitWeek(h,dk)>=(h.target||1)&&!habitDone(h,dk)&&!(h.sessions||{})[dk]&&!(h.skips||{})[dk]):[];
+  if(habE.length||loose.length||extraH.length){
     /* one feed: habits are a quiet row of rings inside the same card */
     const hcard=el('section',{class:'card fcard'+fu,'data-tk':'habits'},el('div',{class:'bl'},el('span',{class:'lbl'},'Habits'),Button('All habits',{variant:'link',size:'sm',onclick:()=>App.go('habits')})));
     const l=el('div',{class:'fhabs'});
@@ -296,7 +297,7 @@ function dayCard(dk){
     /* v363 · done habits stay in the grid, faded, so progress is visible */(openH.length?[...openH,...doneH]:[]).forEach(({e})=>l.append(habDot(e,dk)));
     /* everything done: a quiet row of ticked circles and an "All done today" note */
     if(!openH.length&&doneH.length&&!hOpen){const bl=hcard.querySelector('.bl');bl.insertBefore(el('span',{class:'small muted habnote'},'All done today'),bl.lastChild);l.classList.add('alldone');doneH.forEach(({e})=>l.append(el('span',{class:'hdmini','aria-label':`${e.title}, done`,title:e.title,html:ic('check',IC.xs)})));}
-    hcard.append(l);if(doneH.length&&openH.length){const bl=hcard.querySelector('.bl');bl.insertBefore(el('span',{class:'small muted habnote'},`${doneH.length} of ${items.length} done`),bl.lastChild);}out.push(hcard);
+    if(items.length)hcard.append(l);if(extraH.length)hcard.append(el('div',{class:'hextra'},el('span',{class:'small muted'},'Goal met. Doing more?'),extraH.map(h=>Chip('+ '+h.title,{onclick:()=>{buzz(6);if(h.track==='time'){logTimeSheet(h,dk);return;}if(h.link&&h.link.log){wkHabitToggle(h,dk);App.refresh();}else logHabit(h,dk,0,{set:1});toast(`${h.title} · ${habitWeek(h,dk)} this week, goal ${h.target||1}`,()=>{const x=get.id(h.id);if(x&&x.logs){delete x.logs[dk];put(x);}});}}))));if(doneH.length&&openH.length){const bl=hcard.querySelector('.bl');bl.insertBefore(el('span',{class:'small muted habnote'},`${doneH.length} of ${items.length} done`),bl.lastChild);}out.push(hcard);
   }
   /* Coming up, with the full day inline */
   const sched=timed;

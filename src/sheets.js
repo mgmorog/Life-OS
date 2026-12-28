@@ -332,7 +332,7 @@ function blockSheet(rec,seed={}){
         {const tzN=(CAL_TZ.find(x=>x[0]===(D.tz||''))||[0,D.tz])[1];when.append(ctx.row('tz','globe','Time zone',D.tz?tzN:'This phone',{valOn:!!D.tz}));if(ctx.open==='tz'){const sel=el('select',{class:'tzsel','aria-label':'Time zone',onchange:e=>{D.tz=e.target.value||undefined;ctx.open=null;render();}},CAL_TZ.map(([v,l])=>el('option',{value:v,selected:(D.tz||'')===v},l)));when.append(ctx.panel('tz','wide',sel,D.tz?Caption(tzLine(D,D.date)||'Same time as here',{as:'p',style:'margin:var(--s2) var(--nudge) 0'}):null));}}
         ctx.partRow(det,D,{types:['habit','goal'],onPick:(o,prev)=>{const t=D.title.trim();if(o&&(!t||(prev&&t===prev.title))){D.title=o.title;T.input.value=o.title;T.input._size();update();}if(!D.lookTouched){D.color=o&&o.color||'sage';D.icon=o&&o.icon||null;}}});
         const p=D.part?get.id(D.part):null;
-        if(p&&p.kind==='habit')det.append(el('div',{class:'note good',html:ic('task',IC.md)+`<span>This makes <b>${Math.min(habitWeek(p,D.date)+habitPlanned(p,D.date)+1,p.target||1)} of ${p.target||1}</b> ${esc(p.title)} sessions this week.</span>`}));
+        if(p&&p.kind==='habit')det.append(el('div',{class:'note good',html:ic('task',IC.md)+(n=>`<span>This makes <b>${n>(p.target||1)?n:`${n} of ${p.target||1}`}</b> ${esc(p.title)} sessions this week${n>(p.target||1)?`, past your goal of ${p.target||1}`:''}.</span>`)(habitWeek(p,D.date)+habitPlanned(p,D.date)+1)}));
         ctx.areaRow(det,D);ctx.appearanceRow(det,D,chip);overlapNote();
       };
       render();

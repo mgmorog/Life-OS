@@ -126,7 +126,7 @@ function sessionSlots(h){const len=+h.dur||30,tk=todayK(),usual=(()=>{try{return
 function studioNudges(P,st){const out=[],tk=todayK();
   if(st.mode==='w'){const wkKeys=P.slots.map(s=>s.id),blocks=get.all('block').filter(b=>wkKeys.includes(b.date)&&!(b.repeat&&b.repeat.type!=='never')).length,last=get.all('block').filter(b=>b.date>=addK(wkKeys[0],-7)&&b.date<wkKeys[0]&&!(b.repeat&&b.repeat.type!=='never')).length;
     if(!blocks&&last>=3&&wkKeys[0]>tk)out.push(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'This week is empty'),el('small',{},`Last week had ${last} time blocks.`)),Button('Copy last week',{variant:'secondary',size:'sm',onclick:()=>copyLastWeek(P)})));}
-  {const c=rvCur();if(st.mode==='w'&&get.settings().weeklyReview!==false&&!rvCovered(c.a)&&c.due<=tk&&daysBetween(c.due,tk)<3)out.push(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'Weekly review'),el('small',{},`Look back at ${rvRange(c.a,c.b)}, then set up this week. ${rvMinT()}.`)),Button('Start',{variant:'primary',size:'sm',onclick:()=>rvOpen()})));}
+  {const c=rvCur();if(st.mode==='w'&&get.settings().weeklyReview!==false&&!ckLive(tk)&&!rvCovered(c.a)&&c.due<=tk&&daysBetween(c.due,tk)<3)out.push(el('section',{class:'card spcard'},el('span',{class:'grow'},el('b',{},'Weekly review'),el('small',{},`Look back at ${rvRange(c.a,c.b)}, then set up this week. ${rvMinT()}.`)),Button('Start',{variant:'primary',size:'sm',onclick:()=>rvOpen()})));}
   return out;}
 
 /* ---------- Calendar: time to your next thing ---------- */

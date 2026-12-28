@@ -6,7 +6,7 @@
 SET_PAGES.push(['about','About you','','users']);
 SET_INDEX.push(['About you','about'],['How you like to work','about'],['Food you like','about'],['Where you buy things','about'],['Monthly budgets','about'],['What matters most this season','about'],['Meeting limits','about'],['Weekly anchors','about'],['Protected time','about'],['Where you work each day','about'],['Things never to suggest','about'],['Away days','about'],['Check-in prompts','about'],['Energy check-ins','about'],['Mood','about'],['Stress','about'],['How the day felt','about'],['Wake and bed times','about'],['Why it moved','about'],['How long it really took','about'],['What broke your focus','about'],['Big decisions','about']);
 ['daylog','weeklog','decision','away'].forEach(k2=>NO_TRASH.add(k2));
-const TR_ON=k2=>(get.settings().trk||{})[k2]!==false;
+const TR_ON=k2=>(get.settings().trk||{})[k2]!==false&&!((k2==='mood'||k2==='rating')&&App.state&&typeof ckLive==='function'&&ckLive(todayK()));
 const TR_P=[['energy','Energy check-ins','A tap for Low, OK or Good, up to three times a day'],['sleep','Wake and bed times','Each morning'],['mood','Mood','Once a day'],['stress','Stress','Once a day, with an optional cause'],['social','People time','After plans with someone: drained or recharged'],['rating','How the day felt','Evenings, 1 to 5'],['where','Where you work','Weekday mornings'],['hours','Real working hours','Start and stop your workday'],['moved','Why it moved','When you push a task later'],['took','How long it really took','When you tick a task with a length'],['focus','What broke your focus','When a focus session ends early']];
 const trDayId=dk=>'day-'+dk;
 function trDay(dk){return get.id(trDayId(dk))||{id:trDayId(dk),kind:'daylog',date:dk};}

@@ -2,7 +2,7 @@
 const PLACES={
  inbox:{n:'Inbox',i:'inbox',g:'organize'},tasks:{n:'Tasks',i:'task',g:'organize'},habits:{n:'Habits',i:'habit',g:'organize'},routines:{n:'Routines',i:'routine',g:'organize'},goals:{n:'Goals',i:'target',g:'organize'},lists:{n:'Lists',i:'list',g:'organize'},done:{n:'Done',i:'check',g:'organize'},
  trash:{n:'Recently deleted',i:'trash'},
- reviews:{n:'Reviews',i:'clip',g:'reflect'},insights:{n:'Insights',i:'chart',g:'reflect'},discover:{n:'Discover',i:'compass'},tools:{n:'Tools & Resources',i:'books'},archive:{n:'Archive',i:'archive'},areas:{n:'Life areas',i:'leaf'},
+ reviews:{n:'Reviews',i:'clip',g:'reflect'},checkins:{n:'Check-ins',i:'sun',g:'reflect'},insights:{n:'Insights',i:'chart',g:'reflect'},discover:{n:'Discover',i:'compass'},tools:{n:'Tools & Resources',i:'books'},archive:{n:'Archive',i:'archive'},areas:{n:'Life areas',i:'leaf'},
  today:{n:'Today',i:'sun'},studio:{n:'Studio',i:'layers'},calendar:{n:'Calendar',i:'cal'},noticed:{n:'Noticed',i:'spark'},year:{n:'Year at a glance',i:'cal'},goalsboard:{n:'Goals overview',i:'target'},
 };
 /* v325 · the page you came from, even when it's the same kind of page */
@@ -50,9 +50,9 @@ function viewMore(root){
   const row=(i,n,sub,on,subCls)=>Row({style:'',onclick:on},IconTile(null,{html:ic(i,IC.md)}),el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},n),sub?el('small',{class:subCls||null},sub):null),RowEnd('chevron'));
   const place=id=>id==='reviews'?(()=>{const nr=nextReviewLine();return row(PLACES[id].i,PLACES[id].n,(nr&&nr[0])||(rwBadgeDot()?'New badge':null),()=>App.go(id),nr&&nr[1]?'duenow':null);})():row(PLACES[id].i,PLACES[id].n,null,()=>App.go(id));
   /* anything pinned above isn't listed a second time below */
-  const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','lists','year','done','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
+  const pinS=new Set(S.pinned||[]),planL=['inbox','tasks','habits','goals','routines','lists','year','done','checkins','reviews'].filter(x=>!(S.moreHideP||[]).includes(x)).filter(x=>!pinS.has(x));
   /* v373 · Plan splits into what you plan, what you look back on, and your numbers */
-  mark('plan');/* v387 · two lists: Organize, and Review (Insights joined it; Noticed lives inside Reviews) */[['Organize',['inbox','tasks','habits','goals','routines','lists']],['Review',['reviews','done','year']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list morelist'},L.map(place)));});
+  mark('plan');/* v387 · two lists: Organize, and Review (Insights joined it; Noticed lives inside Reviews) */[['Organize',['inbox','tasks','habits','goals','routines','lists']],['Review',['checkins','reviews','done','year']]].forEach(([lbl,ids])=>{const L=planL.filter(x=>ids.includes(x)).sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));if(L.length)page.append(SectionLabel(lbl),el('div',{class:'list morelist'},L.map(place)));});
   mark('end');{/* v340 · your order and hidden sections */const kids=[...page.childNodes],order=['pinned','views','areas','plan'],chunk={};order.forEach((id,i)=>{chunk[id]=kids.slice(secAt[id],secAt[order[i+1]||'end']);});const head=kids.slice(0,secAt.pinned);page.replaceChildren(...head,...MS.filter(x=>!x.hidden).flatMap(x=>chunk[x.id]||[]));}
   root.append(page);
 }
@@ -338,8 +338,8 @@ function toggleOrderSheet({title,items,onDone,preview=null}){let L=items.map(x=>
   inst=openSheet({title,left:{label:'Cancel'},right:{label:'Done',onclick:()=>{inst.close();onDone(L);}},build:b=>draw(b)});}
 function moreEditSheet(){toggleOrderSheet({title:'More page',items:moreSecs(get.settings()).map(x=>({id:x.id,hidden:!!x.hidden,label:MORE_SECS.find(m=>m[0]===x.id)[1]})),onDone:L=>setSettings({moreSecs:L.map(x=>({id:x.id,hidden:!!x.hidden}))})});}
 /* v340 · the + button: what a tap does and what the hold menu lists */
-const PLUS_ACTS={task:['Task','task',()=>taskSheet(null,{date:todayK()})],block:['Time block','hour',()=>blockSheet(null,{date:todayK(),start:nextFreeSlot(todayK())})],allday:['All-day item','cal',()=>alldaySheet(null,{start:App.state.view==='today'&&App.state.sel?App.state.sel:todayK()})],habit:['Habit','habit',()=>habitSheet(null)],goal:['Goal','target',()=>goalSheet(null)],idea:['Idea for the Inbox','inbox',()=>captureSheet(null)],list:['List','list',()=>newListSheet()],log:['Quick log','check',()=>captureSheet(null)],focus:['Start focus','time',()=>App.go('tasks')]};
-const plusMenuOf=s=>{const L=Array.isArray(s.plusMenu)?s.plusMenu.filter(id=>PLUS_ACTS[id]):['task','block','allday','habit','goal','idea'];return L;};
+const PLUS_ACTS={task:['Task','task',()=>taskSheet(null,{date:todayK()})],block:['Time block','hour',()=>blockSheet(null,{date:todayK(),start:nextFreeSlot(todayK())})],allday:['All-day item','cal',()=>alldaySheet(null,{start:App.state.view==='today'&&App.state.sel?App.state.sel:todayK()})],habit:['Habit','habit',()=>habitSheet(null)],goal:['Goal','target',()=>goalSheet(null)],idea:['Idea for the Inbox','inbox',()=>captureSheet(null)],list:['List','list',()=>newListSheet()],checkin:['Check in','check',()=>ckOpen('night',ckNightK())],log:['Quick log','check',()=>captureSheet(null)],focus:['Start focus','time',()=>App.go('tasks')]};
+const plusMenuOf=s=>{const L=Array.isArray(s.plusMenu)?s.plusMenu.filter(id=>PLUS_ACTS[id]):['task','block','allday','habit','goal','idea','checkin'];return L;};
 function plusMenuItems(){return plusMenuOf(get.settings()).map(id=>({label:PLUS_ACTS[id][0],icon:PLUS_ACTS[id][1],onclick:PLUS_ACTS[id][2]}));}
 function plusTap(){const t=get.settings().plusTap||'capture';if(t!=='capture'&&PLUS_ACTS[t]){PLUS_ACTS[t][2]();return;}captureSheet(null);}
 function plusMenuSheet(){const on=plusMenuOf(get.settings());toggleOrderSheet({title:'+ menu',items:[...on.map(id=>({id,hidden:false})),...Object.keys(PLUS_ACTS).filter(id=>!on.includes(id)).map(id=>({id,hidden:true}))].map(x=>Object.assign(x,{label:PLUS_ACTS[x.id][0]})),onDone:L=>setSettings({plusMenu:L.filter(x=>!x.hidden).map(x=>x.id)})});}

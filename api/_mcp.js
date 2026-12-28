@@ -52,6 +52,7 @@ export async function load(db, uid) {
   const { data, error } = await db.from('records').select('id,data,deleted').eq('user_id', uid).eq('deleted', false);
   if (error) throw new Error(error.message);
   const all = (data || []).map(r => Object.assign({ id: r.id }, r.data || {}));
+  { const keep = all.filter(r => r.kind !== 'pastdone'); all.length = 0; all.push(...keep); } // kept only for the app's own learning
   const byId = new Map(all.map(r => [r.id, r]));
   const settings = byId.get('settings') || {};
   return { all, byId, settings, tz: settings.tz || 'America/New_York', of: k => all.filter(r => r.kind === k) };

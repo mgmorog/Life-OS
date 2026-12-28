@@ -22,13 +22,13 @@ const sm2DoneAt=t=>Object.values(t.doneDates||{}).filter(v=>typeof v==='number'&
 const sm2Med=L=>{if(!L.length)return null;const s=L.slice().sort((a,b)=>a-b);return s[Math.floor(s.length/2)];};
 
 /* ---------- 1 · your best hours ---------- */
-function sm2BestHours(){const H=new Array(24).fill(0);let n=0;get.all('task',{archived:true}).forEach(t=>{if(!(t.priority==='high'||(+t.dur||0)>=45||(+t.spent||0)>=30))return;sm2DoneAt(t).forEach(ts=>{const d=new Date(ts);if(d.getDay()===0||d.getDay()===6)return;H[d.getHours()]++;n++;});});
+function sm2BestHours(){const H=new Array(24).fill(0);let n=0;learnTasks({archived:true}).forEach(t=>{if(!(t.priority==='high'||(+t.dur||0)>=45||(+t.spent||0)>=30))return;sm2DoneAt(t).forEach(ts=>{const d=new Date(ts);if(d.getDay()===0||d.getDay()===6)return;H[d.getHours()]++;n++;});});
   if(n<8)return null;let best=7,bv=-1;for(let h=6;h<=19;h++){const v=H[h]+H[h+1];if(v>bv||(v===bv&&H[h]>H[best])){bv=v;best=h;}}return{start:best*60,end:(best+2)*60,n};}
 function sm2BestRow(tk,aRow){if(!smOn('best')||sm2Day('best'))return;const bh=sm2BestHours();if(!bh||nowMin()>bh.start-15)return;let L=[];try{L=t3Get(tk).map(x=>get.id(x.id)).filter(t=>t&&t.kind==='task'&&isOpenTask(t)&&t.time==null);}catch(e){}if(!L.length)return;
   aRow(`Your best hours are ${fmtT(bh.start)}–${fmtT(bh.end)}`,`You finish most focused work then. Block it for ${L.length===1?L[0].title:`your ${L.length} priorities`}?`,()=>{const made=[];let at=bh.start;L.slice(0,2).forEach(t=>{const d=Math.min(120,+t.dur||60);made.push(create('block',{title:`Focus: ${t.title}`,date:tk,start:at,dur:d,repeat:{type:'never'},area:t.area||null,links:[t.id]}));at+=d;});sm2Mark('best');App.refresh();toast(`${dCount(made.length,'focus block')} on your calendar`,()=>{made.forEach(b=>remove(b.id,{hard:true,silent:true}));App.refresh();},'Undo',{force:true});});}
 
 /* ---------- 2 · estimates that learn from focus time ---------- */
-function sm2LearnDur(title){const L=get.all('task',{archived:true}).filter(t=>+t.spent>0&&!isOpenTask(t)&&simT(t.title,title)>=0.5);if(L.length<2)return null;const m=sm2Med(L.map(t=>+t.spent));return m?{min:Math.round(m/5)*5||5,n:L.length}:null;}
+function sm2LearnDur(title){const L=learnTasks({archived:true}).filter(t=>+t.spent>0&&!isOpenTask(t)&&simT(t.title,title)>=0.5);if(L.length<2)return null;const m=sm2Med(L.map(t=>+t.spent));return m?{min:Math.round(m/5)*5||5,n:L.length}:null;}
 
 /* ---------- 3 · the task you keep moving, and 4 · break it down with Claude ---------- */
 function sm2MovedRow(tk,aRow){if(!smOn('moved'))return;const no=get.settings().sm2MovedNo||[];const t=get.all('task').filter(t=>isOpenTask(t)&&(t.slips||0)>=3&&!no.includes(t.id)).sort((a,b)=>(b.slips||0)-(a.slips||0))[0];if(!t)return;
@@ -157,7 +157,7 @@ function sm2ChorePlan(tk){let L=[];try{L=ofType('Home','chores','').filter(x=>+x
 function sm2ChoreRow(tk,aRow){if(!smOn('chores'))return;const p=sm2ChorePlan(tk);if(!p)return;aRow(`${p.n} chores land on ${relDay(p.heavy)}`,`Spread them so no day has more than two: ${p.moves.map(m=>`${m.x.f.what} → ${DOW[fromK(m.to).getDay()].slice(0,3)}`).join(', ')}`,()=>{p.moves.forEach(m=>{const old=m.x.f.last;m.x.f.last=addK(m.x.f.last||addK(m.from,-(+m.x.f.every)),m.off);autoLog(`Moved ${m.x.f.what} to ${sm2Rel(m.to)}`,'Spread chores',m.x.id,{f:clone(Object.assign({},m.x.f,{last:old}))});put(m.x,{silent:true});});App.refresh();toast('Chores spread across the week');});}
 
 /* ---------- 26 · what sleep does for your day ---------- */
-function sm2Sleep(){let L=[];try{L=entries('Health','checkin').filter(x=>+x.f.sleep>0&&x.f.date);}catch(e){return null;}if(L.length<14)return null;const doneOn={};get.all('task',{archived:true}).forEach(t=>Object.keys(t.doneDates||{}).forEach(d=>{doneOn[d]=(doneOn[d]||0)+1;}));
+function sm2Sleep(){let L=[];try{L=entries('Health','checkin').filter(x=>+x.f.sleep>0&&x.f.date);}catch(e){return null;}if(L.length<14)return null;const doneOn={};learnTasks({archived:true}).forEach(t=>Object.keys(t.doneDates||{}).forEach(d=>{doneOn[d]=(doneOn[d]||0)+1;}));
   const hi=L.filter(x=>+x.f.sleep>=7).map(x=>doneOn[x.f.date]||0),lo=L.filter(x=>+x.f.sleep<7).map(x=>doneOn[x.f.date]||0);if(hi.length<5||lo.length<5)return null;const av=a=>a.reduce((n,x)=>n+x,0)/a.length,A=av(hi),B=av(lo);if(!B||A<=B*1.1)return null;
   const pct=Math.round((A/B-1)*100);return{pct,n:L.length,line:pct>=30&&pct<=40?'about a third more':`about ${pct}% more`};}
 function sm2SleepCard(){const s=sm2Sleep();if(!s)return null;return Card({title:'Sleep and your days',as:'div'},el('div',{class:'serif',style:'font-size:var(--fs-title);margin:var(--s1) 0'},`After 7 or more hours of sleep you finish ${s.line}.`),Caption(`From ${s.n} days of check-ins.`,{as:'p',style:'margin:0'}));}

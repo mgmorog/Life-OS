@@ -547,7 +547,7 @@ function dotRun(root){root.querySelectorAll('.odots[data-dk]').forEach(o=>{const
 
 /* ---------- round 14 ---------- */
 /* Inbox: an idea turned into something else morphs in its row (a circle checks in, the label rolls), then folds away */
-function ideaBecame(id,kind){App.state._ideaMorph={id,kind,at:Date.now(),played:false};setTimeout(()=>{remove(id);},motionOK()?950:0);}
+function ideaBecame(id,kind){App.state._ideaMorph={id,kind,at:Date.now(),played:false};setTimeout(()=>{remove(id,{used:true});},motionOK()?950:0);}
 function ideaMorph(root){const M=App.state._ideaMorph;if(!M)return;if(Date.now()-M.at>1500){App.state._ideaMorph=null;return;}const row=root.querySelector(`[data-k="idea:${M.id}"]`);if(!row)return;
   const li=row.querySelector('.li')||row,btn=li.querySelector('.grow'),turn=li.querySelector('.oturn');const anim=!M.played&&motionOK();M.played=true;
   const c=el('span',{class:'imorph',html:ic('check',IC.xs)});btn&&btn.prepend(c);li.classList.add('morphed');

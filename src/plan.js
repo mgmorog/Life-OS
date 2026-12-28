@@ -1,7 +1,7 @@
 /* ===== Type A planning: estimates, focus timer, waiting on, dependencies, time budgets, energy, goal cascade, scorecard ===== */
 
 let _er={at:0,v:null};
-function estStats(days=180){const cut=Date.now()-days*864e5,l=get.all('task',{archived:true,every:true}).filter(t=>t.kind==='task'&&+t.dur>0&&+t.spent>0&&!isOpenTask(t)&&(t.updatedAt||0)>cut);const est=l.reduce((n,t)=>n+(+t.dur),0),act=l.reduce((n,t)=>n+(+t.spent),0);return{n:l.length,est,act,ratio:l.length>=3&&est?act/est:null,list:l};}
+function estStats(days=180){const cut=Date.now()-days*864e5,l=learnTasks({archived:true,every:true}).filter(t=>+t.dur>0&&+t.spent>0&&!isOpenTask(t)&&(t.updatedAt||0)>cut);const est=l.reduce((n,t)=>n+(+t.dur),0),act=l.reduce((n,t)=>n+(+t.spent),0);return{n:l.length,est,act,ratio:l.length>=3&&est?act/est:null,list:l.filter(t=>t.kind==='task')};}
 function estRatio(){if(Date.now()-_er.at<1500)return _er.v;const s=estStats();_er={at:Date.now(),v:s.ratio&&Math.abs(s.ratio-1)>=.1?Math.min(3,Math.max(.4,s.ratio)):null};return _er.v;}
 const planMin=t=>{if(!t||!+t.dur)return null;return Math.max(5,Math.round(+t.dur*(estRatio()||1)/5)*5);};
 const ratioWords=r=>r>=1?`about ${r.toFixed(1).replace(/\.0$/,'')}× as long as you estimate`:`about ${Math.round(r*100)}% of what you estimate`;

@@ -152,7 +152,7 @@ function captureSheet(rec,{from=null,photo=false,listen=false}={}){
   const clean=()=>({title:D.title,notes:D.notes,photos:D.photos,source:D.source});
   const commit=()=>{if(isEdit){tidyIdea(D);delete D.keep;delete D.noArea;Object.assign(rec,D);put(rec);toast('Saved');}else{const x=clean();saveCapture(x,from);writeDraft(null);}};
   const lines=()=>[D.title,...D.notes.split('\n')].map(x=>x.replace(/^([-•*]|\d+[.)])\s+/,'').trim()).filter(Boolean);
-  const done=()=>{if(isEdit)remove(rec.id,{silent:true});else writeDraft(null);inst.close();};
+  const done=()=>{if(isEdit)remove(rec.id,{silent:true,used:true});else writeDraft(null);inst.close();};
   /* one tap: make the thing right away; the toast offers Undo and Edit */
   const quick=g=>{if(busy()){toast('Your photo is still uploading.');return;}const r=rd(),title=r.title||D.title.trim(),notes=D.notes,photos=D.photos;let made=null,edit=null,msg='';
     if(g.kind==='list'){const l=g.list;l.items=l.items||[];const it={id:uid('i'),t:g.item,d:false,photos};l.items.push(it);put(l);markTurn('list');done();toast(`Added to ${l.title}`,()=>{l.items=l.items.filter(x=>x!==it);put(l);},'Undo',{open:dest('list',{id:l.id}),force:true});return;}
@@ -198,7 +198,7 @@ function captureSheet(rec,{from=null,photo=false,listen=false}={}){
         isEdit?null:el('button',{class:'capxb',onclick:()=>importInvite(()=>inst&&inst.close())},el('span',{style:'display:grid',html:ic('cal',IC.sm)}),'Invite file'));
       const top=topTurns(),row=el('div',{class:'capturn'},top.map(id=>{const t=TURN.find(x=>x[0]===id);return Chip([el('span',{style:'display:grid',html:ic(t[1],IC.sm)}),t[2]],{'data-k':id,onclick:()=>go(id)});}),
         moreTurn(go,()=>({title:D.title.trim(),notes:D.notes,photos:D.photos}),()=>{if(isEdit)remove(rec.id);else writeDraft(null);inst.close();},top));
-      const smart=smartButton(D,()=>ph&&ph._files?ph._files():[],made=>{if(isEdit)remove(rec.id,{silent:true});else writeDraft(null);inst.close();App.refresh();toast(`${made.length} added`,()=>{made.forEach(r=>remove(r.id,{silent:true,hard:true}));if(isEdit)put(rec);App.refresh();});});
+      const smart=smartButton(D,()=>ph&&ph._files?ph._files():[],made=>{if(isEdit)remove(rec.id,{silent:true,used:true});else writeDraft(null);inst.close();App.refresh();toast(`${made.length} added`,()=>{made.forEach(r=>remove(r.id,{silent:true,hard:true}));if(isEdit)put(rec);App.refresh();});});
       /* v291 · editing an idea: where should it go, using the same places as everywhere else */
       let row2=row;if(isEdit&&typeof ideaHome==='function'){const h0=ideaHome(rec),keep=()=>{rec.title=D.title.trim()||rec.title;rec.notes=D.notes;if(D.photos)rec.photos=D.photos;put(rec,{silent:true});},moveTo=h=>{keep();inst.close();if(h.tool)sendHome(rec,h);else go(h.kind);};
         const basics=['task','goal','habit'].filter(id=>!(h0&&!h0.tool&&h0.kind===id));

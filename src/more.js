@@ -246,9 +246,12 @@ function addTemplate(t){
 const trashTitle=t=>{const r=t.rec||{};if(r.kind==='entry'){const x=toolOf(r.hub,r.tool);return (x&&x.title(r))||'Item';}return r.title||r.notes||'Untitled';};
 const trashWhat=t=>{const r=t.rec||{};if(r.kind==='entry'){const x=toolOf(r.hub,r.tool);return x?x.name:'Life area';}return KINDN[r.kind]||'Item';};
 function purgeTrash(){const cut=Date.now()-30*864e5;get.all('trashed').forEach(t=>{if((t.deletedAt||0)<cut)remove(t.id,{silent:true,hard:true});});}
+/* v403 · once per item: ideas that already became something leave this list, and finished tasks deleted earlier are kept for learning */
+function trashTidy(){const tr=get.all('trashed').filter(t=>!t.seen403&&t.rec&&(t.rec.kind==='idea'||t.rec.kind==='task')&&(t.deletedAt||0)<Date.UTC(2026,11,29));if(!tr.length)return;const made=[...recs.values()].filter(r=>r.createdAt&&['task','block','allday','habit','goal','project','list','entry'].includes(r.kind));
+  tr.forEach(t=>{t.seen403=true;if(t.rec.kind==='task')pastKeep(t.rec);else{const own=String(t.rec.title||'').trim().toLowerCase(),un=!own||own==='unnamed idea';if(made.some(r=>t.deletedAt>=r.createdAt&&t.deletedAt-r.createdAt<3000&&(un||String(r.title||'').trim().toLowerCase()===own)))t.used=true;}t.updatedAt=Date.now();queueWrite(t.id);});}
 function trashRestore(t){put(t.rec);const cal=t.rec.f&&t.rec.f.calId&&get.id('del-'+t.rec.f.calId);if(cal)put(cal.rec);}
 function viewTrash(root){
-  purgeTrash();const S=App.state,list=get.all('trashed').slice().sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0)),page=el('div',{class:'page'});
+  purgeTrash();const S=App.state,list=get.all('trashed').filter(t=>!t.used).sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0)),page=el('div',{class:'page'});
   page.append(pageHead('Recently deleted',list.length?`${list.length} item${list.length===1?'':'s'}`:null,{icon:'trash',back:'Archive',to:'archive'}));
   if(!list.length){S.trashSel=null;page.append(el('div',{class:'list'},emptyState('Nothing here','Things you delete stay here for 30 days, then they’re gone.')));root.append(page);return;}
   const emptyAll=()=>askConfirm({title:'Empty Recently deleted?',body:'Everything here will be gone for good.',yes:`Delete ${list.length} for good`,hold:true,no:'Keep it',onYes:()=>{list.forEach(t=>remove(t.id,{silent:true,hard:true}));S.trashSel=null;App.refresh();}});

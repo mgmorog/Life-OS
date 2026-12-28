@@ -12,7 +12,7 @@ const CX_ASKS=[
  ['Calendar sync','With Google Calendar connected','Bring this week’s meetings from Google Calendar into Life OS as events (use the event id as the source so nothing is added twice), and put my Life OS focus blocks on Google Calendar.'],
  ['ClickUp sync','With ClickUp connected','Add tasks assigned to me in ClickUp this week to Life OS in Career, with the ClickUp id as the source. Then check Life OS for ClickUp tasks I finished since yesterday and close them in ClickUp.'],
  ['Apple Reminders','In the Claude phone app','Put today’s timed tasks from Life OS in my Apple Reminders, with their times.'],
- ['Project doc','With Notion or Drive connected','Find the doc for my project and link it to the project in Life OS. Turn its open checklist items into project tasks.'],
+ ['Goal doc','With Notion or Drive connected','Find the doc for my goal and link it to the goal in Life OS. Turn its open checklist items into tasks on that goal.'],
  ['Goal coach','Any time','I have a goal I want to plan. Ask me what it is and by when, suggest dated milestones and one or two habits that move it, and create it in Life OS when I agree.'],
  ['Why habits slip','Any time','Look at my habits in Life OS for the last 8 weeks. Which one slips most, and on which days? Suggest one small change.'],
  ['Sunday plan','Make this a scheduled task in Claude for Sunday at 4 PM','Draft next week in Life OS for me to approve later. Read get_profile, get_week for next Monday and get_goals, then call propose_changes once with a short summary and the moves, tasks and focus blocks you suggest. Don’t change anything directly.'],

@@ -2,7 +2,7 @@
    Definitions live in settings (fields, statuses, tagGroups, areaDefaults); values live on each record:
    r.cf = {fieldId: value}, r.status = statusId, r.tags = ['tag', …]. */
 const CF_TYPES=[['text','Text','Aa'],['number','Number','#'],['money','Money','$'],['date','Date','▦'],['choice','Choice','◉'],['rating','Rating','★'],['check','Checkbox','☑'],['link','Link','↗'],['file','Attachments','⎘'],['formula','Formula','ƒ']];
-const CF_KINDS=[['task','Tasks'],['habit','Habits'],['goal','Goals'],['project','Projects']];
+const CF_KINDS=[['task','Tasks'],['habit','Habits'],['goal','Goals']];
 const cfDefs=()=>get.settings().fields||[];
 const cfFor=kind=>cfDefs().filter(f=>(f.on||[]).includes(kind));
 const cfById=id=>cfDefs().find(f=>f.id===id);
@@ -31,7 +31,7 @@ function cfFormula(r,expr,depth=0){try{let i=0;const s=String(expr);const ws=()=
 function cfText(r,f){const v=cfRaw(r,f);if(v==null||v===''||(Array.isArray(v)&&!v.length))return '';
   switch(f.type){case 'money':return money(+v);case 'date':return shortDay(v);case 'rating':return '★'.repeat(+v||0);case 'check':return v?'Yes':'';case 'file':return `${v.length} file${v.length===1?'':'s'}`;case 'link':return String(v).replace(/^https?:\/\/(www\.)?/,'').slice(0,28);case 'formula':return (f.fmt==='money'?(get.settings().currency||'$'):'')+String(v)+(f.fmt==='pct'?'%':f.fmt==='days'?' days':'');default:return String(v);}}
 
-/* the editor block inside task, habit, goal and project sheets */
+/* the editor block inside task, habit and goal sheets */
 function cfEditor(D,kind,onChange){const defs=cfFor(kind),sts=kind==='task'?stDefs():[],tags=kind==='task'?allTags():[];if(!defs.length&&!sts.length&&!tags.length&&!(kind==='task'&&tagGroups().length))return null;
   const box=el('div',{class:'cfbox'});const changed=()=>{onChange&&onChange();draw();};D.cf=D.cf||{};
   const draw=()=>{box.replaceChildren();
@@ -106,7 +106,7 @@ function areaDefaultsSheet(a){const s=get.settings(),cur=(s.areaDefaults||{})[a]
 function cfToFields(ids){return(ids||[]).map(id=>cfById(id)).filter(f=>f&&f.type!=='file'&&f.type!=='formula').map(f=>f.type==='number'||f.type==='money'?F(f.id,f.type==='money'?`${f.name} (${get.settings().currency||'$'})`:f.name,'number',{blank:true}):f.type==='date'?F(f.id,f.name,'date',{blank:true}):f.type==='choice'?F(f.id,f.name,'select',{opts:['',...(f.opts||[])]}):f.type==='rating'?F(f.id,f.name,'select',{opts:['','★','★★','★★★','★★★★','★★★★★']}):f.type==='check'?F(f.id,f.name,'select',{opts:['','Yes','No']}):F(f.id,f.name,'text'));}
 
 /* ---------- v344 · link anything: r.links = [id, …] on either side; backlinks found by search ---------- */
-const LINK_KINDS={task:'Task',habit:'Habit',goal:'Goal',project:'Project',list:'List',routine:'Routine',entry:'Item',idea:'Idea',block:'Event',allday:'All-day item'};
+const LINK_KINDS={task:'Task',habit:'Habit',goal:'Goal',list:'List',routine:'Routine',entry:'Item',idea:'Idea',block:'Event',allday:'All-day item'};
 const linksOf=r=>{if(!r)return[];const out=new Set((r.links||[]).filter(id=>get.id(id)));recs.forEach(x=>{if(x&&x!==r&&!x.deleted&&(x.links||[]).includes(r.id))out.add(x.id);});return[...out].map(id=>get.id(id)).filter(Boolean);};
 const linkTitle=x=>x.title||(x.f&&(x.f.what||x.f.name))||x.text||'Untitled';
 function linkOpen(x){if(x.kind==='entry'){App.go('tool',{hub:x.hub,tool:x.tool});return;}openRec(x);}
@@ -119,7 +119,7 @@ function linksBlock(r,{onChange=null}={}){if(!r||!r.id)return null;const L=links
   return box;}
 
 /* ---------- v344 · change history: what changed lately, each one undoable ---------- */
-const HIST_KINDS=new Set(['task','habit','goal','project','block','allday','list','routine','idea','entry','wait','resource','plan']);
+const HIST_KINDS=new Set(['task','habit','goal','block','allday','list','routine','idea','entry','wait','resource','plan']);
 const histShadow=new Map();let histLog=[];let histReady=false;
 function histInit(){if(histReady)return;histReady=true;recs.forEach((r,id)=>{if(r&&HIST_KINDS.has(r.kind))histShadow.set(id,JSON.stringify(r));});try{histLog=JSON.parse(localStorage.getItem('lifeos-hist')||'[]');}catch(e){histLog=[];}}
 function histNote(r,gone=false){if(!histReady||!r||!HIST_KINDS.has(r.kind)||histNote.off)return;const prev=histShadow.get(r.id)||null,now=gone?null:JSON.stringify(r);if(prev===now)return;

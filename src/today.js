@@ -6,9 +6,7 @@ function gridLanes(items,minDur=20){const lanes=[];const ps=items.slice().sort((
 function travelBand(e,top,{pos='',hh=HH}={}){const tr=+(e.rec&&e.rec.travel)||0;if(!tr||e.kind!=='block'||e.cont)return null;const th=tr/60*hh;return el('div',{class:'travelband','aria-hidden':'true',style:`--c:${e.color||'var(--action)'};top:${top-th}px;height:${th}px;${pos}`},th>=18?el('span',{},`Travel · ${fmtDurS(tr)}`):null);}
 function nowLine(top,{id=null}={}){return el('div',{class:'now',id,style:top!=null?`top:${top}px`:null},id?el('span',{class:'npill',id:'nowpill'}):null,el('span',{class:'bar'}));}
 function snapItem(e){const before=clone(e.rec),ids=new Set(get.all(before.kind).map(r=>r.id));return()=>{put(before,{silent:true});get.all(before.kind).forEach(r=>{if(!ids.has(r.id))remove(r.id,{silent:true});});App.refresh();};}
-function pickProject(r){let inst;const ps=get.all('project').filter(p=>!p.finished&&p.id!==r.part);
-  inst=Picker({title:`Add “${r.title}” to`,recentKey:'project',items:ps.map(p=>({value:p.id,label:p.title,sub:p.area||null})),emptyText:'No open projects',onPick:id=>{const p=get.id(id),was=r.part;r.part=p.id;if(!r.area&&p.area)r.area=p.area;put(r);toast(`Added to ${p.title}`,()=>{r.part=was;put(r);},'Undo',{open:dest('plan',{id:p.id})});},
-    footer:r.part?el('div',{class:'list',style:'margin-top:var(--s3)'},Row({style:'color:var(--overdue)',onclick:()=>{const was=r.part;r.part=null;put(r);inst.close();toast('Removed from project',()=>{r.part=was;put(r);});}},'Remove from its project')):null});}
+
 function itemMenu(e,dk,x,y){
   const r=e.rec;
   if(e.kind==='gcal'){openMenu(x,y,[{label:'See details',icon:'cal',onclick:()=>Gcal.details(e)}]);return;}
@@ -33,12 +31,11 @@ function itemMenu(e,dk,x,y){
     {label:'Move to another day',icon:'cal',onclick:()=>moveSheet(e,occDay)},
     e.time!=null&&e.kind!=='block'?{label:'Remove the time',icon:'x',onclick:()=>{const u=snapItem(e);setItemTime(e,dk,null);App.refresh();toast('Time removed',u);}}:null,
     (e.kind==='task'||e.kind==='entry')&&!e.done&&!t3Get(dk).some(q=>q.id===r.id)?{label:'Make it a priority',icon:'target',onclick:()=>{const l=t3Get(dk);if(l.length>=T3_MAX){toast('Three priorities is the limit. Remove one first.');return;}t3Set(dk,[...l,{id:r.id}]);buzz(12);toast('Added to priorities',()=>t3Set(dk,t3Get(dk).filter(q=>q.id!==r.id)));}}:null,
-    e.kind==='task'?{label:r.part&&get.id(r.part)?`Project: ${get.id(r.part).title}`:'Move to a project…',icon:'project',onclick:()=>{const ps=[...get.all('project').filter(p=>!p.finished),...get.all('goal').filter(g=>!g.finished)];if(!ps.length){toast('No open projects or goals yet');return;}Picker({title:'Move to',recentKey:'project',items:[{value:'',label:'None'},...ps.map(p=>({value:p.id,label:p.title,sub:p.area||null}))],onPick:id=>{const was=r.part;r.part=id||null;const pp=id&&get.id(id);if(pp&&!r.area&&pp.area)r.area=pp.area;put(r);toast(pp?`Moved to ${pp.title}`:'Removed from project',()=>{r.part=was;put(r);});}});}}:null,
+    e.kind==='task'?{label:r.part&&get.id(r.part)?`Goal: ${get.id(r.part).title}`:'Move to a goal…',icon:'target',onclick:()=>{const ps=get.all('goal').filter(g=>!g.finished);if(!ps.length){toast('No open goals yet');return;}Picker({title:'Move to',recentKey:'goal',items:[{value:'',label:'None'},...ps.map(p=>({value:p.id,label:p.title,sub:p.area||null}))],onPick:id=>{const was=r.part;r.part=id||null;const pp=id&&get.id(id);if(pp&&!r.area&&pp.area)r.area=pp.area;put(r);toast(pp?`Moved to ${pp.title}`:'Removed from goal',()=>{r.part=was;put(r);});}});}}:null,
     e.kind==='task'?{label:r.area?`Life area: ${r.area}`:'Set a life area…',icon:'leaf',onclick:()=>pickOne('Life area',areaOpts(),r.area||'',v=>{r.area=v||null;put(r);})}:null,
     e.kind==='task'?{label:r.priority==='high'?'Remove high priority':'Mark high priority',icon:'flag',onclick:()=>{const was=r.priority;r.priority=was==='high'?'normal':'high';put(r);toast(r.priority==='high'?'Marked high priority':'Priority cleared',()=>{r.priority=was;put(r);});}}:null,
     (e.kind==='task'||e.kind==='block')&&!e.done?{label:frNow()&&frNow().id===r.id?'Back to the timer':'Start focus',icon:'play',onclick:()=>frNow()&&frNow().id===r.id?App.go('timer'):focusLenSheet(r)}:null,
-    e.kind==='task'&&r.part&&(get.id(r.part)||{}).kind==='project'?{label:'Waits for…',icon:'layers',onclick:()=>depSheet(r)}:null,
-    e.kind==='task'&&get.all('project').some(p=>!p.finished)?{label:r.part?'Move to another project':'Add to a project',icon:'project',onclick:()=>pickProject(r)}:null,
+    e.kind==='task'&&r.part&&(get.id(r.part)||{}).kind==='goal'?{label:'Waits for…',icon:'layers',onclick:()=>depSheet(r)}:null,
     canDup?{label:'Duplicate',icon:'copy',onclick:()=>{const c=clone(r);delete c.id;delete c.createdAt;delete c.doneDates;delete c.skip;delete c.stepDone;delete c.autoSteps;(c.steps||[]).forEach(x=>{x.d=false;x.doneAt=null;});if(c.repeat&&c.repeat.type!=='never'){c.repeat={type:'never',end:null};if(c.kind==='allday'){if(c.end)c.end=addK(occDay,daysBetween(c.start,c.end));c.start=occDay;}else c.date=dk;}const made=put(Object.assign({id:uid(r.kind[0])},c));toast('Duplicated',()=>remove(made.id));}}:null,
     e.kind==='habit'&&(r.sessions||{})[dk]?{label:'Remove from this day',icon:'x',danger:true,onclick:()=>{const u=snapItem(e);delete r.sessions[dk];put(r);toast('Removed from this day',u);}}:null,
     canDup?{label:'Delete',icon:'trash',danger:true,onclick:()=>deleteFlow(r,occDay)}:null,
@@ -188,7 +185,7 @@ function hdChips(dk,isToday){const out=[];
 /* the Inbox dot: only for ideas that arrived since you last opened it */
 const inboxNew=()=>{let seen=0;try{seen=+localStorage.getItem('lifeos-inboxSeen')||0;}catch(e){}return get.all('idea').some(x=>(x.createdAt||0)>seen);};
 /* v250 · a dot marks a day that matters: an all-day item or a deadline, not just any item */
-function sigDay(xk){try{const d=dayItems(xk);if(d.allDay.length)return true;return get.all('task').some(t=>t.deadline===xk&&isOpenTask(t))||get.all('goal').some(g=>g.deadline===xk&&!g.finished)||get.all('project').some(p=>p.deadline===xk&&!p.finished);}catch(e){return false;}}
+function sigDay(xk){try{const d=dayItems(xk);if(d.allDay.length)return true;return get.all('task').some(t=>t.deadline===xk&&isOpenTask(t))||get.all('goal').some(g=>g.deadline===xk&&!g.finished);}catch(e){return false;}}
 function weekStrip(dk){
   const sel=fromK(dk),start=weekStartOf(sel),tk=todayK();
   const strip=el('div',{class:'weekstrip',id:'week-strip','aria-label':'Choose a day'});

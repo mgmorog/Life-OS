@@ -74,14 +74,13 @@ const SHOTS=process.env.SHOTS||'';
   ok('7 the area page shows its level',await ev(()=>/Level \d+/.test((document.querySelector('.rwlvl')||{}).textContent||'')));
 
   // 8 · project fill and the 100% card
-  const pid=await ev(()=>{const pr=L.create('project',{title:'Kitchen refresh test',area:'Home',steps:[]});['Tiles','Quotes'].forEach(t=>L.create('task',{title:t,part:pr.id,date:K(0),doneDates:{[K(0)]:Date.now()},repeat:{type:'never'},steps:[]}));return pr.id;});
+  const pid=await ev(()=>{const pr=L.create('goal',{track:'linked',title:'Kitchen refresh test',area:'Home',steps:[]});['Tiles','Quotes'].forEach(t=>L.create('task',{title:t,part:pr.id,date:K(0),doneDates:{[K(0)]:Date.now()},repeat:{type:'never'},steps:[]}));return pr.id;});
   await go('plan',{id:pid});await shot('project');
-  await W(1000);const p8=await ev(()=>{/* v363 · the header shows a thin line now, full when every task is done */const l=document.querySelector('.pcline'),i=l&&l.firstElementChild;return{w:i&&Math.round(i.getBoundingClientRect().width),h:l&&Math.round(l.getBoundingClientRect().width),done:!!document.querySelector('.rwpdone')};});
-  ok('8 a finished project fills its progress line and offers Mark it done',p8.w>=p8.h&&p8.h>0&&p8.done,p8);
+  await W(600);ok('8 a goal with every task done offers Mark achieved',await ev(()=>/2 of 2/.test(document.querySelector('.page').innerText)&&/Mark achieved/.test(document.querySelector('.page').innerText)));
 
   // 9 · the idea garden
-  const g9=await ev(async()=>{const i=L.create('idea',{title:'Plant me',notes:'',photos:[]});await new Promise(r=>setTimeout(r,50));L.create('project',{title:'From an idea',area:'Learning',steps:[]});L.remove(i.id);await new Promise(r=>setTimeout(r,900));return RW.rec().planted.slice(-1)[0];});
-  ok('9 an idea turned into a project plants a tree',g9&&g9.t==='tree',g9);
+  const g9=await ev(async()=>{const i=L.create('idea',{title:'Plant me',notes:'',photos:[]});await new Promise(r=>setTimeout(r,50));L.create('goal',{title:'From an idea',area:'Learning',steps:[]});L.remove(i.id);await new Promise(r=>setTimeout(r,900));return RW.rec().planted.slice(-1)[0];});
+  ok('9 an idea turned into a goal plants a flower',g9&&g9.t==='flower',g9);
   await ev(()=>{L.get.all('idea').forEach(i=>L.remove(i.id,{silent:true}));});await go('inbox');await shot('inbox');
   ok('9 the empty Inbox shows the garden',await ev(()=>!!document.querySelector('.rwgarden svg')));
 

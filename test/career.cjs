@@ -134,8 +134,8 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await ev(()=>window.__career.crAiSuggest());await p.waitForTimeout(500);
   ok('the Claude button suggests what fits right now',await ev(()=>{const s=[...document.querySelectorAll('.sheet.on')].pop();return !!s&&/Claude in Career/.test(s.innerText)&&/Ask/.test(s.innerText)&&/Tell Claude about your week/.test(s.innerText);}));
   await closeAll();
-  /* a finished Career project offers to become a win */
-  {const r=await ev(async()=>{const L=window.__lifeos;const pj=L.create('project',{title:'Closeout SOP rollout',area:'Career',steps:[],notes:''});await new Promise(r=>setTimeout(r,50));pj.finished=true;pj.finishedAt=Date.now();L.put(pj);await new Promise(r=>setTimeout(r,900));return document.getElementById('toast').innerText;});ok('finishing a Career project asks to log it as a win',/Log “Closeout SOP rollout” as a win\?/.test(r),r);}
+  /* a finished Career goal offers to become a win */
+  {const r=await ev(async()=>{const L=window.__lifeos;const pj=L.create('goal',{title:'Closeout SOP rollout',area:'Career',steps:[],notes:''});await new Promise(r=>setTimeout(r,50));pj.finished=true;pj.finishedAt=Date.now();L.put(pj);await new Promise(r=>setTimeout(r,900));return document.getElementById('toast').innerText;});ok('finishing a Career goal asks to log it as a win',/Log “Closeout SOP rollout” as a win\?/.test(r),r);}
 
   /* Studio asks three career questions in quarter view; the Sunday check-in gets a career line */
   await ev(()=>{const L=window.__lifeos;L.App.state.studio=null;L.t.setSettings({defView:Object.assign({},L.get.settings().defView||{},{studio:'quarter'})});});await go('studio');

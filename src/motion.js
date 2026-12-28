@@ -458,7 +458,7 @@ function petals(ring){if(!motionOK()||!ring||!ring.isConnected)return;const r=ri
   for(let k=0;k<14;k++){const p=el('span',{class:'petal','aria-hidden':'true'});Object.assign(p.style,{left:cx-4+(Math.random()-.5)*30+'px',top:cy-6+'px',background:cols[k%3]});document.body.append(p);
     const dx=(Math.random()-.5)*220,dy=-50-Math.random()*100,rot=(Math.random()-.5)*360;
     p.animate([{transform:'translate(0,0) rotate(0)',opacity:0},{opacity:1,offset:.15},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg)`,opacity:0}],{duration:MOT.celebrate+Math.random()*500,delay:k*25,easing:MOT.ease,fill:'forwards'}).onfinish=()=>p.remove();}}
-/* Project segments: a newly finished step fills its segment from the left */
+/* Step segments: a newly finished step fills its segment from the left */
 const SEGS=new Map();
 function segFill(root){root.querySelectorAll('.segs[data-seg]').forEach(b=>{const k=b.dataset.seg,on=b.querySelectorAll('i.on').length,prev=SEGS.get(k);SEGS.set(k,on);if(prev==null||on<=prev||!motionOK())return;[...b.querySelectorAll('i.on')].slice(prev).forEach((i,j)=>i.animate([{backgroundSize:'0% 100%'},{backgroundSize:'100% 100%'}],{duration:MOT.slow,delay:j*80,easing:EASE,fill:'backwards'}));});}
 /* Text size: the page grows or shrinks in place instead of snapping */

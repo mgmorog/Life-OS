@@ -16,7 +16,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
     for(let i=1;i<=12;i++){const d=new Date();d.setDate(d.getDate()-i);if(d.getDay()===0||d.getDay()===6)continue;d.setHours(9,30,0,0);T('Deep task '+i,{priority:'high',date:K(-i),doneDates:{[K(-i)]:d.getTime()}});}
     T('Draft memo one',{date:K(-3),spent:50,doneDates:{[K(-3)]:Date.now()-3*864e5}});T('Draft memo two',{date:K(-5),spent:55,doneDates:{[K(-5)]:Date.now()-5*864e5}});
     T('Return the cables',{slips:3});T('Sort out the 529 plan',{dur:180});
-    const pr=L.create('project',{title:'Big launch',deadline:K(4),area:'Career',steps:[]});for(let i=0;i<8;i++)T('Launch task '+i,{part:pr.id,date:null,dur:120});
+    const pr=L.create('goal',{track:'linked',title:'Big launch',deadline:K(4),area:'Career',steps:[]});for(let i=0;i<8;i++)T('Launch task '+i,{part:pr.id,date:null,dur:120});
     L.t.setToolOn('Relationships','people',true);L.create('entry',{hub:'Relationships',tool:'people',f:{what:'Jordan Lee',topics:'Budget timeline\nHoliday plans',every:30}});
     const nm=new Date().getHours()*60+new Date().getMinutes();if(nm<23*60+20)L.create('block',{title:'Coffee with Jordan',date:tk,start:nm+20,dur:30,repeat:{type:'never'}});
     const h1=L.create('habit',{title:'Floss',days:[0,1,2,3,4,5,6],startDate:K(-40),logs:{[K(-3)]:true,[K(-10)]:true},area:'Health'});

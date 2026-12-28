@@ -43,7 +43,7 @@ function rwRingSheet(dk){const st=rwDay(dk),pc=Math.round(st.done/Math.max(st.to
 /* ---------- Done: everything you finished, newest first ---------- */
 function rwDoneItems(a,b){const out=[],inR=d=>d>=a&&d<=b,at=v=>typeof v==='number'&&v>1e12?new Date(v):null;
   get.all('task',{archived:true,every:true}).forEach(t=>{const p=t.part&&get.id(t.part);Object.entries(t.doneDates||{}).forEach(([d,v])=>{if(inR(d))out.push({d,at:at(v),title:t.title,type:'Task',area:t.area||(p&&p.area),go:()=>taskSheet(t)});});});
-  [...get.all('goal',{archived:true,every:true}),...get.all('project',{archived:true,every:true})].forEach(g=>(g.steps||[]).forEach(s=>{if(!s.d||!s.doneAt)return;const d=k(new Date(s.doneAt));if(inR(d))out.push({d,at:new Date(s.doneAt),title:s.t,type:`Step · ${g.title}`,area:g.area,go:()=>App.go('plan',{id:g.id})});}));
+  get.all('goal',{archived:true,every:true}).forEach(g=>(g.steps||[]).forEach(s=>{if(!s.d||!s.doneAt)return;const d=k(new Date(s.doneAt));if(inR(d))out.push({d,at:new Date(s.doneAt),title:s.t,type:`Step · ${g.title}`,area:g.area,go:()=>App.go('plan',{id:g.id})});}));
   get.all('habit',{archived:true,every:true}).forEach(h=>Object.keys(h.logs||{}).forEach(d=>{if(inR(d)&&habitDone(h,d)){const m=(h.logT||{})[d];const t=m!=null?fromK(d):null;if(t)t.setHours(Math.floor(m/60),m%60);out.push({d,at:t,title:h.title,type:'Habit',area:h.area,go:()=>App.go('habit',{id:h.id})});}}));
   get.all('routine',{archived:true,every:true}).forEach(r=>Object.entries(r.runs||{}).forEach(([d,v])=>{if(inR(d))out.push({d,at:at(v),title:r.title,type:'Routine',area:r.area,go:()=>App.go('routine',{id:r.id})});}));
   get.all('plan').forEach(p=>{if(!p.committed||!p.committedAt)return;const d=k(new Date(p.committedAt));if(inR(d)&&/^w-/.test(p.key||''))out.push({d,at:new Date(p.committedAt),title:`Planned the week of ${mdS(fromK(p.key.slice(2)))}`,type:'Studio',go:()=>App.go('studio')});});
@@ -85,7 +85,7 @@ function rwScoreOf(r){if(r.score!=null)return r.score;const s=r.stats;if((r.peri
 /* ---------- area levels ---------- */
 function rwPoints(){const by={},cap={};const add=(a,n,d,c)=>{if(!a)return;if(c){const key=a+'|'+d;if((cap[key]||0)>=5)return;cap[key]=(cap[key]||0)+1;}by[a]=(by[a]||0)+n;};
   get.all('task',{archived:true,every:true}).forEach(t=>{const p=t.part&&get.id(t.part),a=t.area||(p&&p.area);Object.keys(t.doneDates||{}).forEach(d=>add(a,1,d));});
-  [...get.all('goal',{archived:true,every:true}),...get.all('project',{archived:true,every:true})].forEach(g=>(g.steps||[]).forEach(s=>{if(s.d)add(g.area,3);}));
+  get.all('goal',{archived:true,every:true}).forEach(g=>(g.steps||[]).forEach(s=>{if(s.d)add(g.area,3);}));
   get.all('habit',{archived:true,every:true}).forEach(h=>Object.keys(h.logs||{}).forEach(d=>{if(habitDone(h,d))add(h.area,1,d,true);}));
   get.all('entry').forEach(x=>{if(x.hub&&x.f&&x.f.date&&!isCfg(x))add(x.hub,1,x.f.date,true);});
   return by;}
@@ -93,7 +93,7 @@ function rwLevel(p){let lv=1,need=15,left=p||0;while(left>=need){left-=need;lv++
 /* where this month's points came from, for the area page */
 function rwAreaMonth(a){const m0=k(new Date(today().getFullYear(),today().getMonth(),1)),r={tasks:0,steps:0,logs:0},cap={};const c=d=>{const key=d;if((cap[key]||0)>=5)return false;cap[key]=(cap[key]||0)+1;return true;};
   get.all('task',{archived:true,every:true}).forEach(t=>{const p=t.part&&get.id(t.part);if((t.area||(p&&p.area))!==a)return;Object.keys(t.doneDates||{}).forEach(d=>{if(d>=m0)r.tasks++;});});
-  [...get.all('goal',{archived:true,every:true}),...get.all('project',{archived:true,every:true})].forEach(g=>{if(g.area!==a)return;(g.steps||[]).forEach(s=>{if(s.d&&s.doneAt&&k(new Date(s.doneAt))>=m0)r.steps+=3;});});
+  get.all('goal',{archived:true,every:true}).forEach(g=>{if(g.area!==a)return;(g.steps||[]).forEach(s=>{if(s.d&&s.doneAt&&k(new Date(s.doneAt))>=m0)r.steps+=3;});});
   get.all('habit',{archived:true,every:true}).forEach(h=>{if(h.area!==a)return;Object.keys(h.logs||{}).forEach(d=>{if(d>=m0&&habitDone(h,d)&&c(d))r.logs++;});});
   get.all('entry').forEach(x=>{if(x.hub===a&&x.f&&x.f.date>=m0&&!isCfg(x)&&c(x.f.date))r.logs++;});
   return r;}
@@ -124,7 +124,7 @@ const RW_BADGES=[
   ['reviews10','10 reviews','Finish 10 reviews','books',c=>c.reviews>=10,'dusk'],
   ['week90','90% week','Get 90% of a week done','star',c=>(c.bests.weekScore||{}).v>=90],
   ['goal1','Goal reached','Achieve a goal','flag',c=>c.goals>=1],
-  ['finisher','Finisher','Finish a project','project',c=>c.projects>=1],
+  ['finisher','Finisher','Achieve 3 goals','target',c=>c.goals>=3],
   ['plant10','Gardener','Turn 10 ideas into plans','leaf',c=>c.planted>=10],
   ['level5','Level 5','Get a life area to Level 5','medal',c=>c.topLevel>=5],
   ['level10','Level 10','Get a life area to Level 10','medal',c=>c.topLevel>=10,'ember']];
@@ -136,7 +136,7 @@ function rwCtx(r,bests,levels){const tk=todayK(),ws=k(weekStartOf(today())),la=a
   return{plans:get.all('plan').filter(p=>p.committed),sorted:get.all('trashed').filter(t=>t.rec&&t.rec.kind==='idea').length+r.planted.length,
     lastWeekClear:lw.length>=5&&lw.every(t=>isDone(t,t.date)),bests,early,full:Object.keys(r.full).length,comeback,streakD,streakW,frzUsed:r.frz.used||0,
     tasks:tasks.reduce((n,t)=>n+Object.keys(t.doneDates||{}).length,0),reviews:get.all('review').length,
-    goals:get.all('goal',{archived:true,every:true}).filter(g=>g.finished).length,projects:get.all('project',{archived:true,every:true}).filter(p=>p.finished).length,
+    goals:get.all('goal',{archived:true,every:true}).filter(g=>g.finished).length,
     planted:r.planted.length,topLevel:Math.max(1,...Object.values(levels))};}
 /* the real best run for a habit; weekly habits used to report their current run as the best */
 function rwHabitBest(h){if(!habitWeekly(h)||h.everyN)return habitBest(h);const t=h.target||1,st=habitStart(h),end=k(weekStartOf(today()));let d=k(weekStartOf(fromK(st))),run=0,best=0;
@@ -146,8 +146,8 @@ function rwHabitBest(h){if(!habitWeekly(h)||h.everyN)return habitBest(h);const t
 var RW_PALS=[['moss','Moss','#55703F','olive','planner'],['harbor','Harbor','#2E6B7A','blue','nooverdue'],['dusk','Dusk','#5B4A85','plum','reviews10'],['ember','Ember','#A24E36','rose','level10']];
 
 /* ---------- the idea garden ---------- */
-const RW_PLANT={project:'tree',goal:'flower',habit:'grass',routine:'grass'};
-function rwPlantCheck(idea){if(!rwOn())return;const now=Date.now(),kinds=['task','habit','goal','project','routine','block','allday','list'];let best=null;
+const RW_PLANT={goal:'flower',habit:'grass',routine:'grass'};
+function rwPlantCheck(idea){if(!rwOn())return;const now=Date.now(),kinds=['task','habit','goal','routine','block','allday','list'];let best=null;
   recs.forEach(x=>{if(kinds.includes(x.kind)&&x.createdAt&&now-x.createdAt<12000&&(!best||x.createdAt>best.createdAt))best=x;});
   if(!best)return;const r=rwRec();if(r.planted.some(p=>p.id===best.id))return;r.planted.push({id:best.id,t:RW_PLANT[best.kind]||'sprout',a:best.area||idea.area||null,d:todayK()});if(r.planted.length>400)r.planted=r.planted.slice(-400);put(r,{silent:true});}
 function rwGarden(){if(!rwOn('rwGarden'))return null;const r=rwRec(),from=addK(todayK(),-90),l=r.planted.filter(p=>p.d>=from).slice(-30);if(!l.length)return null;
@@ -157,9 +157,8 @@ function rwGarden(){if(!rwOn('rwGarden'))return null;const r=rwRec(),from=addK(t
     else if(p.t==='flower')svg+=`<g${fade}><path d="M${x} ${y}V${y-28}" stroke="var(--accent)" stroke-width="2.5"/><ellipse cx="${x-6}" cy="${y-13}" rx="6" ry="3" fill="var(--accent-mid)" transform="rotate(-30 ${x-6} ${y-13})"/><circle cx="${x}" cy="${y-31}" r="6.5" fill="${c}"/><circle cx="${x}" cy="${y-31}" r="2.4" fill="var(--amber-mid)"/></g>`;
     else if(p.t==='grass')svg+=`<g${fade}><path d="M${x-7} ${y}q3-13 2-19M${x} ${y}q0-15 1-22M${x+7} ${y}q-2-11-4-17" stroke="var(--accent-mid)" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
     else svg+=`<g${fade}><path d="M${x} ${y}V${y-15}" stroke="var(--accent)" stroke-width="2.5"/><ellipse cx="${x-5}" cy="${y-15}" rx="6" ry="3" fill="var(--accent-mid)" transform="rotate(-30 ${x-5} ${y-15})"/><ellipse cx="${x+5}" cy="${y-18}" rx="6" ry="3" fill="var(--accent-mid)" transform="rotate(30 ${x+5} ${y-18})"/></g>`;});
-  const pj=l.filter(p=>p.t==='tree').length;
   return Card({cls:'rwgarden'},el('div',{class:'rwgsvg',html:`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Your idea garden: ${n} plants">${svg}</svg>`}),
-    el('div',{class:'rwgcap'},el('b',{class:'serif'},'Everything has a home'),el('small',{},`${n} idea${n===1?'':'s'} planted in the last 90 days${pj?` · ${pj} became project${pj===1?'':'s'}`:''}`)));}
+    el('div',{class:'rwgcap'},el('b',{class:'serif'},'Everything has a home'),el('small',{},`${n} idea${n===1?'':'s'} planted in the last 90 days`)));}
 
 /* ---------- streak freezes ---------- */
 function rwFreezeEarn(r,first){let changed=false;
@@ -184,7 +183,7 @@ function rwFreezeCard(){const o=rwFreezeOffer();if(!o)return null;if(get.setting
     el('div',{class:'rwfzb'},Button(`Use a freeze · ${r.frz.n} left`,{variant:'primary',style:'flex:2',onclick:()=>{rwUseFreeze(o);toast('Streak kept',null,null,{force:true});}}),Button('Let it reset',{variant:'quiet',style:'flex:1',onclick:()=>{const q=rwRec();q.frz.asked[key]=1;put(q);}})));}
 
 /* ---------- the check: runs after changes and once on open ---------- */
-const RW_KINDS=new Set(['task','habit','goal','project','plan','review','idea','routine','entry','settings']);
+const RW_KINDS=new Set(['task','habit','goal','plan','review','idea','routine','entry','settings']);
 let rwT=null,rwRT=null;
 function rwSoon(){clearTimeout(rwT);rwT=setTimeout(()=>{try{rwCheck();}catch(e){console.warn(e);}},1200);}
 function rwHook(r,gone){if(!r||r.kind==='rewards'||!RW_KINDS.has(r.kind))return;
@@ -246,7 +245,7 @@ function rwYearStory(y){const H=yirHighlights(y),r=rwRec(),a=`${y}-01-01`,b=`${y
   if(H.streak)cards.push([H.streak.n,`${H.streak.weekly?'week':'day'} best streak · ${H.streak.name}`]);
   if(H.workouts)cards.push([H.workouts,'workouts']);
   if(H.month)cards.push([null,`Your busiest month was ${MONL[H.month.m]}`]);
-  {const by={};get.all('task',{archived:true,every:true}).forEach(t=>{const p=t.part&&get.id(t.part),ar=t.area||(p&&p.area);if(!ar)return;Object.keys(t.doneDates||{}).forEach(d=>{if(d>=a&&d<=b)by[ar]=(by[ar]||0)+1;});});[...get.all('goal',{archived:true,every:true}),...get.all('project',{archived:true,every:true})].forEach(g=>(g.steps||[]).forEach(s=>{if(g.area&&s.d&&s.doneAt&&k(new Date(s.doneAt))>=a&&k(new Date(s.doneAt))<=b)by[g.area]=(by[g.area]||0)+3;}));const top=Object.entries(by).sort((p,q)=>q[1]-p[1])[0];if(top)cards.push([null,`Most growth: ${top[0]}, now Level ${rwLevel(rwPoints()[top[0]]||0).level}`]);}
+  {const by={};get.all('task',{archived:true,every:true}).forEach(t=>{const p=t.part&&get.id(t.part),ar=t.area||(p&&p.area);if(!ar)return;Object.keys(t.doneDates||{}).forEach(d=>{if(d>=a&&d<=b)by[ar]=(by[ar]||0)+1;});});get.all('goal',{archived:true,every:true}).forEach(g=>(g.steps||[]).forEach(s=>{if(g.area&&s.d&&s.doneAt&&k(new Date(s.doneAt))>=a&&k(new Date(s.doneAt))<=b)by[g.area]=(by[g.area]||0)+3;}));const top=Object.entries(by).sort((p,q)=>q[1]-p[1])[0];if(top)cards.push([null,`Most growth: ${top[0]}, now Level ${rwLevel(rwPoints()[top[0]]||0).level}`]);}
   {const n=Object.values(r.bests).filter(v=>v.d>=a&&v.d<=b).length;if(n)cards.push([n,`personal best${n===1?'':'s'} set`]);}
   {const n=r.planted.filter(p=>p.d>=a&&p.d<=b).length;if(n)cards.push([n,`idea${n===1?'':'s'} turned into plans`]);}
   {const n=Object.values(r.badges).filter(d=>d>=a&&d<=b).length;if(n)cards.push([n,`badge${n===1?'':'s'} earned`]);}

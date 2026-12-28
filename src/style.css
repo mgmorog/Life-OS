@@ -5520,6 +5520,10 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .gwprompt{display:block;font-size:22px;font-weight:var(--fw-regular);line-height:1.3;padding:var(--s2) var(--s1)}.gwletter{white-space:pre-wrap;font-size:18px;line-height:1.55;padding:var(--s2) var(--s1)}
 .gwcmp{display:grid}.gwcmph,.gwcmpr{display:grid;grid-template-columns:1fr 60px 110px;gap:var(--s2);padding:var(--s2) var(--s1);text-align:left}.gwcmph{font-size:var(--fs-label);color:var(--muted)}.gwcmpr{border:0;border-top:1px solid var(--line);background:none}
 
+/* v405 · a goal's own tasks */
+.gtasks{padding-top:var(--s1)}
+.gtasks>.prow2:first-child,.gtasks>div:first-child>.prow2:first-child{border-top:0}
+
 /* v401 · Skincare */
 .skth{width:var(--size-44);height:var(--size-44);flex:none;border-radius:var(--r-micro);background:#fff;border:1px solid var(--hairline);display:grid;place-items:center;overflow:hidden;font-size:var(--fs-micro);font-weight:var(--fw-strong);color:var(--accent-deep)}
 .skth img{width:100%;height:100%;object-fit:contain;padding:3px}

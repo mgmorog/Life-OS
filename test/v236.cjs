@@ -43,17 +43,17 @@ ok('countdown pill on other pages',await p.evaluate(()=>{const n=document.queryS
 await p.screenshot({path:'/tmp/v236_focus.png'});
 ok('PWA schedule includes focus end',await p.evaluate(()=>window.__lifeos.fx.PWA.upcoming().some(x=>x.key.startsWith('focus|'))));
 await p.evaluate(()=>window.__lifeos.fx.finishFocus({discard:true}));await p.waitForTimeout(300);
-// Select several: tasks hold menu Select + project move
-await p.evaluate(()=>{const X=window.__lifeos;X.create('project',{title:'Q4 closeouts'});X.App.state.taskSel=new Set();X.App.refresh();});await p.waitForTimeout(500);
+// Select several: tasks hold menu Select + goal move
+await p.evaluate(()=>{const X=window.__lifeos;X.create('goal',{title:'Q4 closeouts'});X.App.state.taskSel=new Set();X.App.refresh();});await p.waitForTimeout(500);
 await p.evaluate(()=>{const rows=[...document.querySelectorAll('#view .tsel')];rows.slice(0,2).forEach(r=>r.click());});await p.waitForTimeout(300);
 await p.evaluate(()=>{const rows=[...document.querySelectorAll('#view .tsel')];rows[1]&&rows[1].click();});await p.waitForTimeout(300);
 const selN=await p.evaluate(()=>window.__lifeos.App.state.taskSel.size);
 const bar=await p.evaluate(()=>{const s=document.querySelector('.selbar');if(!s)return null;const r=s.getBoundingClientRect();return {bottom:r.bottom,h:innerHeight,txt:s.textContent};});
 ok('selection bar at the bottom',bar&&bar.bottom>bar.h-140,bar);
 await p.screenshot({path:'/tmp/v236_select.png'});
-await p.evaluate(()=>[...document.querySelectorAll('.selbar .chip')].find(c=>c.textContent.startsWith('Project')).click());await p.waitForTimeout(400);
+await p.evaluate(()=>[...document.querySelectorAll('.selbar .chip')].find(c=>c.textContent.startsWith('Goal')).click());await p.waitForTimeout(400);
 await p.evaluate(()=>{const r=[...document.querySelectorAll('.sheet .li')].find(x=>x.textContent.includes('Q4 closeouts'));r.click();});await p.waitForTimeout(500);
-ok('tasks moved to project',await p.evaluate(n=>{const X=window.__lifeos,pr=X.get.all('project').find(p=>p.title==='Q4 closeouts');return X.get.all('task').filter(t=>t.part===pr.id).length===n&&n>0;},selN),selN);
+ok('tasks moved to a goal',await p.evaluate(n=>{const X=window.__lifeos,pr=X.get.all('goal').find(p=>p.title==='Q4 closeouts');return X.get.all('task').filter(t=>t.part===pr.id).length===n&&n>0;},selN),selN);
 // list select
 const lid=await p.evaluate(()=>{const X=window.__lifeos;const l=X.create('list',{title:'Groceries test',items:[{id:'a',t:'Eggs',d:false},{id:'b',t:'Milk',d:false},{id:'c',t:'Bread',d:false}],sections:[]});X.App.go('list',{id:l.id});return l.id;});await p.waitForTimeout(500);
 await p.evaluate(id=>{window.__lifeos.App.state.listSel={id,set:new Set(['a','b'])};window.__lifeos.App.refresh();},lid);await p.waitForTimeout(400);

@@ -31,8 +31,8 @@ function viewPlanWeek(root,anchor){
 }
 
 /* ---------- Work linked to goals ---------- */
-function goalFor(rec){let p=rec&&rec.part&&get.id(rec.part);if(p&&p.kind==='project'&&p.part)p=get.id(p.part)||p;return p&&p.kind==='goal'?p:null;}
-function linkLabel(rec){const p=rec&&rec.part&&get.id(rec.part);if(!p||!['goal','project','habit'].includes(p.kind))return null;const g=goalFor(rec);return `Moves ${(g||p).title} forward`;}
+function goalFor(rec){let p=rec&&rec.part&&get.id(rec.part);return p&&p.kind==='goal'?p:null;}
+function linkLabel(rec){const p=rec&&rec.part&&get.id(rec.part);if(!p||!['goal','habit'].includes(p.kind))return null;const g=goalFor(rec);return `Moves ${(g||p).title} forward`;}
 function goalPulseAround(rec,on,fn){const g=on?goalFor(rec):null;if(!g)return fn();const a=goalProgress(g),out=fn(),b=goalProgress(g);if(b>a){App.state.goalPulse={id:g.id,from:a,to:b,at:Date.now()};toast(`${rec.title||'Done'}. ${g.title} is now at ${Math.round(b*100)}%.`);}return out;}
 function goalPulseCard(){const S=App.state,z=S.goalPulse;if(!z)return null;const g=get.id(z.id);if(!g||Date.now()-z.at>8000){S.goalPulse=null;return null;}
   if(!z.t)z.t=setTimeout(()=>{S.goalPulse=null;if(S.view==='today')App.refresh();},8000-(Date.now()-z.at));
@@ -57,7 +57,7 @@ function forecastCard(g){const f=goalForecast(g);if(!f)return null;const late=f.
 /* ---------- Tasks: type it, and stop carrying it ---------- */
 function taskQuickAdd(page,seedDate){
   const S=App.state,chips=el('div',{class:'tags',style:'margin-top:0;flex-wrap:wrap'});
-  const read=()=>{let raw0=inp.value.trim(),hi=false,area=null;raw0=raw0.replace(/(^|\s)!{1,3}(?=\s|$)/g,()=>{hi=true;return ' ';}).replace(/(^|\s)#([A-Za-z][\w-]*)/g,(m,sp,tag)=>{const t=tag.toLowerCase().replace(/[-_]/g,''),a=(get.settings().areas||AREAS).find(x=>x.toLowerCase().replace(/\s/g,'').startsWith(t));if(a){area=a;return ' ';}return m;}).replace(/\s+/g,' ').trim();const raw=raw0,w=parseWhen(raw,new Date());const words=raw.toLowerCase().split(/\W+/).filter(x=>x.length>3),pr=get.all('project').find(p=>words.some(x=>p.title.toLowerCase().split(/\W+/).includes(x)));return{title:w.title||raw,date:w.date||(w.deadline?null:seedDate),time:w.time??null,deadline:w.deadline||null,part:pr?pr.id:null,area:area||(pr?pr.area||null:null),priority:hi?'high':'normal',reminder:w.time!=null?0:null,_pr:pr};};
+  const read=()=>{let raw0=inp.value.trim(),hi=false,area=null;raw0=raw0.replace(/(^|\s)!{1,3}(?=\s|$)/g,()=>{hi=true;return ' ';}).replace(/(^|\s)#([A-Za-z][\w-]*)/g,(m,sp,tag)=>{const t=tag.toLowerCase().replace(/[-_]/g,''),a=(get.settings().areas||AREAS).find(x=>x.toLowerCase().replace(/\s/g,'').startsWith(t));if(a){area=a;return ' ';}return m;}).replace(/\s+/g,' ').trim();const raw=raw0,w=parseWhen(raw,new Date());const words=raw.toLowerCase().split(/\W+/).filter(x=>x.length>3),pr=get.all('goal').filter(p=>!p.finished).find(p=>words.some(x=>p.title.toLowerCase().split(/\W+/).includes(x)));return{title:w.title||raw,date:w.date||(w.deadline?null:seedDate),time:w.time??null,deadline:w.deadline||null,part:pr?pr.id:null,area:area||(pr?pr.area||null:null),priority:hi?'high':'normal',reminder:w.time!=null?0:null,_pr:pr};};
   let chipsWas=new Set();const draw=()=>{const was=chipsWas;chipsWas=new Set();chips.innerHTML='';growBtn(addB,!!inp.value.trim());if(!inp.value.trim()){chips.hidden=true;return;}chips.hidden=false;const d=read(),open=()=>{const{_pr,...seed}=d;inp.value='';taskSheet(null,seed);draw();};
     [d.date?relDay(d.date):'No date',d.time!=null?fmtT(d.time):null,d.deadline?`Due ${relDay(d.deadline)}`:null,d._pr?d._pr.title:null,d.priority==='high'?'High priority':null,d.area&&!(d._pr&&d._pr.area===d.area)?d.area:null].filter(Boolean).forEach((t,i)=>{const b=el('button',{class:'ochip',onclick:open},t);chips.append(b);chipsWas.add(t);if(!was.has(t)&&motionOK())b.animate([{opacity:0,transform:'translateY(-6px) scale(.7)'},{opacity:1,transform:'scale(1.06)',offset:.6},{opacity:1,transform:'none'}],{duration:MOT.base,easing:SPRING});});};
   const save=()=>{if(!inp.value.trim())return false;const{_pr,...d}=read();create('task',Object.assign({notes:'',steps:[],repeat:{type:'never',end:null},remUnit:'minute',photos:[]},d));inp.value='';draw();return true;};
@@ -79,7 +79,7 @@ async function playerAwake(on){try{if(on&&!playerLock&&navigator.wakeLock){playe
 setInterval(()=>{if(playerLock&&App.state&&App.state.view!=='player')playerAwake(false);},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&App.state&&App.state.view==='player')playerAwake(true);});
 
-/* ---------- Projects: plan back from the due date ---------- */
+/* ---------- Goals: plan back from the due date ---------- */
 function backPlanWeeks(deadline){const first=addD(weekStartOf(today()),7),end=weekStartOf(fromK(deadline)),out=[];let d=first;while(d<end&&out.length<26){out.push(k(d));d=addD(d,7);}if(!out.length&&first<=fromK(deadline))out.push(k(first));return out;}
 function backPlanSheet(r){const weeks=backPlanWeeks(r.deadline),tasks=depOrder(projectTasks(r).filter(t=>!taskDone(t)&&!t.date));if(!weeks.length){toast('The due date is too close to spread these out.');return;}
   const use=weeks.length>=3?weeks.slice(0,-1):weeks,buffer=weeks.length>=3?weeks[weeks.length-1]:null,pl=new Map(tasks.map((t,i)=>[t,use[Math.min(use.length-1,Math.floor(i*use.length/tasks.length))]]));depFixWeeks(pl,use);

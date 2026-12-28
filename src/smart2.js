@@ -4,7 +4,7 @@ SM_TODAY.push(
  ['best','Your best hours','Mornings: block your Top 3 when you do your best work','Nudges'],
  ['moved','Tasks you keep moving','After three moves, a question','Nudges'],
  ['big','Break big tasks down','Tasks over two hours get first steps','Nudges'],
- ['risk','Deadline risk','When a project has more work than time','Nudges'],
+ ['risk','Deadline risk','When a goal has more work than time','Nudges'],
  ['place','Tasks for where you are','Home tasks on work-from-home days','Moments'],
  ['focus','Protect focus time','Sundays, when next week has little deep-work time','Moments'],
  ['prep','Meeting prep','Before a meeting with someone in People','Nudges'],
@@ -48,26 +48,26 @@ async function sm2BreakSheet(t){let inst,L=null;const draw=b=>{b.replaceChildren
   L=((j&&j.steps)||[]).filter(x=>x&&x.t).slice(0,5).map(x=>({t:String(x.t).slice(0,90),min:Math.max(5,Math.min(240,+x.min||15)),on:true}));if(!L.length){inst.close();return;}draw(inst.body);}
 
 /* ---------- 5 · deadline risk, early ---------- */
-function sm2Risk(tk){const out=[];get.all('project').filter(p=>!p.finished&&!p.paused&&p.deadline&&p.deadline>tk).forEach(p=>{const open=projectTasks(p).filter(t=>!taskDone(t));if(!open.length)return;const need=open.reduce((n,t)=>n+(+t.dur||30),0);
+function sm2Risk(tk){const out=[];get.all('goal').filter(p=>!p.finished&&!p.paused&&p.deadline&&p.deadline>tk).forEach(p=>{const open=projectTasks(p).filter(t=>!taskDone(t));if(!open.length)return;const need=open.reduce((n,t)=>n+(+t.dur||30),0);
   let free=0;for(let d=tk;d<p.deadline;d=addK(d,1)){try{free+=Math.max(0,freeMinutes(d)-smTasksOn(d).reduce((n,e)=>n+(+e.rec.dur||30),0))*0.15;}catch(e){}}
   if(need>free&&need>=120)out.push({p,need,free:Math.round(free)});});return out.sort((a,b)=>a.p.deadline<b.p.deadline?-1:1);}
 function sm2RiskRow(tk,aRow){if(!smOn('risk'))return;const no=get.settings().sm2RiskNo||{};const r=sm2Risk(tk).find(x=>!(no[x.p.id]&&daysBetween(no[x.p.id],tk)<7));if(!r)return;
-  aRow(`${r.p.title} is at risk`,`About ${fmtDurS(r.need)} of tasks left, ${fmtDurS(r.free)} of free time before ${relDay(r.p.deadline)}`,()=>{let inst;inst=openSheet({title:`${r.p.title} is at risk`,left:{label:'Close'},build:b=>{b.append(Caption(`Open tasks add up to about ${fmtDurS(r.need)}. Before ${sm2Rel(r.p.deadline)} you have roughly ${fmtDurS(r.free)} of time you usually give one project.`,{as:'p',style:'padding:0 var(--s1) var(--s3)'}),el('div',{class:'list'},
-    Row({onclick:()=>{inst.close();projectSheet(r.p);}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Move the date')),RowEnd('chevron')),
+  aRow(`${r.p.title} is at risk`,`About ${fmtDurS(r.need)} of tasks left, ${fmtDurS(r.free)} of free time before ${relDay(r.p.deadline)}`,()=>{let inst;inst=openSheet({title:`${r.p.title} is at risk`,left:{label:'Close'},build:b=>{b.append(Caption(`Open tasks add up to about ${fmtDurS(r.need)}. Before ${sm2Rel(r.p.deadline)} you have roughly ${fmtDurS(r.free)} of time you usually give one goal.`,{as:'p',style:'padding:0 var(--s1) var(--s3)'}),el('div',{class:'list'},
+    Row({onclick:()=>{inst.close();goalSheet(r.p);}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Move the date')),RowEnd('chevron')),
     Row({onclick:()=>{inst.close();try{smFitSheet();}catch(e){App.go('studio');}}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Find time'),el('small',{},'Free slots this week')),RowEnd('chevron')),
-    Row({onclick:()=>{inst.close();App.go('plan',{id:r.p.id});}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Trim tasks'),el('small',{},'Open the project')),RowEnd('chevron'))),
+    Row({onclick:()=>{inst.close();App.go('plan',{id:r.p.id});}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Trim tasks'),el('small',{},'Open the goal')),RowEnd('chevron'))),
     Button('Remind me next week',{variant:'text',full:true,onclick:()=>{setSettings({sm2RiskNo:Object.assign({},no,{[r.p.id]:tk})});inst.close();App.refresh();}}));}});});}
 
-/* ---------- 6 · follow-ups make themselves, and 17 · what's next on a project ---------- */
+/* ---------- 6 · follow-ups make themselves, and 17 · what's next on a goal ---------- */
 const SM2_ASK=/^(ask|email|e-mail|text|message|ping|call|check with|follow up with|remind)\s+([A-Z][\w'’-]+)/;
 function sm2Done(t){try{trDone(t);}catch(e){}if(!t||t.kind!=='task')return;setTimeout(()=>{if(isOpenTask(t))return;
   const tt=String(t.title||''),m=SM2_ASK.exec(tt.charAt(0).toLowerCase()+tt.slice(1));if(m&&get.settings().sm2Follow!==false&&!/^(Mom|Dad)$/.test(m[2])){const who=m[2],fu=addK(todayK(),3);toast(`Waiting on ${who}? Follow up ${sm2Rel(fu)}.`,()=>{create('wait',{title:t.title.replace(/^(ask|email|e-mail|text|message|ping|call|check with|follow up with|remind)\s+/i,''),who,since:todayK(),follow:fu,notes:'',done:false});toast(`Added to Waiting · ${who}`);},'Yes',{force:true});return;}
-  const p=t.part&&get.id(t.part);if(p&&p.kind==='project'&&!p.finished&&projectTasks(p).length>1&&!projectTasks(p).some(x=>!taskDone(x))&&get.settings().sm2Next!==false)sm2NextSheet(p,t);},700);}
+  const p=t.part&&get.id(t.part);if(p&&p.kind==='goal'&&p.track==='linked'&&!p.finished&&projectTasks(p).length>1&&!projectTasks(p).some(x=>!taskDone(x))&&get.settings().sm2Next!==false)sm2NextSheet(p,t);},700);}
 function sm2NextSheet(p,last){let inst,sug=null;const add=title=>{create('task',{title,notes:'',steps:[],date:null,time:null,repeat:{type:'never',end:null},priority:'normal',part:p.id,area:p.area||null,photos:[]});inst.close();toast(`Added to ${p.title}`);App.refresh();};
   const draw=b=>{b.replaceChildren(Caption(`You finished ${last.title}. Nothing else is open on ${p.title}.`,{as:'p',style:'padding:0 var(--s1) var(--s3)'}));
     if(sug)b.append(el('div',{class:'list'},sug.map(s=>Row({onclick:()=>add(s)},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},s)),RowEnd('chevron')))));
-    else b.append(Button('Suggest next steps with Claude',{variant:'secondary',full:true,onclick:async()=>{smBusy(b,'Thinking about what comes next…');const j=await smAsk(`A project called "${p.title}" just had its last open task done: "${last.title}". Done earlier: ${projectTasks(p).map(x=>x.title).slice(0,12).join('; ')}. Suggest the 3 most likely next tasks, each under 7 words, starting with a verb. JSON: {"next":["..."]}`);sug=((j&&j.next)||[]).filter(Boolean).slice(0,3).map(String);if(!sug.length)sug=null;draw(b);}}));
-    b.append(el('div',{class:'list',style:'margin-top:var(--s3)'},Row({onclick:()=>{inst.close();App.state._focusPt=true;App.go('plan',{id:p.id});}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Add my own')),RowEnd('chevron')),Row({onclick:()=>{inst.close();finishProject(p);}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Mark the project done')),RowEnd('chevron'))));};
+    else b.append(Button('Suggest next steps with Claude',{variant:'secondary',full:true,onclick:async()=>{smBusy(b,'Thinking about what comes next…');const j=await smAsk(`A goal called "${p.title}" just had its last open task done: "${last.title}". Done earlier: ${projectTasks(p).map(x=>x.title).slice(0,12).join('; ')}. Suggest the 3 most likely next tasks, each under 7 words, starting with a verb. JSON: {"next":["..."]}`);sug=((j&&j.next)||[]).filter(Boolean).slice(0,3).map(String);if(!sug.length)sug=null;draw(b);}}));
+    b.append(el('div',{class:'list',style:'margin-top:var(--s3)'},Row({onclick:()=>{inst.close();App.state._focusPt=true;App.go('plan',{id:p.id});}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Add my own')),RowEnd('chevron')),Row({onclick:()=>{inst.close();achieveSheet(p);}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Mark the goal achieved')),RowEnd('chevron'))));};
   inst=openSheet({title:`${p.title}: what’s next?`,left:{label:'Not now'},build:b=>draw(b)});}
 
 /* ---------- 8 · tasks for where you are ---------- */
@@ -187,5 +187,5 @@ function sm2Put(prev,r){if(!r)return;try{trMoved(prev,r);}catch(e){}try{if(r.kin
 function smart2TodayRows(dk,aRow,extras){const tk=todayK();if(dk!==tk)return;[()=>{const c=typeof ciCard==='function'&&ciCard(tk);if(c)extras.unshift(c);},()=>{const tc=typeof tomorrowCard==='function'&&tomorrowCard(tk);if(tc)extras.unshift(tc);},()=>{if(typeof c3TodayRows==='function')c3TodayRows(tk,aRow,extras);},()=>trTodayRows(tk,aRow),()=>sm2Prep(tk,extras),()=>sm2BestRow(tk,aRow),()=>sm2RiskRow(tk,aRow),()=>sm2MovedRow(tk,aRow),()=>sm2BigRow(tk,aRow),()=>sm2SaveRow(tk,aRow),()=>sm2PastRow(tk,aRow),()=>sm2PlaceRow(tk,aRow),()=>sm2FocusRow(tk,aRow),()=>sm2BillRow(tk,aRow),()=>sm2PaceRow(tk,aRow),()=>sm2ChoreRow(tk,aRow),()=>sm2MealRow(tk,aRow),()=>cxTodayRows(tk,aRow)].forEach(f=>{try{f();}catch(e){console.warn(e);}});}
 
 /* Settings › Smart: the helpers that act when you tick, type or add */
-function sm2Settings(group,ctx,s){const g=group('Helpers');[['sm2Follow','Follow-ups','Ticking “Ask Jordan…” offers a follow-up in three days'],['sm2Next','What’s next on a project','When its last task is done'],['sm2Dupes','Catch duplicates','When you add a task you already have'],['sm2Split','One sentence, several ideas','“Buy milk and call Mom” saves as two']].forEach(([k2,l,sub])=>setToggle(ctx,g,null,l,sub,s[k2]!==false,v=>setSettings({[k2]:v})));}
-SET_INDEX.push(['Follow-ups','smart'],['Catch duplicates','smart'],['One sentence, several ideas','smart'],['What’s next on a project','smart']);
+function sm2Settings(group,ctx,s){const g=group('Helpers');[['sm2Follow','Follow-ups','Ticking “Ask Jordan…” offers a follow-up in three days'],['sm2Next','What’s next on a goal','When its last task is done'],['sm2Dupes','Catch duplicates','When you add a task you already have'],['sm2Split','One sentence, several ideas','“Buy milk and call Mom” saves as two']].forEach(([k2,l,sub])=>setToggle(ctx,g,null,l,sub,s[k2]!==false,v=>setSettings({[k2]:v})));}
+SET_INDEX.push(['Follow-ups','smart'],['Catch duplicates','smart'],['One sentence, several ideas','smart'],['What’s next on a goal','smart']);

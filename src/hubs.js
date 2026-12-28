@@ -87,7 +87,7 @@ const HUBS={
   {id:'bills',name:'Bills',icon:'cal',word:'bill',view:vBills,fields:[F('what','Bill'),F('amount','Amount','number'),F('day','Due day of month','number',{def:1}),F('pay','How it’s paid','select',{opts:['Pay by hand','Autopay']}),F('acct','From account')],
    types:{sub:{word:'subscription',fields:[F('what','Subscription'),F('amount','Cost a month','number'),F('day','Renews on day of month (optional)','number',{blank:true}),F('note','Note (renews, last used)'),F('trial','Free trial ends','date',{blank:true}),F('flag','Flag to review','select',{opts:['No','Yes']})]}},
    title:x=>x.f.what,sub:x=>x.f.t==='sub'?'Subscription':`Due on the ${x.f.day}`,trail:x=>money(x.f.amount),sum:l=>{const b=billDays();return b.length?`${money0(b.reduce((n,o)=>n+(+o.x.f.amount||0),0))} next 30 days`:`${l.filter(x=>!x.f.t).length} bills`;},tile:billTile},
-  {id:'savings',name:'Savings',icon:'target',word:'savings goal',view:vSavings,fields:[F('what','Saving for'),F('target','Target','number'),F('saved','Saved so far','number',{def:0}),F('monthly','Plan each month','number',{blank:true}),F('by','By when','date',{blank:true})],title:x=>x.f.what,sub:x=>`${money(x.f.saved)} of ${money(x.f.target)}${x.f.proj&&get.id(x.f.proj)?' · for a project':''}`,sum:l=>`${money(sumBy(l,'saved'))} saved`,tile:saveTile},
+  {id:'savings',name:'Savings',icon:'target',word:'savings goal',view:vSavings,fields:[F('what','Saving for'),F('target','Target','number'),F('saved','Saved so far','number',{def:0}),F('monthly','Plan each month','number',{blank:true}),F('by','By when','date',{blank:true})],title:x=>x.f.what,sub:x=>`${money(x.f.saved)} of ${money(x.f.target)}${x.f.proj&&get.id(x.f.proj)?' · for a goal':''}`,sum:l=>`${money(sumBy(l,'saved'))} saved`,tile:saveTile},
   {id:'networth',name:'Net worth',icon:'m_worth',word:'account',view:vNetWorth,legacy:'snap',fields:[F('what','Account'),F('note','Note'),F('group','Type','select',{opts:['Cash','Investments','Debts']}),F('val','Balance (debts as a positive number)','number',{def:0})],t:'acct',
    types:{snap:{word:'snapshot',fields:[F('assets','Assets','number'),F('debts','Debts','number',{def:0}),DATE]}},
    title:x=>x.f.what||money((+x.f.assets||0)-(+x.f.debts||0)),sub:x=>x.f.what?(x.f.group||''):relDay(x.f.date),sum:l=>money0(nwNow().now),tile:nwTile}],
@@ -152,7 +152,7 @@ const toolOf=(hub,id)=>toolsOf(hub).find(t=>t.id===id);
 function viewAreas(root){
   const page=el('div',{class:'page'}),areas=get.settings().areas||AREAS;
   page.append(pageHead('Life areas',null,{icon:'heart',actions:IconButton('Manage life areas',{cls:'green',html:ic('gear',IC.lg),onclick:()=>App.go('setpage',{id:'areas'})})}));
-  const S=App.state,used=a=>{const c=areaRecords(a);return c.tasks.length+c.habits.length+c.goals.length+c.projects.length+c.resources.length>0||get.all('entry').some(x=>x.hub===a&&!isCfg(x))||toolsOf(a).some(t=>!t.hide&&toolOn(a,t.id));};
+  const S=App.state,used=a=>{const c=areaRecords(a);return c.tasks.length+c.habits.length+c.goals.length+c.resources.length>0||get.all('entry').some(x=>x.hub===a&&!isCfg(x))||toolsOf(a).some(t=>!t.hide&&toolOn(a,t.id));};
   const quiet=areas.filter(a=>!used(a)),shown=S.areasAll?areas:areas.filter(used);const nexts=areaNexts();
   /* v369 · a grid of circles: each ring is this week's progress */page.append(areasGrid(shown));
   if(quiet.length)page.append(Button([S.areasAll?'Hide areas you haven’t started':`${quiet.length} more area${quiet.length===1?'':'s'} you haven’t started`,el('span',{style:'display:grid;'+(S.areasAll?'transform:rotate(-90deg)':'transform:rotate(90deg)'),html:ic('chevr',IC.xs)})],{variant:'link',style:'margin:var(--nudge) var(--s1) 0',onclick:()=>{S.areasAll=!S.areasAll;App.refresh();}}));
@@ -163,7 +163,7 @@ function viewAreas(root){
 function areaNexts(){const tk=todayK(),we=k(addD(weekStartOf(today()),6)),first={},n={};
   for(let i=0;i<14;i++){const d=addK(tk,i),x=dayItems(d);[...x.allDay,...x.timed,...x.anytime].forEach(e=>{if(e.kind==='habit'||e.kind==='routine'||e.done||e.kind==='trip')return;if(d===tk&&e.time!=null&&e.time+(e.dur||30)<nowMin())return;const r=e.rec||{};const ar=e.area||r.area||(e.kind==='task'?areaOfTask(r):null)||(r.hub)||null;if(!ar)return;if(!first[ar])first[ar]={t:e.title,d,tm:e.time};if(d<=we)n[ar]=(n[ar]||0)+1;});}
   const out={};Object.keys(first).forEach(a=>{const f=first[a];out[a]=`${f.t} ${f.d===tk?(f.tm!=null?'at '+fmtT(f.tm):'today'):relDay(f.d).replace(/^Tomorrow$/,'tomorrow')}${(n[a]||0)>1?` · ${n[a]} this week`:''}`;});return out;}
-function areaRecords(a){return{tasks:get.all('task').filter(r=>r.area===a&&isOpenTask(r)),habits:get.all('habit').filter(r=>r.area===a),goals:get.all('goal').filter(r=>r.area===a),projects:get.all('project').filter(r=>r.area===a),resources:get.all('resource').filter(r=>r.area===a)};}
+function areaRecords(a){return{tasks:get.all('task').filter(r=>r.area===a&&isOpenTask(r)),habits:get.all('habit').filter(r=>r.area===a),goals:get.all('goal').filter(r=>r.area===a),resources:get.all('resource').filter(r=>r.area===a)};}
 function hubHidden(name){const s=get.settings(),off=(s.hubHidden||{})[name]||[],on=(s.hubShown||{})[name]||[];return[...off,...toolsOf(name).filter(t=>t.optIn&&!on.includes(t.id)).map(t=>t.id)];}
 function viewArea(root,name){
   if(!name){viewAreas(root);return;}

@@ -50,13 +50,6 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('22 done milestones fold away',await ev(()=>!!document.querySelector('.msfold')&&!document.querySelector('.prow2.done')));
   ok('23 weekly check-in card',await ev(()=>!!document.querySelector('.gcheck .gmood')));
   {await ev(()=>document.querySelector('.gcheck .gmood').click());await p.waitForTimeout(600);ok('23 one tap saves a check-in',await ev(()=>{const g=window.__lifeos.get.all('goal').find(g=>g.title==='Run a half marathon');return (g.checks||[]).some(c=>c.date===window.__lifeos.todayK());}));}
-  // Projects
-  await go('plan',{id:await ev(()=>window.__lifeos.get.all('project').find(g=>g.title==='Kitchen refresh').id)});
-  ok('24 thin progress line, no wash band',await ev(()=>!!document.querySelector('.pcline')&&!document.querySelector('.pchead .rwwash')));
-  ok('25 By when and Next step rows',/By when/.test(await txt())&&/Next step/.test(await txt()));
-  await ev(()=>{const L=window.__lifeos,p=L.get.all('project').find(x=>x.title==='Kitchen refresh');p.createdAt=Date.now()-60*864e5;L.get.all('task').filter(t=>t.part===p.id).forEach(t=>{Object.keys(t.doneDates||{}).forEach(d=>t.doneDates[d]=Date.now()-40*864e5);L.put(t,{silent:true});});L.put(p,{silent:true});});
-  await go('projects');
-  ok('26 a stalled project says so',/No progress in \d+ weeks/.test(await txt()));
   // Inbox
   await go('inbox');
   ok('27 Sort button',/Sort \d+ ideas/.test(await txt()));

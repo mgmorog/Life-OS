@@ -190,7 +190,6 @@ function smLifeContext(){const tk=todayK(),lines=[];const since=addK(tk,-90);
   get.all('task').forEach(t=>{const dd=Object.keys(t.doneDates||{}).filter(d=>d>=since);if(dd.length)lines.push(`done ${dd.sort().pop()}: ${t.title}${t.area?` [${t.area}]`:''}${t.part&&get.id(t.part)?` (for ${get.id(t.part).title})`:''}`);else if(isOpenTask(t))lines.push(`open${t.date?` ${t.date}`:''}${t.deadline?` due ${t.deadline}`:''}: ${t.title}${t.area?` [${t.area}]`:''}`);});
   get.all('habit').forEach(h=>{const n=Object.keys(h.logs||{}).filter(d=>d>=addK(tk,-30)&&habitDone(h,d)).length;lines.push(`habit ${h.title}: ${n} check-ins in 30 days, streak ${habitStreak(h).n}`);});
   get.all('goal').forEach(g=>lines.push(`goal ${g.title}: ${Math.round(goalProgress(g)*100)}%${g.deadline?` by ${g.deadline}`:''}`));
-  get.all('project').forEach(p=>lines.push(`project ${p.title}`));
   [...recs.values()].filter(r=>r.kind==='entry'&&r.f&&r.f.date&&r.f.date>=since).slice(-300).forEach(r=>lines.push(`${r.hub}/${r.tool} ${r.f.date}: ${r.f.what||''}${r.f.amount?` $${r.f.amount}`:''}${r.f.min?` ${r.f.min} min`:''}`));
   for(let i=-14;i<=14;i++){const dk=addK(tk,i);dayItems(dk).timed.filter(e=>e.kind==='block'||e.kind==='gcal').forEach(e=>lines.push(`calendar ${dk} ${fmtT(e.time)}: ${e.title}`));}
   return lines.join('\n').slice(0,16000);}

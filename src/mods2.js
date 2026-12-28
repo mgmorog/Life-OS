@@ -135,7 +135,6 @@ function yirStats(y){const a=`${y}-01-01`,b=`${y}-12-31`,cnt=(hub,tool,f=x=>inYe
   return[
    ['Tasks finished',SC.tasks.v(a,b)],['Habit check-ins',SC.habits.v(a,b)],
    ['Goals reached',get.all('goal',{archived:true}).filter(g=>g.finished&&inYear(k(new Date(g.finishedAt||0)),y)).length],
-   ['Projects finished',get.all('project',{archived:true}).filter(p=>p.finished&&inYear(k(new Date(p.finishedAt||0)),y)).length],
    ['Workouts',cnt('Health','workouts')],['Books finished',entries('Learning','reading').filter(x=>x.f.status==='Finished'&&inYear(x.f.finOn||k(new Date(x.updatedAt||0)),y)).length],
    ['Trips',cnt('Travel','trips')],['Wins logged',cnt('Career','wins')],['Hours focused',Math.round(Object.values(weekTime(a,b).actual).reduce((n,v)=>n+v,0)/60)],
    ['Journal entries',cnt('Personal growth','journal')],['Places visited',cnt('Travel','places')],['Volunteer hours',Math.round(sumN(entries('Community','volunteer').filter(x=>inYear(x.f.date,y)&&x.f.date<=todayK())))],
@@ -155,7 +154,7 @@ function vYir(page,hub,t){const S=App.state,y=S.yirYear||today().getFullYear(),s
   const cp=cfg('Personal growth','compass'),theme=(cp.f||{}).theme||'';let v=S.yirTheme??'';
   page.append(Card({title:`A theme for ${y+1}`,as:'div',style:'display:flex;flex-direction:column;gap:var(--s3)'},theme?Caption(`This year’s theme: ${theme}`,{as:'p',style:'margin:0'}):null,el('input',{id:'f-yir-theme',placeholder:'One word or phrase: Steady, Build, Room to breathe',value:v,oninput:e=>{S.yirTheme=e.target.value;},style:'min-height:var(--size-48);border:1px solid var(--border);border-radius:var(--r-row);padding:0 var(--s3);font:inherit;background:var(--surface-raised);color:var(--text)'}),btnP('Set it as next year’s theme',()=>{const tv=String(S.yirTheme||'').trim();if(!tv){toast('Type a theme first');return;}const c=cfg('Personal growth','compass');c.f=Object.assign({},c.f,{nextTheme:tv,nextYear:y+1});if(y+1<=today().getFullYear()||today().getMonth()===11)c.f.theme=tv;put(c);toast(`${y+1}: ${tv}`);},{style:'width:100%'})));}
 
-/* ---------- Saving for a project ---------- */
+/* ---------- Saving for a goal ---------- */
 const projFund=p=>entries('Finances','savings').find(x=>x.f.proj===p.id);
 function projFundCard(r){const s=projFund(r);if(!s)return r.finished?null:el('button',{class:'otidy',onclick:()=>askFields({title:`Save for ${r.title}`,fields:[F('target','How much you need','number'),F('saved','Set aside so far','number',{def:0}),F('by','By when','date',{blank:true})],D:{target:'',saved:0,by:r.deadline||''},save:v=>{create('entry',{hub:'Finances',tool:'savings',f:{what:r.title,target:+v.target||0,saved:+v.saved||0,monthly:'',by:v.by||'',proj:r.id}});App.refresh();toast('Savings goal added',null,'Undo',{open:dest('tool',{hub:'Finances',tool:'savings'})});}})},IconTile(null,{html:ic('target',IC.md)}),el('span',{class:'grow'},el('b',{},'Set money aside for this'),el('small',{},'A savings goal that shows here and in Savings')),RowEnd('chevron'));
   const p=(+s.f.saved||0)/Math.max(1,+s.f.target||1),left=Math.max(0,(+s.f.target||0)-(+s.f.saved||0)),mo=s.f.by&&s.f.by>todayK()?Math.max(1,Math.ceil(daysBetween(todayK(),s.f.by)/30.4)):null;

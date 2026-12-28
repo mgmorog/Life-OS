@@ -30,7 +30,7 @@ const App={
     const dockEl=$('#st-dock');const dockL=dockEl?dockEl.scrollLeft:0;
     const frag=document.createDocumentFragment(),P=S.params||{};
     document.body.classList.remove('has-commit');$('#commitbar').hidden=true;$('#mini').classList.remove('on');
-    const views={welcome:viewWelcome,help:viewHelp,history:viewHistory,goalsboard:viewGoalsBoard,year:viewYear,noticed:viewNoticed,view:viewView,trip:r=>viewTrip(r,P.id),today:viewToday,studio:viewStudio,calendar:viewCalendar,more:viewMore,habit:r=>viewHabit(r,P.id),player:r=>viewPlayer(r,P.id),tool:r=>viewTool(r,P.hub,P.tool),setpage:r=>viewSetPage(r,P.id),search:viewSearch,planweek:r=>viewPlanWeek(r,P.anchor),organize:viewMore,reflect:viewMore,inbox:viewInbox,tasks:viewTasks,habits:viewHabits,goals:r=>viewPlans(r,'goal'),projects:r=>viewPlans(r,'project'),plan:r=>viewPlan(r,P.id),routines:viewRoutines,routine:r=>viewRoutine(r,P.id),lists:viewLists,list:r=>viewList(r,P.id),areas:viewAreas,area:r=>viewArea(r,P.name),reviews:viewReviews,review:viewReview,done:viewDone,insights:viewInsights,discover:viewMore,tools:viewAreas,archive:viewArchive,trash:viewTrash,prefs:viewPrefs,foundation:viewFoundation,timer:viewTimer,modules:viewModules};
+    const views={welcome:viewWelcome,help:viewHelp,history:viewHistory,goalsboard:viewGoalsBoard,year:viewYear,noticed:viewNoticed,view:viewView,trip:r=>viewTrip(r,P.id),today:viewToday,studio:viewStudio,calendar:viewCalendar,more:viewMore,habit:r=>viewHabit(r,P.id),player:r=>viewPlayer(r,P.id),tool:r=>viewTool(r,P.hub,P.tool),setpage:r=>viewSetPage(r,P.id),search:viewSearch,planweek:r=>viewPlanWeek(r,P.anchor),organize:viewMore,reflect:viewMore,inbox:viewInbox,tasks:viewTasks,habits:viewHabits,goals:r=>viewPlans(r,'goal'),projects:r=>viewPlans(r,'goal'),plan:r=>viewPlan(r,P.id),routines:viewRoutines,routine:r=>viewRoutine(r,P.id),lists:viewLists,list:r=>viewList(r,P.id),areas:viewAreas,area:r=>viewArea(r,P.name),reviews:viewReviews,review:viewReview,done:viewDone,insights:viewInsights,discover:viewMore,tools:viewAreas,archive:viewArchive,trash:viewTrash,prefs:viewPrefs,foundation:viewFoundation,timer:viewTimer,modules:viewModules};
     document.body.classList.toggle('onboarding',S.view==='welcome');
     try{applyTheme();}catch(e){}/* v369 · quiet placeholders on any page while data loads */(S.loading&&!recs.size&&!['today','studio','calendar','more','prefs','setpage','welcome','help'].includes(S.view)?(f=>{const pg=el('div',{class:'page'});pg.append(tabSkeleton('more'));f.append(pg);}):(views[S.view]||viewToday))(frag);try{pageArrange(frag);if(S.view==='today')daySwipe(frag);}catch(e){console.warn(e);}S._reveal=null;frag.querySelectorAll('.pgtitle').forEach(fitTitle);if(!frag.querySelector('h1')){const nm={today:'Today',calendar:'Calendar',search:'Search',studio:'Studio'}[S.view]||String(S.view||'Today').replace(/^./,c=>c.toUpperCase());const pg=frag.querySelector('.page')||frag;pg.prepend(el('h1',{class:'sr-only'},nm));}
     const C0=S.cal||{},scope=`${S.view}|${S.sel}|${C0.mode}|${C0.anchor}|${JSON.stringify(P)}`;
@@ -54,8 +54,8 @@ const App={
   },
   navbar(){
     const S=this.state,s=get.settings(),nav=$('#nav-in');
-    const fav=(s.nav&&s.nav.length===3?s.nav:DEFAULT_SETTINGS.nav);
-    const group={inbox:'inbox',tasks:'tasks',habits:'habits',habit:'habits',goals:'goals',projects:'projects',plan:null,routines:'routines',routine:'routines',player:'routines',lists:'lists',list:'lists',reviews:'reviews',review:'reviews',insights:'insights'};
+    const fav=(s.nav&&s.nav.length===3&&s.nav.every(x=>PLACES[x])?s.nav:DEFAULT_SETTINGS.nav);
+    const group={inbox:'inbox',tasks:'tasks',habits:'habits',habit:'habits',goals:'goals',projects:'goals',plan:null,routines:'routines',routine:'routines',player:'routines',lists:'lists',list:'lists',reviews:'reviews',review:'reviews',insights:'insights'};
     const cur=S.view;
     const isAct=id=>id===cur||group[cur]===id||id===origin;
     let origin=null;
@@ -126,7 +126,7 @@ function shortcutAction(h){if(remAction(h))return true;const m=/^(capture|new-ta
 /* boot: paint the shell from the saved copy at once, then let the live data arrive quietly */
 const hadCache=loadCache();
 App.state.loading=!hadCache;
-try{const h=location.hash.slice(1);const simple=['today','studio','calendar','more','inbox','tasks','habits','goals','projects','routines','lists','areas','reviews','insights','discover','tools','archive','prefs','help','history','noticed','goalsboard','year'];if(simple.includes(h))App.state.view=h;}catch(e){}
+try{const h=location.hash.slice(1);const simple=['today','studio','calendar','more','inbox','tasks','habits','goals','routines','lists','areas','reviews','insights','discover','tools','archive','prefs','help','history','noticed','goalsboard','year'];if(simple.includes(h))App.state.view=h;}catch(e){}
 {const h0=location.hash.slice(1);App.render();connect();shortcutAction(h0);}
 setTimeout(checkReminders,1500);
 
@@ -210,8 +210,8 @@ function rowZoomOut(clone,label){try{const rows=[...document.querySelectorAll('#
 
 /* v232 · command bar on a computer: ⌘K (Ctrl K) searches everything and runs actions */
 function cmdBar(){if($('.cmdk'))return;const prevFocus=document.activeElement;
-  const acts=[['New task','task',()=>taskSheet(null,{date:App.state.sel||todayK()})],['New time block','hour',()=>{const dk=App.state.sel||todayK();blockSheet(null,{date:dk,start:nextFreeSlot(dk)});}],['New all-day item','cal',()=>alldaySheet(null,{start:App.state.sel||todayK()})],['New habit','routine',()=>habitSheet(null)],['New goal','target',()=>goalSheet(null)],['New project','project',()=>projectSheet(null)],['Quick capture','plus',()=>captureSheet(null)]].map(([t,icon,go])=>({t,icon,go,kind:'Action'}));
-  const pages=[['Today','today'],['Studio','studio'],['Calendar','calendar'],['More','more'],['Tasks','tasks'],['Inbox','inbox'],['Habits','habits'],['Goals','goals'],['Projects','projects'],['Routines','routines'],['Lists','lists'],['Life areas','areas'],['Reviews','reviews'],['Archive','archive'],['Settings','prefs']].map(([t,v])=>({t:'Go to '+t,icon:'arrow',kind:'Page',go:()=>App.go(v,{})}));
+  const acts=[['New task','task',()=>taskSheet(null,{date:App.state.sel||todayK()})],['New time block','hour',()=>{const dk=App.state.sel||todayK();blockSheet(null,{date:dk,start:nextFreeSlot(dk)});}],['New all-day item','cal',()=>alldaySheet(null,{start:App.state.sel||todayK()})],['New habit','routine',()=>habitSheet(null)],['New goal','target',()=>goalSheet(null)],['Quick capture','plus',()=>captureSheet(null)]].map(([t,icon,go])=>({t,icon,go,kind:'Action'}));
+  const pages=[['Today','today'],['Studio','studio'],['Calendar','calendar'],['More','more'],['Tasks','tasks'],['Inbox','inbox'],['Habits','habits'],['Goals','goals'],['Routines','routines'],['Lists','lists'],['Life areas','areas'],['Reviews','reviews'],['Archive','archive'],['Settings','prefs']].map(([t,v])=>({t:'Go to '+t,icon:'arrow',kind:'Page',go:()=>App.go(v,{})}));
   const areas=(get.settings().areas||AREAS).map(a=>({t:'Go to '+a,icon:'leaf',kind:'Life area',go:()=>App.go('area',{name:a})}));
   const tools=Object.keys(HUBS).flatMap(h=>{try{return toolsOf(h).filter(t=>typeof toolOn!=='function'||toolOn(h,t.id)).map(t=>({t:'Go to '+t.name,sub:h,icon:t.icon||'arrow',kind:'Tool',go:()=>App.go('tool',{hub:h,tool:t.id})}));}catch(e){return[];}});
   const sets=(typeof SET_PAGES!=='undefined'?SET_PAGES:[]).map(([id,t])=>({t:'Settings: '+t,icon:'gear',kind:'Setting',go:()=>App.go('setpage',{id})}));

@@ -106,7 +106,7 @@ function loadDemo(quiet){
   const allAreas=[...new Set([...AREAS,...OPT_AREAS])];const shown={};allAreas.forEach(a=>shown[a]=toolsOf(a).filter(x=>x.optIn).map(x=>x.id));
   setSettings({areas:allAreas.slice().sort((a,b)=>a.localeCompare(b)),hubHidden:{},hubShown:shown,introDone:true,foundationOff:true,demoSnap:snap,demoVer:10});
   if(!Array.isArray(s0.jobs)||!s0.jobs.length)setSettings({jobs:[{id:'work',name:'Roswell Park',flex:false,cycle:'week',shifts:[{id:'s1',days:[0,1,2,3],start:8*60+30,end:17*60},{id:'s2',days:[4],start:8*60+30,end:13*60}]}]});
-  /* projects first, so tasks can belong to them */
+  /* bigger goals first, so tasks can belong to them */
   const projs=[['Kitchen refresh','Home',['Measure the cabinets','Pick a paint color','Order hardware','Paint weekend']],['Q1 Workday release','Career',['Write test scripts','UAT with grant managers','Sign-off from Finance','Go-live checklist','Train AP team']],['Japan trip','Travel',['Book flights','Book Kyoto ryokan','Get JR pass','Pocket wifi']],['Move to the new office','Career',[]],['Garage cleanout (paused)','Home',['Sort donations','Sell the old bike']]];
   const P=projs.map(([title,area,steps],i)=>mk('project',{title,notes:i===1?'Release target is the first week of February. Keep Finance in the loop on every change to costing allocations.':'',area,deadline:i===2?addK(t,120):i===1?addK(t,40):null,color:pick(['sage','clay','blue','plum','rose']),status:'active',paused:i===4,part:null,steps:steps.map((x,j)=>({id:uid('s'),t:x,d:j===0&&i!==3}))}));
   /* tasks: today, carried over, upcoming, someday, history */
@@ -203,7 +203,7 @@ const demoNorm=x=>String(x||'').toLowerCase().replace(/^(idea|podcast|read|recip
 function demoTitleHit(t){const n=demoNorm(t);if(n.length<8)return false;return DEMO_IDEAS.some(x=>{const d=demoNorm(x);return d===n||(n.length>=12&&(d.includes(n)||n.includes(d)));});}
 function demoSweep(){const s=get.settings(),snap=s.demoSnap,since=snap&&snap.demoAt||0,all=[...recs.values()],out=new Set();
   const titleOf=r=>r.title||(r.f&&(r.f.what||r.f.lesson||r.f.title))||'';
-  const KINDS=new Set(['task','habit','goal','project','block','allday','list','routine','idea','entry']);
+  const KINDS=new Set(['task','habit','goal','block','allday','list','routine','idea','entry']);
   all.forEach(r=>{if(r.kind==='settings'||r.kind==='rewards')return;
     if(r.demo||r.example)out.add(r.id);
     else if(r.kind==='trashed'&&r.rec&&(r.rec.demo||r.rec.example||(String(r.rec.id||'').startsWith('pt-')&&!recs.has(r.rec.part))||demoTitleHit(r.rec.title)))out.add(r.id);

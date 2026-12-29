@@ -63,6 +63,20 @@ const sVal=(key,def)=>{const S=App.state;return S['t_'+key]===undefined?def:S['t
 const sSet=(key,v)=>{App.state['t_'+key]=v;App.refresh();};
 const fileUrl=u=>/^www\./i.test(u)?'https://'+u:u;
 
+/* v415 · one editor for every life area page: drag to order, switch a section off to hide it. Each area registers its sections here. */
+const AREA_SECS={};
+function secOrder(name){const A=AREA_SECS[name],S=A.secs.map(x=>x[0]),o=(A.get().order||[]).filter(x=>S.includes(x));
+  /* goals used to be tied to Modules, so an older saved order gets them right above it */
+  if(!o.includes('goals')&&o.includes('modules'))o.splice(o.indexOf('modules'),0,'goals');S.forEach(x=>{if(!o.includes(x))o.push(x);});return o;}
+const secHidden=name=>(AREA_SECS[name].get().hide||[]);
+const secShown=name=>secOrder(name).filter(x=>!secHidden(name).includes(x));
+function areaSecSheet(name){const A=AREA_SECS[name];let O=secOrder(name),H=new Set(secHidden(name));
+  openSheet({title:`Edit ${name}`,left:{label:'Cancel'},right:{label:'Save',closes:true,onclick:()=>{A.set({order:O,hide:O.filter(x=>H.has(x))});App.refresh();}},build:b=>{const box=el('div',{class:'list crreord'});
+    const draw=()=>box.replaceChildren(...O.map((id,i)=>{const label=A.secs.find(s=>s[0]===id)[1],r=el('div',{class:'row crro'+(H.has(id)?' off':''),'data-i':i},el('span',{class:'grow'},el('b',{},label)),swMake(!H.has(id),`Show ${label}`,v=>{v?H.delete(id):H.add(id);r.classList.toggle('off',!v);}),el('span',{class:'h','aria-label':`Move ${label}. Drag, or use the up and down arrow keys.`,role:'button',tabindex:0,html:ic('handle',IC.md)})),h=r.querySelector('.h');
+      reorderable(h,r,box,()=>{const c=O.slice();O=[...box.children].map(n=>c[+n.dataset.i]);draw();});
+      h.addEventListener('keydown',e=>{const j=i+(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0);if(j===i||j<0||j>=O.length)return;e.preventDefault();[O[i],O[j]]=[O[j],O[i]];draw();box.children[j].querySelector('.h').focus();});return r;}));
+    draw();b.append(Caption('Drag to reorder. Turn a section off to hide it here; nothing in it is deleted.',{as:'p',style:'padding:0 var(--s1) var(--s3)'}),box,Button('Reset to default',{variant:'link',size:'sm',onclick:()=>{O=A.secs.map(s=>s[0]);H=new Set();draw();}}));}});}
+
 const HUBS={
  Health:{tools:[
   {id:'workouts',name:'Workouts',icon:'hour',word:'workout',view:vWorkouts,fields:[F('what','Workout'),F('min','Minutes','number'),F('miles','Distance (optional)','number',{blank:true}),F('feel','How it felt','select',{opts:['Steady','Easy','Hard']}),DATE],

@@ -5727,3 +5727,9 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .skstar:active>span{transform:scale(.88)}
 .skstar.on{color:var(--accent)}
 .skstar.on svg path{fill:currentColor}
+
+/* v415 · edit a life area page */
+.crreord .crro b{font-weight:var(--fw-medium)}
+.crreord .crro.off b{color:var(--ink-3)}
+.crreord .crro .h{width:var(--size-44);height:var(--size-44);place-items:center;margin-right:calc(var(--s3) * -1)}
+.list.crreord>.crro+.crro::before{left:var(--s4)!important}

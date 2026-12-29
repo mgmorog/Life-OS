@@ -1,18 +1,18 @@
 /* ---------- v392 · Learning, rebuilt (part 2 of 3): the page, outputs, and how Learning connects to the rest ---------- */
-const LN_SECS=[['hero','Pick up where you left off'],['focus','Quarter focus'],['shelf','Currently'],['week','This week'],['outputs','Outputs'],['modules','Modules'],['level','Level']];
-const lnOrder=()=>{const o=(lnS().order||[]).filter(x=>LN_SECS.some(s=>s[0]===x));LN_SECS.forEach(([k2])=>{if(!o.includes(k2))o.push(k2);});return o;};
+const LN_SECS=[['hero','Pick up where you left off'],['focus','Quarter focus'],['shelf','Currently'],['week','This week'],['outputs','Outputs'],['goals','Goals and habits'],['modules','Modules'],['level','Level']];
+const lnOrder=()=>secOrder(LN);AREA_SECS[LN]={secs:LN_SECS,get:()=>lnS(),set:o=>lnSet(o)};
 const lnSchoolOn=()=>!hubHidden(LN).includes('school')&&(lnClasses().length>0||lnItems().length>0);
 const lnWeek=()=>{const tk=todayK(),a=addK(tk,-((fromK(tk).getDay()+6)%7));return[a,addK(a,6)];};
 
 function viewLearning(root){const page=viewAreaPage(root,LN,{menu:lnAddMenu(),actions:[IconButton('Ask Learning',{cls:'green crspark',html:ic('sparkc',21),onclick:()=>typeof lnAiAsk==='function'?lnAiAsk():null})],line:()=>'',special:pg=>lnSections(pg),tools:()=>{}});
   if(page)page.classList.add('crpage','lnpage');try{lnCalSync();}catch(e){}}
-function lnAddMenu(){return[{label:'Book',icon:'books',onclick:()=>lnBookSheet()},{label:'Highlight',icon:'quote',onclick:()=>lnNoteSheet()},{label:'Card',icon:'rep',onclick:()=>lnCardSheet()},{label:'Course',icon:'play',onclick:()=>lnCourseSheet()},{label:'Subject',icon:'target',onclick:()=>lnSubjSheet()},...(lnSchoolOn()?[{label:'Assignment or exam',icon:'cap',onclick:()=>lnItemSheet()}]:[]),{label:'Reorder this page',icon:'list',onclick:()=>lnReorderSheet()}];}
-function lnSections(page){const wide=matchMedia('(min-width:900px)').matches,O=lnOrder(),mk={hero:lnHero,focus:lnFocusCard,shelf:lnShelf,week:lnWeekCard,outputs:lnOutputs,modules:lnModules,level:lnLevel};
+function lnAddMenu(){return[{label:'Book',icon:'books',onclick:()=>lnBookSheet()},{label:'Highlight',icon:'quote',onclick:()=>lnNoteSheet()},{label:'Card',icon:'rep',onclick:()=>lnCardSheet()},{label:'Course',icon:'play',onclick:()=>lnCourseSheet()},{label:'Subject',icon:'target',onclick:()=>lnSubjSheet()},...(lnSchoolOn()?[{label:'Assignment or exam',icon:'cap',onclick:()=>lnItemSheet()}]:[]),{label:'Edit this page',icon:'list',onclick:()=>lnReorderSheet()}];}
+function lnSections(page){const wide=matchMedia('(min-width:900px)').matches,O=secShown(LN),mk={hero:lnHero,focus:lnFocusCard,shelf:lnShelf,week:lnWeekCard,outputs:lnOutputs,modules:lnModules,level:lnLevel};
   const node=k2=>{try{const n=mk[k2]();if(n&&n.classList)n.classList.add('crsec','lnsec-'+k2);return n;}catch(e){console.warn(e);return null;}};
   const linked=host=>{lnLinkedOK=true;try{dashLinked(host,LN);}catch(e){console.warn(e);}lnLinkedOK=false;};
   if(!lnHasAny()){page.append(lnStart());return;}
-  if(!wide){O.forEach(k2=>{if(k2==='modules')linked(page);page.append(node(k2));});if(!O.includes('modules'))linked(page);return;}
-  const A=el('div',{class:'crcolA'}),B=el('div',{class:'crcolB'});O.forEach(k2=>{if(k2==='modules')linked(B);(['hero','shelf','week'].includes(k2)?A:B).append(node(k2));});page.append(el('div',{class:'crcols'},A,B));}
+  if(!wide){O.forEach(k2=>{if(k2==='goals'){linked(page);return;}page.append(node(k2));});return;}
+  const A=el('div',{class:'crcolA'}),B=el('div',{class:'crcolB'});O.forEach(k2=>{if(k2==='goals'){linked(B);return;}(['hero','shelf','week'].includes(k2)?A:B).append(node(k2));});page.append(el('div',{class:'crcols'},A,B));}
 let lnLinkedOK=false;
 {const d0=dashLinked;dashLinked=function(page,name){if(name===LN&&!lnLinkedOK)return;return d0.apply(this,arguments);};}
 let lnWideWas=null;addEventListener('resize',()=>{const w=matchMedia('(min-width:900px)').matches;if(lnWideWas===null){lnWideWas=w;return;}if(w!==lnWideWas){lnWideWas=w;if(App.state.view==='area'&&(App.state.params||{}).name===LN)App.refresh();}});
@@ -62,7 +62,7 @@ function lnModules(){const off=hubHidden(LN),ts=toolsOf(LN).filter(t=>!t.hide&&!
   const box=el('section',{class:'crmods','aria-label':'Modules'},lblRow('Modules',lnk('Edit',()=>App.go('modules',{area:LN,from:'area'}))),el('div',{class:'list modlist'},rowsL.map(mrow)));
   if(!ts.some(t=>t.id==='school')&&!lnS().noSchool)box.append(Button('Taking classes? Turn on School',{variant:'link',size:'sm',onclick:()=>lnSchoolAsk()}));return box;}
 let lnLvlOK=false;function lnLevel(){lnLvlOK=true;let n=null;try{n=rwAreaCard(LN);}catch(e){}lnLvlOK=false;return n;}
-function lnReorderSheet(){let O=lnOrder();openSheet({title:'Reorder Learning',left:{label:'Cancel'},right:{label:'Save',closes:true,onclick:()=>{lnSet({order:O});App.refresh();}},build:b=>{const box=el('div',{class:'list crreord'});const draw=()=>{box.replaceChildren(...O.map((k2,i)=>{const r=el('div',{class:'row crro','data-i':i},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},LN_SECS.find(s=>s[0]===k2)[1])),el('span',{class:'h','aria-label':'Drag to reorder',role:'button',tabindex:0,html:ic('handle',IC.md)}));const h=r.querySelector('.h');reorderable(h,r,box,()=>{const c=O.slice();O=[...box.children].map(n=>c[+n.dataset.i]);draw();});h.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&i>0){e.preventDefault();[O[i-1],O[i]]=[O[i],O[i-1]];draw();}if(e.key==='ArrowDown'&&i<O.length-1){e.preventDefault();[O[i+1],O[i]]=[O[i],O[i+1]];draw();}});return r;}));};draw();b.append(Caption('Drag to set the order on the Learning page.',{as:'p',style:'padding:0 var(--s1) var(--s2)'}),box);}});}
+function lnReorderSheet(){areaSecSheet(LN);}
 
 /* ---------- outputs ---------- */
 function lnYearBooksSheet(y){y=y||today().getFullYear();const L=lnFinishedIn(y).sort((a,b)=>a.d.localeCompare(b.d)),pages=L.reduce((n,o)=>n+(+o.x.f.pages||0),0),rated=L.filter(o=>+o.x.f.rating),avg=rated.length?Math.round(rated.reduce((n,o)=>n+ +o.x.f.rating,0)/rated.length*10)/10:null,best=rated.slice().sort((a,b)=>b.x.f.rating-a.x.f.rating)[0];

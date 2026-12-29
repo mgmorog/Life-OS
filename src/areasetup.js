@@ -116,14 +116,14 @@ function paydayForm(box,{close=()=>{},after=null,intro=false}={}){const hub='Fin
     if(!intro)b.append(el('p',{class:'ass'},'Your take-home pay counts itself on each payday, and Today shows what’s due before the next one.'));
     const q=(head,...kids)=>el('div',{class:'pdq'},el('span',{class:'lbl'},head),...kids);
     b.append(q('How often are you paid?',el('div',{class:'chips pdchips',role:'group','aria-label':'How often you’re paid'},PAY_EVERY.map(v=>Chip(v,{selected:D.every===v,'aria-pressed':String(D.every===v),onclick:()=>{D.every=v;buzz(6);draw();}})))));
-    const fb=el('div',{class:'pdf'});renderFields(fb,[F('amount','Take-home each payday','number'),F('start','Your next payday','date')],D,()=>{if(save)save.disabled=!ok();});b.append(fb);
+    const fb=el('div',{class:'pdf'});renderFields(fb,[F('amount','Take-home each payday','number'),F('start','Your next payday','date'),...(D.every==='Twice a month'?[F('day2','The other payday (day of the month)','number',{blank:true})]:[])],D,()=>{if(save)save.disabled=!ok();});b.append(fb);
     b.append(q('Where does it go?',el('div',{class:'chips pdchips',role:'group','aria-label':'Where your pay is deposited'},
       ...accts.map(v=>Chip(v,{selected:D.acct===v&&!other,'aria-pressed':String(D.acct===v&&!other),onclick:()=>{other=false;D.acct=D.acct===v?null:v;draw();}})),
       Chip(accts.length?'Another account':'Name the account',{selected:other,'aria-pressed':String(other),onclick:()=>{other=!other;if(!other)D.acct=null;draw();}}),
       Chip('Skip',{selected:!other&&!D.acct,'aria-pressed':String(!other&&!D.acct),onclick:()=>{other=false;D.acct=null;draw();}}))));
     if(other){const ob=el('div',{class:'pdf'});renderFields(ob,[F('acct','Account','text',{ph:'Checking, savings…'})],D,()=>{});b.append(ob);}
     const nb=el('div',{class:'pdf'});renderFields(nb,[F('what','Name it (optional)','text',{ph:'Paycheck'})],D,()=>{});b.append(nb);
-    save=btnP('Save payday',()=>{if(!ok())return;const f={t:'source',what:String(D.what||'').trim()||'Paycheck',amount:+D.amount,every:D.every,start:D.start||todayK()};const a=String(D.acct||'').trim();if(a)f.acct=a;
+    save=btnP('Save payday',()=>{if(!ok())return;const f={t:'source',what:String(D.what||'').trim()||'Paycheck',amount:+D.amount,every:D.every,start:D.start||todayK()};if(D.every==='Twice a month'&&+D.day2)f.day2=+D.day2;const a=String(D.acct||'').trim();if(a)f.acct=a;
       const r=create('entry',{hub,tool:'income',f});try{t.after&&t.after(r);}catch(e){}toolMark('toolSeen',toolKey(hub,'income'));close();toast('Payday saved');after&&after(r);App.refresh();},{cls:'asgo',disabled:ok()?null:true});
     b.append(save,el('div',{class:'pdalt'},Button('Skip for now',{variant:'link',onclick:()=>{todoSkip(hub,'payday',true);toolMark('toolSeen',toolKey(hub,'income'));close();App.refresh();}}),
       Button('No regular paycheck? Log other income',{variant:'link',size:'sm',onclick:()=>{close();setTimeout(()=>entrySheet(hub,t),220);}})));};

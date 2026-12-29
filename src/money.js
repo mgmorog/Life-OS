@@ -4,10 +4,12 @@ const FN_DEF={order:null,spend:0,cats:{},roll:'next',firstDebt:false,cal:true,ac
 const fnS=()=>Object.assign({},FN_DEF,get.settings().finances||{});
 const fnSet=p=>setSettings({finances:Object.assign({},get.settings().finances||{},p)});
 const fnM=v=>money0(v);
-const fnSrc=()=>{const t=todayK(),s=ofType(FN,'income','source').filter(x=>x.f.start&&!(x.f.end&&x.f.end<t));return s.sort((a,b)=>(+b.f.amount||0)-(+a.f.amount||0))[0]||null;};
+const fnSrc=()=>{const H=payHand();if(H)return H.st;const t=todayK(),s=ofType(FN,'income','source').filter(x=>x.f.start&&!(x.f.end&&x.f.end<t));return s.sort((a,b)=>(+b.f.amount||0)-(+a.f.amount||0))[0]||null;};
 /* a pay change from a date: paychecks on or after it use the new amount */
 function fnAmtOn(x,d){const C=(x.f.changes||[]).filter(c=>c.from<=d).sort((a,b)=>a.from.localeCompare(b.from));return C.length?+C[C.length-1].amt:+x.f.amount||0;}
-function fnPaydays(n=8){const x=fnSrc();if(!x)return[];const t=todayK(),ds=incOccur({f:Object.assign({},x.f,{end:x.f.end||null})},addK(t,40*n)).filter(d=>d>=addK(t,-40));return ds;}
+function fnPaydays(n=8){const x=fnSrc();if(!x)return[];const t=todayK(),H=payHand(),to=addK(t,40*n),ds=[...incOccur({f:Object.assign({},x.f,{end:x.f.end||null})},to),...(H?incOccur(H.nx,to):[])].filter(d=>d>=addK(t,-40));return ds;}
+/* v433 · the job that pays on this date */
+const fnSrcOn=d=>{const H=payHand();return H?(d>=H.nx.f.start?H.nx:H.st):fnSrc();};
 /* bills that land in [a,b): monthly bills and dated subscriptions */
 function fnBillsIn(a,b){const out=[];[...ofType(FN,'bills',''),...ofType(FN,'bills','sub').filter(s=>!s.f.gone&&+s.f.day)].forEach(r=>{let d=billOcc(r,a);let guard=0;while(d<b&&guard++<4){out.push({r,d,amt:+r.f.amount||0,auto:r.f.t==='sub'||r.f.pay==='Autopay'});const nd=fromK(d);d=k(new Date(nd.getFullYear(),nd.getMonth()+1,Math.min(+r.f.day||1,new Date(nd.getFullYear(),nd.getMonth()+2,0).getDate())));}});return out.sort((p,q)=>p.d.localeCompare(q.d));}
 const fnYearly=()=>ofType(FN,'bills','yr');
@@ -17,7 +19,7 @@ const fnGoals=()=>ofType(FN,'savings','').filter(g=>!g.f.done).sort((a,b)=>(+a.f
 const fnGoalPer=g=>+g.f.perCheck||(+g.f.monthly?Math.round(+g.f.monthly*12/fnChecksPerYear(fnSrc())):0);
 /* the paycheck plan: what each check pays, saves, sets aside and leaves to spend */
 function fnChecks(n=6){const x=fnSrc();if(!x)return[];const D=fnPaydays(n+2),t=todayK(),i0=Math.max(0,D.findIndex((d,i)=>d<=t&&(D[i+1]||'9')>t));const out=[];
-  for(let i=i0;i<Math.min(D.length-1,i0+n);i++){const a=D[i],b=D[i+1],amt=fnAmtOn(x,a),bills=fnBillsIn(a,b),bt=bills.reduce((s,o)=>s+o.amt,0),save=fnGoals().reduce((s,g)=>s+fnGoalPer(g),0),yr=Math.round(fnYrPer(x)),side=ofType(FN,'income','').filter(y=>y.f.check===a||(!y.f.check&&y.f.date>=a&&y.f.date<b)).reduce((s,y)=>s+(+y.f.amount||0),0),debtX=fnDebtExtra();
+  for(let i=i0;i<Math.min(D.length-1,i0+n);i++){const a=D[i],b=D[i+1],amt=fnAmtOn(fnSrcOn(a),a),bills=fnBillsIn(a,b),bt=bills.reduce((s,o)=>s+o.amt,0),save=fnGoals().reduce((s,g)=>s+fnGoalPer(g),0),yr=Math.round(fnYrPer(x)),side=ofType(FN,'income','').filter(y=>y.f.check===a||(!y.f.check&&y.f.date>=a&&y.f.date<b)).reduce((s,y)=>s+(+y.f.amount||0),0),debtX=fnDebtExtra();
     const spend=amt+side-bt-save-yr-debtX;out.push({a,b,amt,side,bills,bt,save,yr,debtX,spend,cur:a<=t&&t<b});}return out;}
 function fnCur(){return fnChecks(1)[0]||null;}
 const fnSpentIn=(a,b,pred=()=>true)=>ofType(FN,'spending','').filter(x=>x.f.date>=a&&x.f.date<b&&!x.f.fromBill&&pred(x)).reduce((n,x)=>n+(+x.f.amount||0),0);

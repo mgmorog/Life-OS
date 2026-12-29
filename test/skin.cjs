@@ -27,6 +27,13 @@ const SEED=JSON.parse(fs.readFileSync(process.env.SKIN_SEED||path.join(__dirname
   ok('Tapping PM skincare on Today opens its checklist',opened==='clicked'&&/PM skincare/.test(sh)&&/Hydro Boost/.test(sh),{opened,sh:sh.slice(0,200)});
   ok('Tapping did not count a step by itself',await ev(()=>window.__skin.skProg('pm').d)===0);
   await closeAll();
+  /* v414 · favorites */
+  await go('tool',{hub:'Health',tool:'skin'});await ev(()=>{window.__lifeos.App.state.t_skTab='shelf';window.__lifeos.App.refresh();});await p.waitForTimeout(500);
+  ok('No Favorites filter until something is starred',!/Favorites/.test(await view()));const star=n=>p.locator(`.skstar[aria-label*="${n}"]`).first();
+  await star('Hydro Boost').click();await p.waitForTimeout(500);ok('Starring marks a favorite without opening the menu',await star('Hydro Boost').getAttribute('aria-pressed')==='true'&&await p.locator('.menu.on').count()===0&&/Favorites 1/.test(await view())&&await ev(()=>Object.values(window.__skin.skF().prods).filter(x=>x.fav).length)===1);
+  await p.screenshot({path:'/tmp/v414.png'});await p.locator('.skchips button',{hasText:'Favorites'}).click();await p.waitForTimeout(400);ok('Favorites shows just those',await p.locator('.skcard').count()===1);
+  await star('Hydro Boost').click();await p.waitForTimeout(500);ok('Unstarring the last one returns to All',!/Favorites/.test(await view())&&await p.locator('.skcard').count()>5);
+  ok('Star is a 44 px circle target clear of the rank',await ev(()=>{const w=document.querySelector('.skcardw'),a=w.querySelector('.skstar').getBoundingClientRect(),r=w.querySelector('.skrank').getBoundingClientRect();return a.width===44&&a.height===44&&a.left>=r.right;}));
   /* shelf */
   await go('tool',{hub:'Health',tool:'skin'});await ev(()=>{window.__lifeos.App.state.t_skTab='shelf';window.__lifeos.App.refresh();});await p.waitForTimeout(400);v=await view();
   ok('Shelf lists the steps and products',/Face cleanser/.test(v)&&/CeraVe Cream-to-Foam/.test(v)&&/Masks and extras/.test(v),v.slice(0,300));

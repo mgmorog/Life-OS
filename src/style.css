@@ -5719,3 +5719,11 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .gdots{display:flex;gap:6px;flex:none}
 .gdots i{display:block;width:14px;height:14px;flex:none;border-radius:50%;box-sizing:border-box;border:2px solid var(--accent-mid)}
 .gdots i.on{background:var(--accent);border-color:var(--accent)}
+
+/* v414 · favorite star on shelf cards */
+.skcardw{position:relative;display:grid}
+.skstar{position:absolute;top:0;right:0;width:var(--size-44);height:var(--size-44);display:grid;place-items:center;color:var(--ink-3)}
+.skstar>span{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-full);background:#fff;box-shadow:var(--shadow-1);transition:transform var(--dur-fast) var(--ease)}
+.skstar:active>span{transform:scale(.88)}
+.skstar.on{color:var(--accent)}
+.skstar.on svg path{fill:currentColor}

@@ -97,19 +97,24 @@ function skAddStep(k,after){const f=skF(),have=new Set(f.rt[k].map(s=>s.pid)),op
     const add=()=>{f.rt[k].push({id:uid('ks'),pid:id,g:p.rx?'Body':p.step==='body'?'Shower':p.step==='extras'?'Weekly':'Face',d:p.u||''});put(skC(),{silent:true});skSyncHabit(k);after&&after();};
     if(p.rx&&f.rt[other].some(s=>(skP(s.pid)||{}).rx))askConfirm({title:'Keep prescriptions apart?',body:`Your ${other==='am'?'morning':'evening'} routine already has a prescription gel. Dapsone and benzoyl peroxide applied together can turn skin orange-brown. Follow your dermatologist's directions.`,yes:'Add anyway',no:'Cancel',danger:false,onYes:add});else add();});}
 /* shelf tab */
-function skShelfTab(page){const f=skF(),S=App.state,flt=S.t_skF||'all',live=skLive();
-  const cnt=v=>v==='all'?live.length:v==='trash'?f.trash.filter(id=>f.prods[id]).length:live.filter(id=>f.prods[id].s===v).length;
-  page.append(el('div',{class:'chips skchips'},[['all','All'],['use','In routine'],['buy','To buy'],['park','Parked'],['out','Removed'],['trash','Trash']].filter(([v])=>v==='all'||cnt(v)).map(([v,l])=>Chip(`${l} ${cnt(v)}`,{selected:flt===v,'aria-pressed':String(flt===v),onclick:()=>{S.t_skF=v;App.refresh();}}))));
+function skShelfTab(page){const f=skF(),S=App.state,live=skLive();
+  const cnt=v=>v==='all'?live.length:v==='fav'?live.filter(id=>f.prods[id].fav).length:v==='trash'?f.trash.filter(id=>f.prods[id]).length:live.filter(id=>f.prods[id].s===v).length;
+  /* taking the last star off while looking at Favorites goes back to All */
+  if(S.t_skF==='fav'&&!cnt('fav'))S.t_skF='all';const flt=S.t_skF||'all';
+  page.append(el('div',{class:'chips skchips'},[['all','All'],['fav','Favorites'],['use','In routine'],['buy','To buy'],['park','Parked'],['out','Removed'],['trash','Trash']].filter(([v])=>v==='all'||cnt(v)).map(([v,l])=>Chip(`${l} ${cnt(v)}`,{selected:flt===v,'aria-pressed':String(flt===v),onclick:()=>{S.t_skF=v;App.refresh();}}))));
   if(flt==='trash'){const T=f.trash.filter(id=>f.prods[id]);page.append(lblRow('Trash',lnk('Empty',()=>askConfirm({title:'Empty the trash?',body:'These products are deleted for good.',yes:'Empty trash',onYes:()=>{T.forEach(id=>skPurge(id));skSave();toast(`${T.length} deleted`);}}))),el('div',{class:'skgrid'},T.map(id=>skCard(id,-1))));return;}
-  f.steps.forEach(st=>{const ids=skOrder(st.id),shown=ids.filter(id=>flt==='all'||f.prods[id].s===flt);if(flt!=='all'&&!shown.length)return;
+  f.steps.forEach(st=>{const ids=skOrder(st.id),shown=ids.filter(id=>flt==='all'||(flt==='fav'?f.prods[id].fav:f.prods[id].s===flt));if(flt!=='all'&&!shown.length)return;
     page.append(lblRow(st.n,lnk('Add',()=>skAddProd(st.id),'plus')),st.w?Caption(st.w,{as:'p',style:'padding:0 var(--s2) var(--s2)'}):null,el('div',{class:'skgrid'},shown.length?shown.map(id=>skCard(id,ids.indexOf(id),ids.length)):[el('button',{class:'skadd',onclick:()=>skAddProd(st.id)},'+ Add product')]));});
   page.append(btnL('Manage steps',()=>skManage(),{style:'width:100%;margin-top:var(--s4)'}));}
 function skCard(id,i,n){const f=skF(),p=f.prods[id],inT=i<0;
   const c=el('button',{class:'skcard'+(p.s==='out'?' out':'')+(i===0?' top':''),type:'button',onclick:e=>skMenu(id,e.currentTarget)},el('span',{class:'skph'},skImg(p,'skimg'),inT?null:el('span',{class:'skrank tnum'},`#${i+1}`),el('span',{class:`skst ${p.s}`},SK_ST[p.s]||'')),el('span',{class:'skname'},skShort(p)),p.u?el('small',{},p.u):null);
-  return c;}
+  if(inT)return c;
+  /* v414 · the star is its own button, so tapping it never opens the menu */
+  return el('div',{class:'skcardw'},c,el('button',{class:'skstar'+(p.fav?' on':''),type:'button','aria-pressed':String(!!p.fav),'aria-label':p.fav?`Remove ${skShort(p)} from favorites`:`Mark ${skShort(p)} as a favorite`,onclick:()=>skFav(id)},el('span',{html:ic('star',IC.sm)})));}
+function skFav(id){const p=skP(id);buzz(6);if(p.fav)delete p.fav;else p.fav=true;skSave();}
 function skMenu(id,at){const f=skF(),p=f.prods[id];if(f.trash.includes(id)){Menu([{label:'Restore',icon:'undo',onclick:()=>{f.trash=f.trash.filter(x=>x!==id);skSave();toast(`${skShort(p)} restored`);}},{label:'Delete for good',icon:'trash',danger:true,onclick:()=>{skPurge(id);skSave();toast(`${skShort(p)} deleted`);}}],{at});return;}
   const ids=skOrder(p.step),i=ids.indexOf(id),mv=d=>{const o=skOrder(p.step),j=i+d;[o[i],o[j]]=[o[j],o[i]];f.order[p.step]=o;skSave();};
-  Menu([...Object.entries(SK_ST).filter(([v])=>v!==p.s).map(([v,l])=>({label:`Mark ${l.toLowerCase()}`,icon:v==='buy'?'list':v==='out'?'x':v==='park'?'time':'check',onclick:()=>{p.s=v;if(v==='out'||v==='park')for(const k of['am','pm'])if(f.rt[k].some(s=>s.pid===id))toast(`${skShort(p)} is still in your ${k==='am'?'morning':'evening'} routine`);skSave();}})),
+  Menu([{label:p.fav?'Remove from favorites':'Mark as favorite',icon:'star',onclick:()=>skFav(id)},...Object.entries(SK_ST).filter(([v])=>v!==p.s).map(([v,l])=>({label:`Mark ${l.toLowerCase()}`,icon:v==='buy'?'list':v==='out'?'x':v==='park'?'time':'check',onclick:()=>{p.s=v;if(v==='out'||v==='park')for(const k of['am','pm'])if(f.rt[k].some(s=>s.pid===id))toast(`${skShort(p)} is still in your ${k==='am'?'morning':'evening'} routine`);skSave();}})),
     ...(i>0?[{label:'Rank higher',icon:'chevu',onclick:()=>mv(-1)}]:[]),...(i<ids.length-1?[{label:'Rank lower',icon:'chevd',onclick:()=>mv(1)}]:[]),
     {label:'Move to step',icon:'list',onclick:()=>pickOne('Move to step',[...f.steps.map(s=>[s.id,s.n]),['__new','+ New step']],p.step,v=>{if(v==='__new'){skStepForm(null,sid=>{p.step=sid;skSave();});return;}p.step=v;skSave();})},
     {label:f.low[id]?'Not running low':'Running low',icon:'list',onclick:()=>{if(f.low[id])delete f.low[id];else f.low[id]=true;skSave();}},

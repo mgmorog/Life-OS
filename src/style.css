@@ -378,9 +378,9 @@ h1,h2,h3,p{margin:0}
   .wdays{grid-template-columns:repeat(7,1fr)}
   .wdays button{width:100%;aspect-ratio:1;height:auto}
 }
-.cal{max-width:320px;margin:0 auto}
+.cal{width:100%;max-width:440px;margin:0 auto}
 .cal .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s2);font-weight:var(--fw-medium)}
-.cal .ch button{width:var(--size-40);height:var(--size-40);display:grid;place-items:center;color:var(--action-text)}
+.cal .ch button{width:var(--size-44);height:var(--size-44);display:grid;place-items:center;color:var(--action-text)}
 .cal .cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:var(--nudge)}
 .cal .cg span{font-size:var(--fs-micro);color:var(--ink-3);font-weight:var(--fw-medium);padding:var(--s1) 0}
 .cal .cg button{aspect-ratio:1;border-radius:var(--r-full);font-size:var(--fs-row);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;transition:background var(--dur-fast)}
@@ -5788,3 +5788,8 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .vtrxr+.vtrxr{border-top:var(--hairline) solid var(--hair-soft)}.vtrxr>*{border:0}.vtrxr>.li::before{display:none}
 .vtrx .vtwhy{display:block;border:var(--hairline) solid var(--border)!important;width:calc(100% - 2*var(--pad));margin:0 var(--pad) var(--s3);min-height:var(--ctl);padding:0 var(--s3);border:var(--hairline) solid var(--border);border-radius:var(--r-row);background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-input)}
 .atmodw{display:grid;min-width:0}.atmi{display:grid;color:var(--action-text)}.crro.off .atmi{color:var(--ink-3)}
+.msnext{padding:var(--s4) 0 var(--s1)}.msmore{display:block;min-height:var(--ctl);padding:0;text-align:left;color:var(--action-text);font-size:var(--fs-body)}
+/* v423 · every date picker fills the width it has, with days big enough to tap */
+.cal .ch span{font-size:var(--fs-title)}.cal .cg span{font-size:var(--fs-small)}.cal .cg button{font-size:18px;min-height:var(--size-40)}
+.chips.rhythm{flex-wrap:wrap;margin-top:var(--s2)}
+.phbtns{display:flex;gap:var(--s2);flex:none}

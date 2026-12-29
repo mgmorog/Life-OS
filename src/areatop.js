@@ -40,13 +40,12 @@ function atPick(name,d){const m=atMem()[name];if(m&&atHas[m])return m;const f=AT
 const atEmpty=(line,btn,on)=>el('div',{class:'atempty'},el('p',{class:'muted'},line),Button(btn,{variant:'secondary',size:'sm',onclick:on}));
 const atRepTxt=r=>{const n=r.n||1,u=r.unit||'week';if(u==='day')return n===1?'Every day':n===2?'Every other day':`Every ${n} days`;if(u!=='week')return repeatLabel(r);const d=(r.days||[]).slice().sort(),full=i=>DOW[(i+1)%7],s=d.length===7?'Every day':d.join('')==='01234'?'Weekdays':d.length===1&&n===1?full(d[0])+'s':d.map(i=>full(i).slice(0,3)).join(', ');return n===1?s:n===2?`Every other ${s}`:`Every ${n} weeks, ${s}`;};
 
-function atGoals(name,d){if(!d.goals.length)return[atEmpty(`No goals in ${name} yet.`,'Add a goal',()=>goalSheet(null,{seed:{area:name}}))];const one=d.goals.length===1,out=[];
+function atGoals(name,d){if(!d.goals.length)return[atEmpty(`No goals in ${name} yet.`,'Add a goal',()=>goalSheet(null,{seed:{area:name}}))];const out=[];/* v423 · what comes after the next milestone lives on the goal's own page */
   d.goals.forEach(g=>{const tr=g.track||'milestones',st=(g.steps||[]).filter(s=>!s.d),nx=tr==='milestones'?st[0]:null,p=goalProgress(g);
     const finish=on=>{if(!on)return;nx.d=true;nx.doneAt=Date.now();if(nx.task){const t=get.id(nx.task);if(t)setTaskDone(t,t.date||todayK(),true);}put(g,{silent:true});toast(`${nx.t} done`,()=>{nx.d=false;nx.doneAt=null;put(g);});setTimeout(()=>{if(g.steps.every(q=>q.d)&&!g.finished)achieveSheet(g);else App.refresh();},420);};
     out.push(el('section',{class:'card atgoal','aria-label':g.title},el('button',{class:'atgt',type:'button',onclick:()=>App.go('plan',{id:g.id})},el('span',{class:'grow'},g.title),el('span',{class:'chev',html:ic('chevr',IC.sm)})),Progress(p,{'aria-label':`${Math.round(p*100)}% done`}),
       nx?el('div',{class:'atnext tick-host'},tk(false,finish,`${nx.t} done`),el('button',{class:'grow',type:'button',onclick:()=>milestoneSheet(g,nx)},nx.t),nx.date?el('small',{class:nx.date<todayK()?'late':null},mD(nx.date)):null)
-        :tr==='milestones'?el('button',{class:'atadd',type:'button',onclick:()=>milestoneSheet(g)},'+ Add the next milestone'):el('small',{class:'atsub'},g.paused?'Paused':goalTrackText(g))));
-    if(one&&nx&&st.length>1)out.push(el('div',{class:'atsec'},el('div',{class:'lbl'},'Up next'),el('div',{class:'atlist'},st.slice(1,5).map(s=>el('button',{class:'atrow',type:'button',onclick:()=>milestoneSheet(g,s)},el('span',{class:'grow'},s.t),s.date?el('small',{},`By ${mD(s.date)}`):null)))));});
+        :tr==='milestones'?el('button',{class:'atadd',type:'button',onclick:()=>milestoneSheet(g)},'+ Add the next milestone'):el('small',{class:'atsub'},g.paused?'Paused':goalTrackText(g))));});
   return out;}
 
 function atHabits(name,d){const tk0=todayK(),wk=wkDays(tk0);if(!d.habits.length&&!d.routines.length)return[atEmpty(`No habits in ${name} yet.`,'Add a habit',()=>habitSheet(null,{area:name}))];
@@ -62,7 +61,7 @@ function atTasks(name,d){const S=App.state,tk0=todayK();if(!d.once.length&&!d.re
   const row=(t,when,dk,late)=>{const dn=!!(dk&&isDone(t,dk)),r=el('div',{class:'atrow attask tick-host'+(dn?' done':'')},dk?tk(dn,on=>{r.classList.toggle('done',on);setTaskDone(t,dk,on);setTimeout(()=>App.refresh(),820);},`${t.title} done`):el('span',{class:'atrep','aria-hidden':'true',html:ic('rep',IC.sm)}),el('button',{class:'grow',type:'button',onclick:()=>openRec(t)},t.title),when?el('small',{class:late?'late':null},when):null);return dk&&!dn?dGest(r,t,'task'):r;};
   const out=[],all=S._atAll===name,L=all?d.once:d.once.slice(0,AT_FEW),more=d.once.length-AT_FEW;
   if(d.once.length)out.push(el('div',{class:'atsec'},el('div',{class:'lbl'},'One-time'),el('div',{class:'atlist'},L.map(t=>{const w=t.date||t.deadline;return row(t,w?relDay(w):'',t.date||tk0,!!((t.date&&t.date<tk0)||(t.deadline&&t.deadline<tk0)));})),more>0?el('button',{class:'atmore',type:'button','aria-expanded':String(all),onclick:()=>{S._atAll=all?null:name;App.refresh();}},all?'Show less':`Show ${more} more`):null));
-  if(d.reps.length)out.push(el('div',{class:'atsec'},el('div',{class:'lbl'},'Repeating'),el('div',{class:'atlist'},d.reps.map(({t,dk})=>row(t,atRepTxt(t.repeat),dk)))));return out;}
+  if(d.reps.length)out.push(el('div',{class:'atsec'},el('div',{class:'lbl'},'Repeating'),el('div',{class:'atlist'},d.reps.map(({t})=>row(t,atRepTxt(t.repeat),null))/* repeats are ticked on Today; here they only show their days */)));return out;}
 
 function atTabs(name){if(atOff(name,'goals'))return null;const d=atData(name),panel=el('div',{class:'atpanel'}),draw=v=>panel.replaceChildren(...({goals:atGoals,habits:atHabits,tasks:atTasks})[v](name,d)),v0=atPick(name,d);draw(v0);
   return el('div',{class:'attabs'},seg(AT_TABS,v0,v=>{atKeep(name,v);draw(v);}),panel);}

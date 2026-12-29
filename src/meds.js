@@ -23,7 +23,7 @@ function medCount(dk=todayK()){let n=0,d=0;medLive().filter(m=>medOn(m,dk)).forE
 function medMark(m,dk,slot,on){const S=medSlots(m),h=new Set(S.filter(s=>medTook(m,dk,s)));on?h.add(slot):h.delete(slot);m.f.taken=Object.assign({},m.f.taken);if(!h.size)delete m.f.taken[dk];else m.f.taken[dk]=S.every(s=>h.has(s))?true:[...h];put(m,{silent:true});}
 /* one tap from a page or Today, with any routine that holds these meds following along */
 function medTick(L,slot,on,dk=todayK()){L.forEach(m=>medMark(m,dk,slot,on));rtFollow('med:'+slot,dk,on);}
-function medSheet(rec,{kind='Medication',after=null}={}){const isEdit=!!rec,D=isEdit?clone(rec.f):{t:'med',what:'',kind,dose:'',when:'am',note:'',supply:'',by:'',pharm:''};D.kind=D.kind||'Medication';D.when=isEdit?medWhen(rec):'am';const s0=isEdit?medLeft(rec):null;D.supply=s0==null?'':s0;
+function medSheet(rec,{kind='Medication',after=null}={}){const isEdit=!!rec,D=isEdit?clone(rec.f):{t:'med',what:'',kind,dose:'',when:'am',note:'',supply:'',by:'',pharm:(f=>f?f.f.what:'')(ofType(HL,'care','pharmacy')[0])};D.kind=D.kind||'Medication';D.when=isEdit?medWhen(rec):'am';const s0=isEdit?medLeft(rec):null;D.supply=s0==null?'':s0;
   const word=D.kind==='Supplement'?'supplement':'medication';
   return crForm({title:isEdit?`Edit ${word}`:`New ${word}`,word,D,isEdit,label:'Name',ph:D.kind==='Supplement'?'Creatine, vitamin D…':'As it reads on the label',details:(ctx,box,D,rd)=>{
       const pick=(key,label,opts,icon)=>box.append(ctx.row(key,icon,label,opts.find(o=>o[0]===D[key])[1],{tap:()=>menuAt(opts.map(([v,l])=>({label:l,onclick:()=>{D[key]=v;rd();}})))}));

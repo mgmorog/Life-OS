@@ -5,6 +5,8 @@ function vtMidSave(X){const c=cfg(HL,'care');c.f.mid=Object.assign(vtMid(),X);pu
 function vtContacts(M=vtMid()){if(Array.isArray(M.ec))return M.ec;return String(M.contacts||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/(\+?[(\d][\d\s().-]{6,}\d)\s*$/),P=(m?s.slice(0,m.index):s).replace(/[\s,:·–—-]+$/,'').split(/\s+[-–—·]\s+|\s*,\s*/).filter(Boolean);return{n:P[0]||s,r:P.slice(1).join(', '),p:m?m[1].trim():''};});}
 const vtPhone=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:String(p||'').trim();};
 const vtCall=(p,who)=>p?el('a',{class:'btn line sm',href:`tel:${String(p).replace(/[^\d+]/g,'')}`,'aria-label':`Call ${who}`,onclick:e=>e.stopPropagation()},'Call'):null;
+/* directions and a call, side by side */
+const vtReach=x=>el('span',{class:'phbtns'},x.f.addr?el('a',{class:'btn line sm',href:mapsUrl(`${x.f.org||x.f.what}, ${x.f.addr}`),target:'_blank',rel:'noopener','aria-label':`Directions to ${x.f.what}`,onclick:e=>e.stopPropagation()},'Go'):null,vtCall(x.f.phone,x.f.what));
 function vtContactSheet(i,after){const L=clone(vtContacts()),ed=i!=null,D=ed?clone(L[i]):{n:'',r:'',p:''};const save=()=>{vtMidSave({ec:L,contacts:L.map(c=>[c.n,c.r,c.p].filter(Boolean).join(' - ')).join('\n')});after&&after();};let inst;
   inst=formSheet({title:ed?'Emergency contact':'New emergency contact',word:'contact',addLabel:ed?'Save':'Add',D,isEdit:ed,canAdd:()=>!!D.n.trim()&&!!String(D.p).trim(),commit:()=>{const c={n:D.n.trim(),r:D.r.trim(),p:vtPhone(D.p)};if(ed)L[i]=c;else L.push(c);save();toast(ed?'Saved':`${c.n} added`);},build:(body,update,i2)=>{inst=i2;renderFields(body,[F('n','Name'),F('r','Relationship','text',{ph:'Father, partner, friend'}),F('p','Phone')],D,update);
     if(ed)body.append(el('button',{class:'delete',type:'button',onclick:()=>{L.splice(i,1);save();inst.close();toast('Contact removed');}},'Remove contact'));}});}
@@ -30,14 +32,14 @@ function vtMedIdBlocks(){const M=vtMid(),C=vtContacts(M),R=vtRxAll(),sup=medLive
   sec('Emergency contacts',C.map(c=>[`${c.n}${c.r?` (${c.r})`:''}`,c.p]));
   sec('Medications',R.map(m=>[m.n,[m.how,m.when,m.why?`for ${m.why}`:null,m.by?`prescribed by ${m.by}`:null].filter(Boolean).join(' · ')]));
   sec('Supplements',sup.map(m=>[m.f.what,[m.f.dose,medWhenTxt(m)].filter(Boolean).join(' · ')].filter(Boolean).join(' · ')));
-  sec('Doctors',P.map(p=>[p.f.what,[p.f.org,p.f.phone].filter(Boolean).join(' · ')]));return B;}
+  sec('Doctors',P.map(p=>[p.f.what,[p.f.org,p.f.addr,p.f.phone].filter(Boolean).join(' · ')]));sec('Pharmacy',ofType(HL,'care','pharmacy').map(p=>[p.f.what,[p.f.addr,p.f.phone].filter(Boolean).join(' · ')]));return B;}
 function vtMedIdPdf(){saveFile('Medical ID.pdf',crPdfBuild(crTextPages(vtMedIdBlocks()),{title:'Medical ID'}));}
 /* ---------- providers: name, company, phone, and which of your meds they prescribe, and what for ---------- */
 const vtSameDoc=(a,b)=>{const n=s=>String(s||'').toLowerCase().replace(/^dr\.?\s+/,'').replace(/[^a-z]+/g,' ').trim();return !!n(a)&&n(a)===n(b);};
 const vtProvRx=p=>vtRxAll().filter(m=>vtSameDoc(m.by,p.f.what));
-function vtProvSheet(rec){const ed=!!rec,A=vtRxAll(),was=ed?rec.f.what:'',D=Object.assign({t:'provider',what:'',org:'',phone:'',note:''},ed?clone(rec.f):{});D.rx={};A.forEach(m=>{if(ed&&vtSameDoc(m.by,was))D.rx[m.id]=m.why||'';});
+function vtProvSheet(rec){const ed=!!rec,A=vtRxAll(),was=ed?rec.f.what:'',D=Object.assign({t:'provider',what:'',org:'',addr:'',phone:'',note:''},ed?clone(rec.f):{});D.rx={};A.forEach(m=>{if(ed&&vtSameDoc(m.by,was))D.rx[m.id]=m.why||'';});
   const known=ed?[]:[...new Set(A.map(m=>m.by).filter(Boolean))].filter(n=>!ofType(HL,'care','provider').some(p=>vtSameDoc(p.f.what,n)));let inst,nameI;
-  return formSheet({title:ed?'Edit provider':'New provider',word:'provider',addLabel:ed?'Save':'Add',D,isEdit:ed,canAdd:()=>!!D.what.trim(),commit:()=>{const rx=D.rx,f=Object.assign({},D);delete f.rx;f.what=f.what.trim();f.org=f.org.trim();f.phone=vtPhone(f.phone);
+  return formSheet({title:ed?'Edit provider':'New provider',word:'provider',addLabel:ed?'Save':'Add',D,isEdit:ed,canAdd:()=>!!D.what.trim(),commit:()=>{const rx=D.rx,f=Object.assign({},D);delete f.rx;f.what=f.what.trim();f.org=(f.org||'').trim();f.addr=(f.addr||'').trim();f.phone=vtPhone(f.phone);
       A.forEach(m=>{if(m.id in rx){if(m.by!==f.what||m.why!==rx[m.id].trim())m.set(f.what,rx[m.id].trim());}else if(vtSameDoc(m.by,f.what)||(ed&&vtSameDoc(m.by,was)))m.set('',m.why);});
       if(ed){rec.f=f;put(rec);}else create('entry',{hub:HL,tool:'care',f});toast(ed?'Saved':`${f.what} added`);App.refresh();},
     build:(body,update,i2)=>{inst=i2;const rxBox=el('div',{class:'list vtrx'});
@@ -46,7 +48,7 @@ function vtProvSheet(rec){const ed=!!rec,A=vtRxAll(),was=ed?rec.f.what:'',D=Obje
       /* a name already on your prescriptions turns those on */
       const match=()=>{let ch=false;A.forEach(m=>{if(vtSameDoc(m.by,D.what)&&!(m.id in D.rx)){D.rx[m.id]=m.why||'';ch=true;}});if(ch)drawRx();};
       if(known.length)body.append(SectionLabel('On your prescriptions'),el('div',{class:'chips wkql'},known.map(n=>Chip(n,{cls:'line',onclick:()=>{D.rx={};D.what=n;if(nameI)nameI.value=n;match();drawRx();update();}}))));
-      renderFields(body,[F('what','Name'),F('org','Company or practice'),F('phone','Phone')],D,()=>update());nameI=body.querySelector('#f-x-what');if(nameI)nameI.addEventListener('change',match);
+      renderFields(body,[F('what','Name'),F('org','Company or practice'),F('addr','Office address'),F('phone','Phone')],D,()=>update());nameI=body.querySelector('#f-x-what');if(nameI)nameI.addEventListener('change',match);
       if(A.length){drawRx();body.append(SectionLabel('Do they prescribe any of these?'),rxBox);}
       body.append(fieldNotes('f-vt-pn','Notes','',D.note||'',v=>{D.note=v;update();}));
       if(ed)body.append(el('button',{class:'delete',type:'button',onclick:()=>{inst.close();crDel(rec,'Provider');}},'Delete provider'));}});}

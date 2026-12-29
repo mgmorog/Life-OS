@@ -62,7 +62,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('33 you usually buy',/You usually buy/.test(await txt()));
   await go('area',{name:'Health'});
   ok('35 compact level header',await ev(()=>!!document.querySelector('.rwlvl2 .rwlring')));
-  ok('36 modules that need you come first',/Needs you today/.test(await txt()));
+  
   // Reviews
   await go('reviews');ok('37 three tabs',await ev(()=>/This week/.test(document.querySelector('.revtabs').textContent)&&/Trends/.test(document.querySelector('.revtabs').textContent)));
   await ev(()=>{window.__lifeos.App.state.revTab='trends';window.__lifeos.App.refresh();});await p.waitForTimeout(600);

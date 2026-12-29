@@ -5,7 +5,7 @@ const ad=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear
 const go=(v,pr)=>R(([v,pr])=>window.__lifeos.App.go(v,pr||{}),[v,pr]).then(()=>p.waitForTimeout(350));
 const P=(r)=>R(r=>window.__lifeos.put(Object.assign({createdAt:Date.now()},r),{silent:true}),r);
 const T=(id,title,x)=>P(Object.assign({id,kind:'task',title,notes:'',steps:[],date:null,time:null,repeat:{type:'never',end:null},priority:'normal'},x||{}));
-const on={Home:['improve','roomspecs','inventory','plants','moving'],Relationships:['events','datenights','cards','sharewish'],Community:['faith'],Career:['sidebiz','network','perfprep','interview'],Finances:['taxes','invest'],Learning:['school'],Health:['records','symptoms','cycle']};
+const on={Home:['improve','roomspecs','inventory','plants','moving'],Relationships:['events','datenights','cards','sharewish'],Community:['faith'],Career:['sidebiz','network','perfprep','interview'],Finances:['taxes','invest'],Learning:['school'],Health:['records','symptoms']};
 await R(o=>{const L=window.__lifeos;L.put(Object.assign({},L.get.settings(),{introDone:true,nudgeOff:true,planEve:false,hubShown:o}),{silent:true});},on);
 const E=(id,hub,tool,f,ago=30)=>P({id,kind:'entry',hub,tool,f,createdAt:Date.now()-864e5*ago});
 await R(()=>{window._sh=null;navigator.share=undefined;try{Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window._sh=t;}},configurable:true});}catch(e){}});
@@ -46,9 +46,6 @@ await E('sc1','Learning','school',{what:'Essay 2',status:'Assignment',cls:'Engli
 // private health modules stay out of search
 await E('sy1','Health','symptoms',{what:'Migraine',sev:'Moderate',trig:'screens',note:'',date:ad(-1)});await go('search');await p.locator('#q').fill('Migraine');await p.waitForTimeout(400);ok(!/Symptoms log/.test(await text()),'private not in search');
 await go('tool',{hub:'Health',tool:'symptoms'});await p.getByRole('button',{name:'Copy for your doctor'}).click();await p.waitForTimeout(300);ok(await R(()=>/Migraine \(moderate\)/.test(window._sh||'')),'symptom summary');
-// cycle prediction
-await E('cy1','Health','cycle',{what:'Period started',kind:'Period started',note:'',date:ad(-60)});await E('cy2','Health','cycle',{what:'Period started',kind:'Period started',note:'',date:ad(-32)});await E('cy3','Health','cycle',{what:'Period started',kind:'Period started',note:'',date:ad(-4)});
-await go('tool',{hub:'Health',tool:'cycle'});ok(/28 days/.test(await text())&&/Cycle day\s*5/i.test(await text()),'cycle prediction');ok(!/Period started · Period started/.test(await text()),'no repeated label');
 // faith streak
 await E('fa1','Community','faith',{what:'Morning prayer',kind:'Prayer',n:10,note:'',date:ad(0)});await go('tool',{hub:'Community',tool:'faith'});ok(/Streak\s*1 day/i.test(await text()),'faith streak');
 // bank csv import

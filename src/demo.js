@@ -15,7 +15,7 @@ const DEMO_BANK={
   checkin:['Energy','Mood','Stress'],
   sleep:['Weeknight','Weekend','Late night'],mindful:['Box breathing','Body scan','Walking meditation','Calm app · 10 min'],
   skin:['Morning routine','Night routine','Sunscreen'],groom:['Haircut','Beard trim','Nails'],
-  records:['Flu shot','Blood work','Eye exam','Tetanus booster'],symptoms:['Headache','Lower back','Seasonal allergies'],cycle:['Cycle day'],
+  records:['Flu shot','Blood work','Eye exam','Tetanus booster'],symptoms:['Headache','Lower back','Seasonal allergies'],
   spending:['Wegmans groceries','Gas · Sunoco','Coffee','Amazon order','Dinner at Oliver’s','Uber to airport','Target run','Spotify'],
   income:['Paycheck','Freelance invoice #1042','Tax refund','Venmo from Sam'],
   bills:['Rent','National Grid electric','Spectrum internet','Car insurance','Phone','Gym membership','Student loan'],
@@ -68,7 +68,6 @@ const DEMO_F={
   skin:[{what:'Gentle cleanser',status:'Both',step:'Cleanser'},{what:'Vitamin C serum',status:'Morning',step:'Serum'},{what:'SPF 50',status:'Morning',step:'Sunscreen'}],
   groom:[{who:'Jordan',cost:35},{who:'',cost:''},{who:'Sam',cost:45}],
   checkin:[{e:'Good',water:6,sleep:8},{e:'OK',water:4,sleep:7},{e:'Low',water:3,sleep:6}],
-  cycle:[{kind:'Period started',flow:'Medium'}],
   prep:[{servings:6,left:3,where:'Fridge'},{servings:8,left:5,where:'Freezer'},{servings:4,left:2,where:'Fridge'},{servings:4,left:4,where:'Freezer'},{servings:6,left:6,where:'Freezer'}],
 };
 const DEMO_NOTES=['','','','Follow up next week.','Worth a second look.'];

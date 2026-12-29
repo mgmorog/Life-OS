@@ -1,7 +1,8 @@
 /* ---------- Fitness: exercises with sets, rest and muscles (after Hevy); habits linked to the Workouts log and routines ---------- */
 const MUSCLES=['Chest','Back','Lats','Traps','Shoulders','Biceps','Triceps','Forearms','Abs','Lower back','Glutes','Quads','Hamstrings','Calves','Full body','Cardio'];
 /* name: [primary, [secondary…], kind] — kind: weight (default), body, time */
-const EX_LIB={'Bench press':['Chest',['Triceps','Shoulders']],'Incline dumbbell press':['Chest',['Shoulders','Triceps']],'Push-up':['Chest',['Triceps','Shoulders','Abs'],'body'],'Chest fly':['Chest',['Shoulders']],'Dips':['Triceps',['Chest','Shoulders'],'body'],
+const EX_LIB={'Chest press':['Chest',['Triceps','Shoulders']],'Incline chest press':['Chest',['Shoulders','Triceps']],'Seated row':['Back',['Lats','Biceps']],'Seated shoulder press':['Shoulders',['Triceps']],'Hanging knee raise':['Abs',['Forearms'],'body'],'Assisted pull-up':['Lats',['Back','Biceps']],'Goblet squat':['Quads',['Glutes','Abs']],'Walking lunge':['Quads',['Glutes','Hamstrings']],'Pec deck':['Chest',['Shoulders']],'Calf press':['Calves',[]],
+  'Bench press':['Chest',['Triceps','Shoulders']],'Incline dumbbell press':['Chest',['Shoulders','Triceps']],'Push-up':['Chest',['Triceps','Shoulders','Abs'],'body'],'Chest fly':['Chest',['Shoulders']],'Dips':['Triceps',['Chest','Shoulders'],'body'],
   'Overhead press':['Shoulders',['Triceps','Traps']],'Lateral raise':['Shoulders',[]],'Face pull':['Shoulders',['Traps','Back']],'Tricep pushdown':['Triceps',[]],'Skull crusher':['Triceps',[]],
   'Pull-up':['Lats',['Biceps','Back'],'body'],'Lat pulldown':['Lats',['Biceps','Back']],'Barbell row':['Back',['Lats','Biceps','Lower back']],'Seated cable row':['Back',['Lats','Biceps']],'Dumbbell row':['Back',['Lats','Biceps']],
   'Deadlift':['Hamstrings',['Glutes','Lower back','Back','Traps','Forearms']],'Shrug':['Traps',['Forearms']],'Bicep curl':['Biceps',['Forearms']],'Hammer curl':['Biceps',['Forearms']],

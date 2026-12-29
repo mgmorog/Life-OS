@@ -533,7 +533,7 @@ function openSheet({title,full=false,left,right,build,onClose,tryClose,raw=false
     if(!right&&!left.onclick&&/^(Done|Cancel)$/i.test(String(left.label).trim()))left={...left,label:'Close'};
     const xClose=false;/* every sheet names its way out in words (Cancel or Close), never a bare ✕ */
     const lb=xClose?el('button',{class:'l sx','aria-label':'Close',onclick:()=>left&&left.onclick?left.onclick():requestClose()},el('span',{html:ic('x',IC.xs)})):el('button',{class:'l',onclick:()=>left&&left.onclick?left.onclick():requestClose()},left.label);
-    const rb=right?el('button',{class:formy?'btn primary block sfoot-btn':'r',disabled:right.disabled,onclick:right.onclick},right.label):el('span');
+    const rb=right?el('button',{class:formy?'btn primary block sfoot-btn':'r',disabled:right.disabled,onclick:right.closes?e=>{right.onclick(e);if(sheetStack.includes(inst))inst.close();}:right.onclick},right.label):el('span');/* closes:true · Save always succeeds here, so the page closes with it */
     head=el('div',{class:'shead'},lb,el('h2',{},title),formy?el('span',{class:'r'}):rb);inst.rightBtn=rb;inst.titleEl=head.children[1];
     sheet.append(head);inst._foot=formy?el('div',{class:'sfoot'},rb):null;
   }
@@ -608,7 +608,10 @@ function askConfirm({title,body,yes='Discard',no='Keep editing',danger=true,alt,
 /* v389 · a menu leaves the way it came: it fades and shrinks back toward its trigger, a little faster than it opened. While it leaves it is .out: inert, no roles, not "the menu" */
 function closeMenu(){const s=$('.mscrim');s&&s.remove();document.querySelectorAll('.menu:not(.out)').forEach(m=>{m.classList.add('out');m.removeAttribute('role');m.setAttribute('aria-hidden','true');m.inert=true;m.querySelectorAll('[role]').forEach(b=>b.removeAttribute('role'));
   const done=()=>{m.remove();};m.addEventListener('animationend',done,{once:true});setTimeout(done,320);});}
-let LASTPT={x:innerWidth/2,y:innerHeight/2};document.addEventListener('pointerdown',e=>{LASTPT={x:e.clientX,y:e.clientY};},true);
+let LASTPT={x:innerWidth/2,y:innerHeight/2},LASTTAP=null;document.addEventListener('pointerdown',e=>{LASTPT={x:e.clientX,y:e.clientY};LASTTAP=e.target.closest?e.target.closest('button,a,[role=button]'):null;},true);
+/* the control that was just used: iPhones don't focus a button on tap, so activeElement is the whole page there */
+const tapEl=()=>{const a=document.activeElement;return LASTTAP&&LASTTAP.isConnected?LASTTAP:a&&a!==document.body&&a!==document.documentElement?a:null;};
+document.addEventListener('keydown',()=>{LASTTAP=null;},true);
 /* four choices or fewer: a small menu where you tapped, not a sheet */
 const menuAt=items=>Menu(items);
 /* v239 · one menu: Menu(items,{at}) opens it at an element, an event or the last tap; holdMenu() attaches it to hold and right-click */

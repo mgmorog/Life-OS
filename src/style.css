@@ -5806,3 +5806,9 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .row.longv>.val{grid-row:2;grid-column:2/-1;justify-self:stretch;justify-content:space-between;text-align:left;padding-left:0}
 .row.longv{row-gap:var(--nudge);padding-block:var(--s3);height:auto}
 .hdtile{white-space:nowrap}
+
+/* v430 · an overdue checkup reads in true red */
+:root{--od:#B3261E}
+.li small.od{color:var(--od);font-weight:var(--fw-medium)}
+.hdtile.od{color:var(--od)}
+.li span.hpill.od,.row span.hpill.od,.hpill.od{background:#FBE9E7;border-color:#EBC4BF;color:var(--od)}

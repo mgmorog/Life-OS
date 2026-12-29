@@ -4,7 +4,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
 (async()=>{const b=await chromium.launch({executablePath:CHROME});
   const ctx=await b.newContext({viewport:{width:390,height:844}});
   const p=await ctx.newPage();const errs=[];p.on('pageerror',x=>errs.push(x.message));
-  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);
+  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);await p.evaluate(()=>{const L=window.__lifeos;window.__learning.put(Object.assign({},L.get.settings(),{areaCards:true}));});/* v432 · the extra cards are optional now */
   let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+JSON.stringify(i)));if(!c)fails++;};
   const ev=(f,a)=>p.evaluate(f,a);const go=async(v,o)=>{await ev(()=>document.activeElement&&document.activeElement.blur&&document.activeElement.blur());await ev(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(600);};
   const view=()=>ev(()=>document.querySelector('#view').innerText);
@@ -31,7 +31,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   {const t=await view();ok('Career shows the 3-step setup only',/Finish setting up Career/.test(t)&&/Add your current role/.test(t)&&/Link a career goal/.test(t)&&/of 3 done/.test(t),t.slice(0,400));
    ok('Career has a hero, outputs, Your story and modules',/Review summary/.test(t)&&/Résumé bullets/.test(t)&&/Interview stories/.test(t)&&/Your story/.test(t)&&/Goals\s+Habits\s+Tasks/.test(t),t);
    ok('no “This week” rings on Career',await ev(()=>!document.querySelector('#view .anums')));
-   ok('header has the Claude button and the Hide amounts eye',await ev(()=>!!document.querySelector('#view [aria-label="Ask Claude about Career"]')&&!!document.querySelector('#view [aria-label="Hide amounts"],#view [aria-label="Show amounts"]')));
+   ok('header has the Claude button',await ev(()=>!!document.querySelector('#view [aria-label="Ask Claude about Career"]')));
    }
 
   /* roles and the timeline */

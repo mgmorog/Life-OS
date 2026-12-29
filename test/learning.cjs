@@ -5,7 +5,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   const ctx=await b.newContext({viewport:{width:390,height:844}});
   const p=await ctx.newPage();const errs=[];p.on('pageerror',x=>errs.push(x.message));
   await p.route(/openlibrary\.org/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({docs:[{title:'Thinking in Systems',author_name:['Donella Meadows'],cover_i:1,number_of_pages_median:240}]})}));
-  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);
+  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);await p.evaluate(()=>{const L=window.__lifeos;window.__learning.put(Object.assign({},L.get.settings(),{areaCards:true}));});/* v432 · the extra cards are optional now */
   let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+JSON.stringify(i).slice(0,600)));if(!c)fails++;};
   const ev=(f,a)=>p.evaluate(f,a);const go=async(v,o)=>{await ev(()=>document.activeElement&&document.activeElement.blur&&document.activeElement.blur());await ev(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(600);};
   const view=()=>ev(()=>document.querySelector('#view').innerText);

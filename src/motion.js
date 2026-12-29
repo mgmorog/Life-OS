@@ -165,7 +165,7 @@ function todayHeaderScroll(){
 }
 /* v229 · every page: its big title fades into the same compact bar as Today; tap the bar to go back to the top */
 function pageTitleScroll(m){/* v363 · Studio's period title shrinks into the bar too */const h=$('#view .pgtitle')||$('#view .studio2 .ptitle');if(!h){if(m._pg){m.style.cssText='';m.textContent='';m.onclick=null;m._pg=null;}return;}
-  const t=h.textContent.trim(),bk=$('#view .back');if(m._pg!==t){m._pg=t;m.replaceChildren(t);if(bk){const lab=bk.textContent.trim()||'Back';m.append(el('button',{class:'mback','aria-label':'Back to '+lab,html:ic('chevl',IC.md),onclick:e=>{e.stopPropagation();const b=$('#view .back');if(b)b.click();}}));}m.onclick=()=>scrollTo({top:0,behavior:motionOK()?'smooth':'auto'});}
+  const t=h.textContent.trim(),bk=$('#view .back');if(m._pg!==t){m._pg=t;m.replaceChildren(el('span',{class:'minit'},t));if(bk){const lab=bk.textContent.trim()||'Back';m.append(el('button',{class:'mback','aria-label':'Back to '+lab,html:ic('chevl',IC.md),onclick:e=>{e.stopPropagation();const b=$('#view .back');if(b)b.click();}}));}m.onclick=()=>scrollTo({top:0,behavior:motionOK()?'smooth':'auto'});}
   const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0,r=h.getBoundingClientRect(),bar=52+top;
   const p=Math.max(0,Math.min(1,(scrollY-4)/44));
   /* the big title is gone before the small one appears, so there's never a half-faded copy of both */

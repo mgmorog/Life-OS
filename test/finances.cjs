@@ -1,7 +1,7 @@
 // v396 · Finances rebuild: `bash mk.sh && node test/finances.cjs`
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',x=>errs.push(x.message));
-  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+String(JSON.stringify(i)).slice(0,500)));if(!c)fails++;};
+  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);await p.evaluate(()=>{const L=window.__lifeos;window.__learning.put(Object.assign({},L.get.settings(),{areaCards:true}));});/* v432 · the extra cards are optional now */let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+String(JSON.stringify(i)).slice(0,500)));if(!c)fails++;};
   const ev=(f,a)=>p.evaluate(f,a);const go=async(v,o)=>{await ev(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(600);};const view=()=>ev(()=>document.querySelector('#view').innerText);const tk=await ev(()=>window.__learning.todayK());const addK=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
   await ev(([s])=>{const L=window.__lifeos,C=L.create;L.t.setSettings({areaSetup:Object.assign({},L.get.settings().areaSetup||{},{Finances:'done'})});C('entry',{hub:'Finances',tool:'income',f:{t:'source',what:'Paycheck',amount:2000,every:'Every 2 weeks',start:s}});},[addK(tk,-3)]);
   const day=+tk.slice(8,10),billDay=((day+2-1)%28)+1;

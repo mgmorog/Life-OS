@@ -4,7 +4,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
 (async()=>{const b=await chromium.launch({executablePath:CHROME});
   const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
   const errs=[];p.on('pageerror',x=>errs.push(x.message));
-  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(900);
+  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(900);await p.evaluate(()=>{const L=window.__lifeos;window.__learning.put(Object.assign({},L.get.settings(),{areaCards:true}));});/* v432 · the extra cards are optional now */
   let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+JSON.stringify(i)));if(!c)fails++;};
   const ev=(f,a)=>p.evaluate(f,a);const go=async(v,o)=>{await p.evaluate(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(600);};
   const txt=()=>ev(()=>document.querySelector('#view').innerText);

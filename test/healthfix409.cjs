@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+JSON.stringify(i)));if(!c)fails++;};
  for(const width of [360,393,1200]){const p=await(await b.newContext({viewport:{width,height:852}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a);
-  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);
+  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);await p.evaluate(()=>{const L=window.__lifeos;window.__learning.put(Object.assign({},L.get.settings(),{areaCards:true}));});/* v432 · the extra cards are optional now */
   const go=async(v,o)=>{await ev(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await p.waitForTimeout(600);};
   const click=async t=>{await ev(t=>[...document.querySelectorAll('#view button')].find(x=>x.textContent.trim()===t).click(),t);await p.waitForTimeout(700);};
   await ev(()=>{const L=window.__lifeos;L.t.setSettings({weekStart:0,areaSetup:{Health:'done'}});L.create('entry',{hub:'Health',tool:'workouts',f:{what:'Upper',min:30,date:L.todayK(),src:'x'}});});

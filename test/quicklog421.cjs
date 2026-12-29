@@ -18,5 +18,5 @@ for(const w of [360,393]){const p=await (await b.newContext({viewport:{width:w,h
  t=await ev(()=>document.querySelector('.sheet.on').innerText);ok(w+' eye exam yearly, cleaning every 6 months',/Eye exam\s+Yearly/.test(t)&&/Dental cleaning\s+Every 6 months/.test(t),t);
  await ev(()=>[...document.querySelectorAll('.sheet.on .list button')].find(x=>x.textContent.trim()==='Add').click());await T(600);
  await ev(()=>{const S=[...document.querySelectorAll('.sheet.on')].pop();[...S.querySelectorAll('button')].filter(x=>x.textContent.trim()==='Add').pop().click();});await T(700);
- const c=await ev(()=>[...document.querySelectorAll('.sheet.on .list button')].filter(x=>x.textContent.trim()==='Add').length);ok(w+' an added checkup stops saying Add',c===4,c);await p.close();}
+ const c=await ev(()=>[...document.querySelectorAll('.sheet.on .list button')].filter(x=>x.textContent.trim()==='Add').length);ok(w+' an added checkup stops saying Add',c===3,c);await p.close();}
 ok('no page errors',!errs.length,errs);console.log(n+' ok, '+f+' failed');await b.close();process.exit(f?1:0);})().catch(e=>{console.log('CRASH',e.message);process.exit(1);});

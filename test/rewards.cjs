@@ -7,7 +7,7 @@ const SHOTS=process.env.SHOTS||'';
   const b=await chromium.launch({executablePath:CHROME});
   const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2})).newPage();
   const errs=[];p.on('pageerror',x=>errs.push(x.message));
-  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);
+  await p.goto('file://'+path.join(__dirname,'page.html'));await p.waitForTimeout(800);await p.evaluate(()=>{const L=window.__lifeos;window.__learning.put(Object.assign({},L.get.settings(),{areaCards:true}));});/* v432 · the extra cards are optional now */
   await p.evaluate(()=>window.__lifeos.loadDemo());await p.waitForTimeout(1500);
   const W=m=>p.waitForTimeout(m);let fails=0;
   const ok=(name,cond,info)=>{console.log((cond?'  ok   ':'  FAIL ')+name+(cond||info===undefined?'':'  → '+JSON.stringify(info)));if(!cond)fails++;};

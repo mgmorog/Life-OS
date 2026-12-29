@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+JSON.stringify(i).slice(0,600)));if(!c)fails++;};
  for(const width of [360,393]){const p=await(await b.newContext({viewport:{width,height:852},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
-  await p.clock.install({time:new Date('2026-12-28T20:30:00')});await p.goto('file://'+path.join(__dirname,'page.html'));await p.clock.runFor(1500);const T=ms=>p.clock.runFor(ms);
+  await p.clock.install({time:new Date('2026-12-28T20:30:00')});await p.goto('file://'+path.join(__dirname,'page.html'));await p.clock.runFor(1500);await p.evaluate(()=>{const L=window.__lifeos;window.__learning.put(Object.assign({},L.get.settings(),{areaCards:true}));});/* v432 · the extra cards are optional now */const T=ms=>p.clock.runFor(ms);
   const go=async(v,o)=>{await ev(([v,o])=>window.__lifeos.App.go(v,o),[v,o]);await T(700);},view=()=>ev(()=>document.querySelector('#view').innerText),top=()=>ev(()=>[...document.querySelectorAll('.sheet.on')].pop().innerText),sheet=()=>p.locator('.sheet.on').last();
   const click=async t=>{await ev(t=>[...document.querySelectorAll('#view button')].find(x=>x.textContent.trim()===t).click(),t);await T(700);};
   const shot=async n=>{await p.screenshot({path:`/tmp/v410-${n}-${width}.png`});};

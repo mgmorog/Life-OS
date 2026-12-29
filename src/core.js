@@ -754,7 +754,7 @@ function animateFills(root,S){
 }
 
 /* page titles step down in size as they get longer, and stop at three lines, so a long name never takes over the page */
-function fitTitle(h){const n=(h.textContent||'').trim().length;h.classList.remove('tm','tl','tx');if(n>60)h.classList.add('tx');else if(n>34)h.classList.add('tl');else if(n>18)h.classList.add('tm');if(n>18){h.title=h.textContent.trim();}}
+function fitTitle(h){const n=(h.textContent||'').trim().length;h.classList.remove('tm','tlong','tx');if(n>60)h.classList.add('tx');else if(n>34)h.classList.add('tlong');/* v432 · not “tl”, which is a card */else if(n>18)h.classList.add('tm');if(n>18){h.title=h.textContent.trim();}}
 /* long lists show their first rows and one quiet "Show N more" row; the choice lasts until the app is closed */
 function capRows(nodes,key,n=8){const S=App.state;S._more=S._more||{};if(nodes.length<=n+2)return nodes;if(S._more[key]){revealRows(nodes.slice(n),'more:'+key);return nodes;}const rest=nodes.length-n;return[...nodes.slice(0,n),el('button',{class:'showmore',onclick:()=>{S._more[key]=true;S._reveal='more:'+key;App.refresh();}},el('span',{},`Show ${rest} more`),el('span',{class:'chev',html:ic('chevd',IC.sm)}))];}
 /* the short date at the right end of a row: red when it has passed, a weekday this week, otherwise "Mar 4" */

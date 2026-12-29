@@ -29,12 +29,14 @@ function skSyncHabit(k,dk=todayK()){const h=skHabit(k);if(!h)return;const{n,d}=s
   if(n&&d>=n){h.logs[dk]=true;if(h.skips)delete h.skips[dk];}else if(d)h.logs[dk]=d;else delete h.logs[dk];put(h,{silent:true});try{syncHabitGoals(h);}catch(e){}}
 function skTick(k,sid,on,dk=todayK()){const f=skF();f.ticks[k]=f.ticks[k]||{};const t=new Set(skTicks(k,dk));if(on)t.add(sid);else t.delete(sid);f.ticks[k][dk]=[...t];
   /* keep 14 days of ticks */const cut=addK(todayK(),-14);for(const kk of['am','pm'])for(const d of Object.keys(f.ticks[kk]||{}))if(d<cut)delete f.ticks[kk][d];
-  put(skC(),{silent:true});const before=habitDone(skHabit(k)||{},dk);skSyncHabit(k,dk);const h=skHabit(k);if(h&&!before&&habitDone(h,dk)){try{celebrateStreak(h,dk);}catch(e){}toast(k==='am'?'Morning skincare done':'Evening skincare done');}App.refresh();}
+  put(skC(),{silent:true});const before=habitDone(skHabit(k)||{},dk);skSyncHabit(k,dk);const h=skHabit(k);if(h&&!before&&habitDone(h,dk)){try{celebrateStreak(h,dk);}catch(e){}toast(k==='am'?'AM skincare done':'PM skincare done');}App.refresh();}
 /* ---------- habits ---------- */
-function skEnsure(){if(App.state.loading)return;const c=get.id(`cfg-${HL}-skin`);if(!c||!c.f||!c.f.rt||c.f.off)return;const f=skF();
-  for(const k of['am','pm']){if(!(f.rt[k]||[]).length||f.hab[k])continue;const ex=get.all('habit').find(h=>h.link&&h.link.skin===k&&!h.deleted);if(ex){f.hab[k]=ex.id;continue;}
-    const h=create('habit',{title:k==='am'?'AM skincare':'PM skincare',notes:'',target:7,dur:k==='am'?5:8,days:[0,1,2,3,4,5,6],howOften:'days',tod:k==='am'?'morning':'evening',setTime:null,startDate:todayK(),track:'count',goalN:skSteps(k).length||1,unit:'steps',area:HL,color:null,icon:k==='am'?'sun':'moon',logs:{},link:{skin:k}});f.hab[k]=h.id;}
-  put(c,{silent:true});}
+function skEnsure(){if(App.state.loading)return;const c=get.id(`cfg-${HL}-skin`);if(!c||!c.f||!c.f.rt||c.f.off)return;const f=skF();let ch=false;
+  /* v428 · an edit Claude left for this page: applied once here, so an older open copy can't undo it */const pt=get.id('patch-skin');if(pt&&pt.set){const mg=(a,b)=>{for(const k in b)if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')mg(a[k],b[k]);else a[k]=b[k];};mg(f,JSON.parse(JSON.stringify(pt.set)));for(const k in pt.rt||{})for(const id in pt.rt[k]){const s=f.rt[k].find(x=>x.id===id);if(s)Object.assign(s,pt.rt[k][id]);}if(pt.settings)put(Object.assign({},get.settings(),pt.settings),{silent:true});remove(pt.id,{silent:true,hard:true});ch=true;}
+
+  for(const k of['am','pm']){if(!(f.rt[k]||[]).length||f.hab[k])continue;const ex=get.all('habit').find(h=>h.link&&h.link.skin===k&&!h.deleted);if(ex){f.hab[k]=ex.id;ch=true;continue;}
+    const h=create('habit',{title:k==='am'?'AM skincare':'PM skincare',notes:'',target:7,dur:k==='am'?5:8,days:[0,1,2,3,4,5,6],howOften:'days',tod:k==='am'?'morning':'evening',setTime:null,startDate:todayK(),track:'count',goalN:skSteps(k).length||1,unit:'steps',area:HL,color:null,icon:k==='am'?'sun':'moon',logs:{},link:{skin:k}});f.hab[k]=h.id;ch=true;}
+  /* save only a real change: this runs on every draw, and saving each time let a stale copy replace newer edits */if(ch)put(c,{silent:true});}
 {const m0=migrate;migrate=function(){const r=m0.apply(this,arguments);try{skEnsure();}catch(e){console.warn(e);}return r;};}
 /* the skincare habits open their checklist instead of counting up */
 {const l0=logHabit;logHabit=function(h,dk,delta,o){if(h&&h.link&&h.link.skin&&!(o&&o.set!=null)){skCheck(h.link.skin,dk);return;}return l0.apply(this,arguments);};}
@@ -70,9 +72,9 @@ function vSkin(page,hub,t){try{skImportOld();}catch(e){console.warn(e);}const f=
 function skRoutineTab(page){const f=skF(),dk=todayK();
   {const sc=rtStarterCard();if(sc)page.append(sc);}
   const amRx=f.rt.am.some(s=>(skP(s.pid)||{}).rx),pmRx=f.rt.pm.some(s=>(skP(s.pid)||{}).rx);
-  if(amRx&&pmRx){const nm=k=>f.rt[k].filter(s=>(skP(s.pid)||{}).rx).map(s=>skShort(skP(s.pid))).join(' and ');page.append(el('div',{class:'skrule'},el('span',{class:'skbang'},'!'),el('span',{},el('b',{},`${nm('am')} in the morning, ${nm('pm')} at night. `),'Keep each prescription in its own routine; some, like dapsone and benzoyl peroxide, can discolor skin when applied together. Follow your dermatologist’s directions.')));}
+  if(amRx&&pmRx){const nm=k=>f.rt[k].filter(s=>(skP(s.pid)||{}).rx).map(s=>skShort(skP(s.pid))).join(' and ');page.append(el('div',{class:'skrule'},el('span',{class:'skbang'},'!'),el('span',{},el('b',{},`${nm('am')} in the AM, ${nm('pm')} in the PM. `),'Keep each prescription in its own routine; some, like dapsone and benzoyl peroxide, can discolor skin when applied together. Follow your dermatologist’s directions.')));}
   for(const k of['am','pm']){const{n,d}=skProg(k),L=skSteps(k);
-    page.append(lblRow(k==='am'?'Morning':'Evening',lnk('Edit',()=>skEditRoutine(k),'edit')));
+    page.append(lblRow(k==='am'?'AM':'PM',lnk('Edit',()=>skEditRoutine(k),'edit')));
     const box=el('div',{class:'list'});let g0=null;
     L.forEach(s=>{const p=skP(s.pid),on=skTicks(k).includes(s.id);if(s.g!==g0){g0=s.g;box.append(el('div',{class:'skgrp'},s.g||''));}
       box.append(el('div',{class:'li tick-host'+(on?' done':'')},tk(on,v=>skTick(k,s.id,v),`${skShort(p)} done`),skImg(p),el('span',{class:'grow'},el('b',{class:'rt'},skShort(p)),s.d?el('small',{},s.d):null),p.rx?pill('Rx','warn'):s.shave?pill('Shave days','soft'):null));});
@@ -93,7 +95,7 @@ function skEditRoutine(k){const f=skF(),L=f.rt[k];let inst;
         {label:'Remove from routine',icon:'trash',danger:true,onclick:()=>{f.rt[k]=L.filter(x=>x!==s);L.splice(L.indexOf(s),1);put(skC(),{silent:true});skSyncHabit(k);draw(b);}}],{at:e.currentTarget})})));});
     if(!L.length)box.append(Row({as:'div',title:'No steps yet'}));
     b.append(box,btnP('Add a step',()=>skAddStep(k,()=>draw(b)),{icon:'plus',style:'width:100%;margin-top:var(--s3)'}));};
-  inst=openSheet({title:k==='am'?'Morning routine':'Evening routine',left:{label:'Done'},onClose:()=>{skSyncHabit(k);skEnsure();App.refresh();},build:draw});}
+  inst=openSheet({title:k==='am'?'AM routine':'PM routine',left:{label:'Done'},onClose:()=>{skSyncHabit(k);skEnsure();App.refresh();},build:draw});}
 function skAddStep(k,after){const f=skF(),have=new Set(f.rt[k].map(s=>s.pid)),opts=skLive().filter(id=>!have.has(id)&&['use','buy'].includes(f.prods[id].s)).map(id=>[id,skShort(f.prods[id])]);
   if(!opts.length){toast('Everything on your shelf is already in this routine');return;}
   pickOne('Add which product?',opts,null,id=>{const p=f.prods[id],other=k==='am'?'pm':'am';

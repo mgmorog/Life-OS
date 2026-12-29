@@ -13,7 +13,7 @@ const SEED=JSON.parse(fs.readFileSync(process.env.SKIN_SEED||path.join(__dirname
   ok('AM and PM habits are made once',H.length===2&&H.some(h=>h.k==='am'&&h.track==='count')&&H.some(h=>h.k==='pm'),H);
   await ev(()=>window.__lifeos.App.refresh());await p.waitForTimeout(300);ok('No duplicate habits on refresh',await ev(()=>window.__lifeos.get.all('habit').filter(h=>h.link&&h.link.skin).length)===2);
   await go('tool',{hub:'Health',tool:'skin'});let v=await view();
-  ok('Routine tab shows both routines and the Rx rule',/Morning/.test(v)&&/Evening/.test(v)&&/Prescription gel A in the morning/.test(v)&&/LRP Toleriane Cleanser/.test(v),v.slice(0,400));
+  ok('Routine tab shows both routines and the Rx rule',/\bAM\b/.test(v)&&/\bPM\b/.test(v)&&/Prescription gel A in the AM/.test(v)&&/LRP Toleriane Cleanser/.test(v),v.slice(0,400));
   /* ticking */
   const pr=await ev(()=>{const K=window.__skin;K.skTick('am','am1',true);K.skTick('am','am3',true);const h=window.__lifeos.get.all('habit').find(h=>h.link&&h.link.skin==='am');return{p:K.skProg('am'),log:h.logs[window.__learning.todayK()]};});
   ok('Ticking steps fills the habit',pr.p.d===2&&pr.log===2,pr);

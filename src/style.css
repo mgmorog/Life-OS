@@ -5800,3 +5800,9 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .atcard .atrow{background:var(--surface-raised)}.atcard>.atlist:last-child{margin-bottom:calc(var(--s2) * -1)}
 /* v425 · practice and address each get their own line */
 .li:has(>.phbtns) small{white-space:pre-line}
+
+/* v428 · a long value sits under its label instead of over it */
+.row.longv>.ic,.row.longv>.lab{grid-row:1}
+.row.longv>.val{grid-row:2;grid-column:2/-1;justify-self:stretch;justify-content:space-between;text-align:left;padding-left:0}
+.row.longv{row-gap:var(--nudge);padding-block:var(--s3);height:auto}
+.hdtile{white-space:nowrap}

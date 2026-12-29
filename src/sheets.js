@@ -4,7 +4,7 @@ function formCtx(rerender){
   ctx.row=(id,icon,label,val,{tap=null,trailing=null,valOn=false,dim=false,expand=true}={})=>{
     const isOpen=ctx.open===id;if(ctx.open==null)ctx._shown=null;
     const v=val==null?null:val.nodeType?val:el('span',{class:valOn?'on':''},val);
-    const r=el('div',{class:'row'+(expand||tap?' tap':'')+(dim?' dim':''),role:expand?'button':null,tabindex:expand?0:null,'aria-expanded':expand?String(isOpen):null},
+    const r=el('div',{class:'row'+(expand||tap?' tap':'')+(dim?' dim':'')+(typeof val==='string'&&val.length+String(label).length>34?' longv':''),role:expand?'button':null,tabindex:expand?0:null,'aria-expanded':expand?String(isOpen):null},
       el('span',{class:'ic',html:ic(icon)}),el('span',{class:'lab'},label),
       el('span',{class:'val'},v,trailing,expand?el('span',{class:'chev'+(isOpen?' open':''),html:ic('chevr',IC.sm)}):null));
     const go=tap||(expand?()=>{ctx.open=isOpen?null:id;rerender();}:null);

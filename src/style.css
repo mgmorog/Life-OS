@@ -3898,6 +3898,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .ibstale .ibsb .btn{min-height:var(--size-36)}
 /* v282 · Inbox round two */
 .ocapi{flex:1;min-width:0;min-height:var(--ctl);border:0;background:none;font:inherit;font-size:var(--fs-input);color:var(--text);outline:none}
+.ocapi:focus-visible{outline:none}
 .ocapi::placeholder{color:var(--text-muted)}
 .ocap:focus-within{border-color:var(--action)}
 .ibstart{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;margin-top:calc(var(--s1) * -1)}
@@ -4217,7 +4218,8 @@ textarea.big.gstep{font-size:var(--fs-row);font-family:inherit}
 .oready{color:var(--action-text);font-weight:var(--fw-medium)}
 /* v304 · Health */
 .emp.emp2{border:0;background:none;color:var(--ink-3);font-weight:var(--fw-regular);padding-left:0}
-.chips.qlwrap{flex-wrap:wrap}
+.chips.wkql{flex-wrap:wrap;margin-bottom:var(--s3)}
+.wkqb{display:grid;gap:var(--s2);justify-items:center;margin-top:var(--s3)}
 /* v306 · Learning */
 .cover.cvmini{width:var(--size-32);height:var(--size-44);min-width:var(--size-32);font-size:7px;padding:var(--nudge);border-radius:var(--r-micro);line-height:var(--lh-tight);overflow:hidden}
 /* v308 · Today cards */
@@ -4838,10 +4840,6 @@ textarea.capmirred{position:relative;z-index:1;background:transparent!important}
 .ahue{width:var(--size-40);height:var(--size-40);border-radius:50%;border:0;background:var(--c,var(--line-2));display:grid;place-items:center;color:var(--ink-3);box-shadow:inset 0 0 0 1px rgb(var(--shadow-ink) / .06)}
 .ahue.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c,var(--ink-3))}
 /* recently opened */
-.rcirc{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2);margin-bottom:var(--s3)}
-.rcb{display:flex;flex-direction:column;align-items:center;gap:var(--s1);background:none;border:0;color:inherit;font:inherit;min-width:0}
-.rcc{width:var(--size-48);height:var(--size-48);border-radius:50%;display:grid;place-items:center;background:var(--tint-1);color:var(--action-text)}
-.rct{font-size:var(--fs-small);max-width:100%;color:var(--ink-2)}
 /* lists, trackers */
 .lring{flex:none;margin-left:var(--s2)}
 /* budget circles */
@@ -4906,8 +4904,8 @@ textarea.capmirred{position:relative;z-index:1;background:transparent!important}
 /* late in a calmer amber */
 :root{--overdue:#A3682A}
 /* every tap dips the same way */
-:where(button,.chip,.ptile,.acell,.bcell,.rcb,.hdchip,.fhab):not(:disabled){transition:transform var(--dur-fast) ease}
-:where(button,.chip,.ptile,.acell,.bcell,.rcb,.hdchip,.fhab):not(:disabled):active{transform:scale(var(--press))}
+:where(button,.chip,.ptile,.acell,.bcell,.hdchip,.fhab):not(:disabled){transition:transform var(--dur-fast) ease}
+:where(button,.chip,.ptile,.acell,.bcell,.hdchip,.fhab):not(:disabled):active{transform:scale(var(--press))}
 :where(.li,.trow):active{transform:scale(.99);transition:transform var(--dur-fast) ease}
 /* toasts never cover the last row */
 body.toasting #view .page{padding-bottom:calc(var(--bar-clear) + 84px)}
@@ -4945,7 +4943,7 @@ body:has(.calbar) #view .page{padding-bottom:calc(var(--bar-clear) + 80px)}
 /* easier-to-read grey text */
 :root{--ink-3:#5F6762;--ink-faint:#949B96}
 /* dividers start at the text */
-.list>.li+.li:has(> :is(.lsic,.tickp,.itile,.pplus,.e1c,.rcc):first-child)::before,.list>.li+.li:has(>span:first-child>svg)::before{left:calc(var(--pad) + 36px + var(--s3))}
+.list>.li+.li:has(> :is(.lsic,.tickp,.itile,.pplus,.e1c):first-child)::before,.list>.li+.li:has(>span:first-child>svg)::before{left:calc(var(--pad) + 36px + var(--s3))}
 /* recently opened circles */
 .anum b[data-roll]{display:inline-grid}
 @media (prefers-reduced-motion:reduce){.skel{animation:none}.cirow{transition:none}}
@@ -5783,3 +5781,9 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .atlist .swr{border:0;box-shadow:none;border-radius:0;background:none}
 .atlist .swr>.atrow{position:relative;z-index:var(--z-raised)}
 @media(min-width:900px){.atmods{margin-inline:0;flex-wrap:wrap;overflow:visible}.attabs{max-width:640px}}
+
+/* v421 · a status pill inside a row keeps its own padding, so words never touch the edge */
+.li span.chip.status:is(.soft,.warn,.late,.done),.row span.chip.status:is(.soft,.warn,.late,.done),.dfact span.chip.status:is(.soft,.warn,.late,.done),.strow span.chip.status:is(.soft,.warn,.late,.done){height:auto;min-height:var(--size-24);padding:var(--s1) var(--s3);border:0;border-radius:var(--r-full);line-height:1.2}
+.vtmid{display:grid;gap:var(--s3)}.vtmid>*{min-width:0}
+.vtrxr+.vtrxr{border-top:var(--hairline) solid var(--hair-soft)}.vtrxr>*{border:0}.vtrxr>.li::before{display:none}
+.vtrx .vtwhy{display:block;border:var(--hairline) solid var(--border)!important;width:calc(100% - 2*var(--pad));margin:0 var(--pad) var(--s3);min-height:var(--ctl);padding:0 var(--s3);border:var(--hairline) solid var(--border);border-radius:var(--r-row);background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-input)}

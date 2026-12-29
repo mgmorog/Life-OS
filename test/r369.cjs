@@ -35,11 +35,11 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   ok('14 undo shows a countdown ring',await ev(()=>{window.__lifeos.x.toast('Test moved',()=>{},'Undo',{force:true});return !!document.querySelector('#toast .uring');}));
   // 19,30,31,32 · areas
   await go('areas');ok('19 life areas as a grid of circles',await ev(()=>document.querySelectorAll('.agrid2 .acell .acring').length>=6));
-  await go('area',{name:'Health'});ok('32 three numbers on an area',await ev(()=>document.querySelectorAll('.anums .anum').length===3));
+  await go('area',{name:'Family'});ok('32 three numbers on an area',await ev(()=>document.querySelectorAll('.anums .anum').length===3));
   ok('30 pausing an area hides its tasks on Today',await ev(async()=>{const L=window.__lifeos,tk=L.todayK();const t=L.create('task',{title:'Paused area task',date:tk,area:'Career',repeat:{type:'never'},steps:[],photos:[]});L.t.setSettings({areaPause:{Career:'2099-01-01'}});L.App.go('today');await new Promise(r=>setTimeout(r,600));const hidden=!document.querySelector('#view').innerText.includes('Paused area task');L.t.setSettings({areaPause:{}});return hidden;}));
   ok('31 an area color shows as a dot',await ev(async()=>{const L=window.__lifeos;L.t.setSettings({areaColor:{Travel:'#3d6488'}});L.App.go('today');await new Promise(r=>setTimeout(r,600));const d=document.querySelector('.atag .adot');L.t.setSettings({areaColor:{}});return !!d;}));
   // 20 · recently opened
-  ok('20 recently opened on More',await ev(async()=>{const L=window.__lifeos;['list','goal','habit'].forEach(k=>{const r=L.get.all(k)[0];try{localStorage.setItem('lifeos-recent',JSON.stringify([...(JSON.parse(localStorage.getItem('lifeos-recent')||'[]')),r.id]));}catch(e){}});L.App.go('more');await new Promise(r=>setTimeout(r,500));return !!document.querySelector('.rcirc')||'none';}));
+  ok('20 More has no recently opened row',await ev(async()=>{const L=window.__lifeos;['list','goal','habit'].forEach(k=>{const r=L.get.all(k)[0];try{localStorage.setItem('lifeos-recent',JSON.stringify([...(JSON.parse(localStorage.getItem('lifeos-recent')||'[]')),r.id]));}catch(e){}});L.App.go('more');await new Promise(r=>setTimeout(r,500));return !!document.querySelector('.pins')&&!/Recently opened/.test(document.querySelector('#view').innerText);}));
   // 21 · list rings
   await go('lists');ok('21 lists show a ring',await ev(()=>document.querySelectorAll('.lring').length>=2));
   // 22 · trackers in place

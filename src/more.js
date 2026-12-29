@@ -37,7 +37,6 @@ function viewMore(root){
   /* v387 · Edit this page lives in the ••• menu; something new shows as a dot on the gear, not a banner */
   page.append(el('div',{class:'pghead'},el('h1',{class:'pgtitle'},'More'),el('div',{class:'morehd'},moreB('More options',e=>Menu([{label:'Edit this page',icon:'layers',onclick:moreEditSheet}],{at:e})),IconButton(newVerN()?'Settings, something new':'Settings',{cls:'green gearb',html:ic('gear',IC.lg)+(newVerN()?'<span class="badge dot"></span>':''),onclick:()=>App.go('prefs')}))));
   page.append(el('button',{class:'searchbox',style:'color:var(--ink-3);width:100%;flex:none',onclick:e=>{searchFrom(e.currentTarget);App.state.qType='All';App.go('search');},html:ic('search',IC.md)+'<span>Search everything</span>'}));
-  {const rc=typeof recentCircles==='function'?recentCircles():null;if(rc)page.append(rc);}
   const PE=!!App.state.pinEdit;const MS=moreSecs(S),secAt={};const mark=id=>{secAt[id]=page.childNodes.length;};
   mark('pinned');
   page.append(el('div',{class:'sh2 pinh'},el('span',{class:'lbl'},'Pinned'),el('span',{style:'display:flex;gap:var(--s5)'},PE?Button('Add',{variant:'link',onclick:editPins}):null,Button(PE?'Done':'Edit',{variant:'link',onclick:()=>{App.state.pinEdit=!PE;App.refresh();}}))));

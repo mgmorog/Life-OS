@@ -78,11 +78,6 @@ function capFixChip(h,text,apply){const repl=to=>{let t=String(text);t=h.s?t.rep
 /* ---------- Motion: rings ripple when a week is done ---------- */
 function habRipple(b,h,dk){try{const t=habitWeekly(h)?(+h.target||1):7,n=habitWeek(h,dk);if(n===t){try{hapticKind('week');}catch(e){}}if(n===t&&motionOK()){const r=b.querySelector('.hring')||b;r.classList.remove('ripple');void r.offsetWidth;r.classList.add('ripple');setTimeout(()=>r.classList.remove('ripple'),1400);}}catch(e){}}
 
-/* ---------- More: recently opened ---------- */
-function recentCircles(){let ids=[];try{ids=readRecent();}catch(e){}const KI={task:'task',block:'cal',allday:'cal',habit:'habit',goal:'target',routine:'routine',list:'list',idea:'inbox',resource:'link',entry:'clip'};
-  const R=ids.map(id=>get.id(id)).filter(r=>r&&!r.deleted&&KI[r.kind]).slice(0,4);if(R.length<2)return null;
-  return el('div',{},SectionLabel('Recently opened'),el('div',{class:'rcirc'},R.map(r=>el('button',{class:'rcb',onclick:()=>openRec(r)},el('span',{class:'rcc',html:ic(KI[r.kind],IC.md)}),el('span',{class:'rct clip'},r.title||(r.f&&r.f.what)||'Item')))));}
-
 /* ---------- Lists: a ring for how far along ---------- */
 function listRing(l){const it=l.items||[];if(!it.length)return null;const d=it.filter(i=>i.d).length;return Progress(d/it.length,{kind:'ring',size:'sm',label:'',cls:'lring','aria-label':`${d} of ${it.length} checked`});}
 

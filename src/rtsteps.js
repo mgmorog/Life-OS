@@ -1,7 +1,7 @@
 /* ---------- v411 · Routine steps you tick off, with sub-steps ----------
    A step can hold its own sub-steps (s.subs) or open into a live checklist (s.src): "skin:am", "skin:pm", or meds for a time of day ("med:am").
    What's ticked today lives in r.prog[day] = {stepId:true | [subIds]}; a finished day still lands in r.runs like before. */
-const RT_SRC=[['skin:am','Morning skincare'],['skin:pm','Evening skincare'],['med:am','Morning meds'],['med:noon','Midday meds'],['med:pm','Evening meds'],['med:bed','Bedtime meds']];
+const RT_SRC=[['skin:am','Morning skincare'],['skin:pm','Evening skincare'],['med:am','AM meds'],['med:pm','PM meds']];
 const rtSrcOk=()=>RT_SRC.filter(([v])=>{const[a,b]=v.split(':');return a==='skin'?skSteps(b).length:medDue(b).length;});
 const rtSrcName=v=>(RT_SRC.find(x=>x[0]===v)||[])[1]||'';
 const rtProg=(r,dk)=>(r.prog||{})[dk]||null;

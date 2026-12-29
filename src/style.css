@@ -5812,3 +5812,6 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .li small.od{color:var(--od);font-weight:var(--fw-medium)}
 .hdtile.od{color:var(--od)}
 .li span.hpill.od,.row span.hpill.od,.hpill.od{background:#FBE9E7;border-color:#EBC4BF;color:var(--od)}
+
+/* v431 */
+.crdr{display:flex;align-items:center;gap:var(--s2);flex:none}

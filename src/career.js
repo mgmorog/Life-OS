@@ -50,7 +50,8 @@ const crWinsOnly=()=>crWinsAll().filter(x=>!crIsFb(x));
 const crFbAll=()=>crWinsAll().filter(crIsFb);
 const crSize=x=>x.f.size||'notable';
 const crRoles=()=>ofType(CR,'roles','').sort((a,b)=>(b.f.end?b.f.start||'':'9'+(b.f.start||'')).localeCompare(a.f.end?a.f.start||'':'9'+(a.f.start||''))||(b.f.start||'').localeCompare(a.f.start||''));
-const crCurRole=()=>crRoles().find(r=>!r.f.end&&!r.f.par)||crRoles().find(r=>!r.f.end)||null;
+/* v431 · a job that hasn't started yet is not your current role */const crSoonRole=r=>!!r.f.start&&r.f.start>todayK();
+const crCurRole=()=>{const L=crRoles().filter(r=>!crSoonRole(r));return L.find(r=>!r.f.end&&!r.f.par)||L.find(r=>!r.f.end)||null;};
 function crRoleOf(w){if(w.f.role){const r=get.id(w.f.role);if(r&&!r.deleted)return r;}const d=w.f.date;if(!d)return null;return crRoles().filter(r=>!r.f.par).find(r=>(r.f.start||'0')<=d&&(!r.f.end||r.f.end>=d))||null;}
 const crRoleWins=r=>crWinsOnly().filter(w=>{const o=crRoleOf(w);return !!o&&o.id===r.id;});
 const crSkills=()=>ofType(CR,'skills','').sort((a,b)=>crLv(b)-crLv(a)||(a.f.what||'').localeCompare(b.f.what||''));
@@ -73,7 +74,7 @@ const crAgo=d=>{if(!d)return 'Not yet';const n=daysBetween(d,todayK());if(n<=0)r
 /* one date style: history is month and year, deadlines are full dates */
 const crMY=d=>{if(!d)return '';const x=fromK(d);return `${MON[x.getMonth()]} ${x.getFullYear()}`;};
 const crFull=d=>{if(!d)return '';const x=fromK(d);return `${MON[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}`;};
-const crSpan=r=>`${crMY(r.f.start)||'?'} – ${r.f.end?crMY(r.f.end):'now'}`;
+const crSpan=r=>crSoonRole(r)?`Starts ${crFull(r.f.start)}`:`${crMY(r.f.start)||'?'} – ${r.f.end?crMY(r.f.end):'now'}`;
 const crImpact=x=>{const f=x.f;if(f.impB!==''&&f.impB!=null&&f.impA!==''&&f.impA!=null)return `${f.impB}${f.impU?' '+f.impU:''} → ${f.impA}${f.impU?' '+f.impU:''}`;if(f.impA!==''&&f.impA!=null)return `${f.impA}${f.impU?' '+f.impU:''}`;return f.impact||'';};
 const crPct=x=>{const b=+x.f.impB,a=+x.f.impA;if(!isFinite(b)||!isFinite(a)||!b||x.f.impB===''||x.f.impA==='')return null;return Math.round((a-b)/b*100);};
 const crName=id=>{const r=id&&get.id(id);return r&&r.f?r.f.what:'';};
@@ -248,7 +249,7 @@ function crVRoles(page,hub,t){const R=crRoles();toolHead(page,hub,t,{actions:[mo
   const by=crEmployers(R);by.forEach(g=>{page.append(lblRow(g.co||'Other',g.span),el('div',{class:'list'},g.roles.map(crRoleCard)));});}
 /* promotions at one employer stack under one header */
 function crEmployers(R){const out=[];R.forEach(r=>{const key=(r.f.co||'').trim().toLowerCase();let g=out.find(x=>x.key===key);if(!g){g={key,co:r.f.co||'',roles:[]};out.push(g);}g.roles.push(r);});
-  out.forEach(g=>{const st=g.roles.map(r=>r.f.start).filter(Boolean).sort()[0],en=g.roles.some(r=>!r.f.end)?null:g.roles.map(r=>r.f.end).filter(Boolean).sort().pop();g.span=`${st?fromK(st).getFullYear():'?'}–${en?fromK(en).getFullYear():'now'}`;g.roles.sort((a,b)=>(b.f.start||'').localeCompare(a.f.start||''));});return out;}
+  out.forEach(g=>{const st=g.roles.map(r=>r.f.start).filter(Boolean).sort()[0],en=g.roles.some(r=>!r.f.end)?null:g.roles.map(r=>r.f.end).filter(Boolean).sort().pop();g.span=st&&st>todayK()?`From ${crMY(st)}`:`${st?fromK(st).getFullYear():'?'}–${en?fromK(en).getFullYear():'now'}`;g.roles.sort((a,b)=>(b.f.start||'').localeCompare(a.f.start||''));});return out;}
 /* LinkedIn's experience section, pasted: titles and dates by pattern, Claude fills the rest when it's on */
 function crParseRoles(text){const L=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),M='(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+(\\d{4})',re=new RegExp(`${M}\\s*[-–—]\\s*(?:${M}|(Present|Now|Current))`,'i'),out=[];
   const mk=(mo,y)=>{const m=MON.findIndex(x=>x.toLowerCase()===mo.slice(0,3).toLowerCase());return `${y}-${pad2(m+1)}-01`;};
@@ -392,7 +393,7 @@ function crVPeople(page,hub,t){const all=crPeople(),tg=sVal('crPT','all');
   draw();}
 
 /* ---------- Documents ---------- */
-const crDocF=(o={})=>Object.assign({what:'',kind:'resume',date:todayK(),files:[],cur:false,label:'',app:null,writer:null,about:null,forWhat:'',wTitle:'',role:null,rating:'',take:'',priv:false,text:'',cred:null},o);
+const crDocF=(o={})=>Object.assign({what:'',kind:'resume',date:todayK(),files:[],cur:false,label:'',app:null,writer:null,about:null,forWhat:'',wTitle:'',role:null,rating:'',take:'',priv:false,text:'',cred:null,url:''},o);
 function crDocSheet(rec,{preset=null,file=null,after=null}={}){const isEdit=!!rec,D=isEdit?Object.assign(crDocF(),clone(rec.f)):crDocF(preset||{});if(file)D.files=[file];if(!isEdit&&(D.kind==='offer'||D.kind==='contract'))D.priv=true;
   if(isEdit&&crPrivate(rec)&&!crPrivOK()){crUnlock(()=>crDocSheet(rec,{preset,file,after}));return;}
   return crForm({title:isEdit?'Edit document':'New document',word:'document',D,isEdit,label:'Name',ph:'Résumé · grants specialist',
@@ -404,6 +405,7 @@ function crDocSheet(rec,{preset=null,file=null,after=null}={}){const isEdit=!!re
       if(D.kind==='review'){crPickRow(ctx,box,D,'role','Role',crRoles().map(r=>[r.id,r.f.what]),{icon:'steps',none:'Not linked',redraw:rd});crTextRow(ctx,box,D,'rating','Rating',{icon:'star',ph:'Exceeds',redraw:rd});}
       if(D.kind==='offer'||D.kind==='contract'){crPickRow(ctx,box,D,'app','Application',crJobs().map(j=>[j.id,`${j.f.co||''} · ${j.f.what}`]),{icon:'brief',none:'Not linked',redraw:rd});crPickRow(ctx,box,D,'role','Role',crRoles().map(r=>[r.id,r.f.what]),{icon:'steps',none:'Not linked',redraw:rd});}
       if(D.kind==='cert')crPickRow(ctx,box,D,'cred','Credential',crCerts().map(c=>[c.id,c.f.what]),{icon:'badge',none:'Not linked',redraw:rd});
+      crTextRow(ctx,box,D,'url','Link',{icon:'link',ph:'Google Drive link',redraw:rd});
       box.append(ctx.row('priv','lock','Private',null,{expand:false,trailing:ctx.sw(!!D.priv,'Private',v=>{D.priv=v;})}));},
     extra:(body,D)=>{body.append(SectionLabel('File'),crFilesEditor(D,{word:'file',onChange:()=>{const f=(D.files||[])[0];if(f&&!D.what)D.what=(f.name||'').replace(/\.[a-z0-9]+$/i,'');if(f&&crIsPdf(f)&&!D.text)crBlobOf(f).then(b=>b&&crPdfText(b)).then(t=>{if(t)D.text=t;});}}));
       if(D.kind==='review')body.append(fieldNotes('f-cr-take','Takeaways','One line each',D.take,v=>D.take=v,{rows:2,min:52}));
@@ -417,7 +419,7 @@ const crDocAge=x=>x.f.kind==='letter'&&x.f.date&&daysBetween(x.f.date,todayK())>
 function crDocRow(x,compact=false){const kk=crDocKind(x.f.kind),f=(x.f.files||[])[0],priv=crPrivate(x),w=x.f.writer&&crName(x.f.writer),ab=x.f.about&&crName(x.f.about);
   const sub=[kk[1],crMY(x.f.date),x.f.kind==='resume'&&x.f.label?x.f.label:null,w?`from ${w}`:null,ab?`for ${ab}`:null,x.f.rating||null].filter(Boolean).join(' · ');
   const n=Row({as:'div',cls:'crdoc',style:''},el('span',{class:'crdi k-'+x.f.kind,html:ic(kk[2],IC.md)}),el('button',{class:'grow',type:'button',style:'text-align:left;min-width:0',onclick:()=>f?crOpenFile(f,{title:x.f.what,priv,edit:()=>crDocSheet(x)}):crDocSheet(x)},el('b',{style:'font-weight:var(--fw-medium)'},priv&&!crPrivOK()?crBlur(el('span',{},x.f.what),'Private document'):x.f.what),el('small',{},sub)),
-    compact?null:crDocAge(x)?el('span',{class:'pill crold',title:'Over two years old'},'Consider a fresh one'):x.f.kind==='resume'&&x.f.cur?pill('Current','soft'):priv?el('span',{class:'crlock',html:ic('lock',IC.xs),'aria-label':'Private'}):null);
+    /* v431 · a document can live in Drive and open from here */!f&&x.f.url?el('span',{class:'crdr'},x.f.kind==='resume'&&x.f.cur?pill('Current','soft'):priv?el('span',{class:'crlock',html:ic('lock',IC.xs),'aria-label':'Private'}):null,Button('Open',{variant:'secondary',size:'sm',onclick:()=>{const go=()=>window.open(x.f.url,'_blank','noopener');priv&&!crPrivOK()?crUnlock(go):go();}})):compact?null:crDocAge(x)?el('span',{class:'pill crold',title:'Over two years old'},'Consider a fresh one'):x.f.kind==='resume'&&x.f.cur?pill('Current','soft'):priv?el('span',{class:'crlock',html:ic('lock',IC.xs),'aria-label':'Private'}):null);
   crPeek(n,()=>[el('b',{},priv&&!crPrivOK()?'Private document':x.f.what),el('small',{},sub),!priv&&x.f.text?el('p',{class:'small'},x.f.text.slice(0,180)+(x.f.text.length>180?'…':'')):null]);
   return crSwipe(n,{right:{label:'Share',color:'var(--accent)',run:()=>f?(priv&&!crPrivOK()?crUnlock(()=>crShareFile(f)):crShareFile(f)):crDocSheet(x)},left:{label:'Edit',color:'var(--ink-2)',run:()=>crDocSheet(x)}});}
 function crVDocs(page,hub,t){const f0=sVal('crDF','all'),all=crDocs();

@@ -15,7 +15,10 @@ const skImg=(p,cls='skth')=>{const box=el('span',{class:cls});if(p&&p.img){const
 const skAbbr=p=>!p?'':p.rx?'Rx':(p.short||p.n).split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const skShort=p=>p?(p.short||p.n):'';
 /* ---------- the day ---------- */
-const skShaving=(dk=todayK())=>{const v=skF().shave[dk];return v==null?skF().shaveDef!==false:!!v;};
+const skShaving=(dk=todayK())=>{const f=skF(),v=f.shave[dk];return v!=null?!!v:Array.isArray(f.shaveDays)?f.shaveDays.includes(monIdx(fromK(dk))):f.shaveDef!==false;};
+/* v419 · the days you shave (0 = Monday); the switch still changes any one day */
+const skShaveTxt=()=>{const f=skF(),d=f.shaveDays;return Array.isArray(d)?(d.length===7?'Every day':d.length?d.map(i=>WDN[i].slice(0,3)).join(', '):'None'):f.shaveDef===false?'None':'Every day';};
+function skShaveDays(){const f=skF(),D=Array.isArray(f.shaveDays)?f.shaveDays.slice():f.shaveDef===false?[]:[0,1,2,3,4,5,6];openSheet({title:'Shave days',left:{label:'Close'},build:b=>{const draw=()=>b.replaceChildren(Caption('Steps marked “Shave days” show on these mornings. You can still switch any one day.',{as:'p',style:'padding:0 var(--s1) var(--s3)'}),el('div',{class:'wdays shavedays',role:'group','aria-label':'Shave days'},wdMap((d,i)=>{const on=D.includes(i);return el('button',{class:on?'on':'',type:'button','aria-label':DOW[(i+1)%7],'aria-pressed':String(on),onclick:()=>{if(on)D.splice(D.indexOf(i),1);else{D.push(i);D.sort();}f.shaveDays=D.slice();put(skC(),{silent:true});skSyncHabit('am');draw();App.refresh();}},d);})));draw();}});}
 const skMaskNight=(dk=todayK())=>{const d=skF().mask.dow;return d!=null&&monIdx(fromK(dk))===d;};
 function skSteps(k,dk=todayK()){return(skF().rt[k]||[]).filter(s=>skP(s.pid)&&!skF().trash.includes(s.pid)&&!(s.shave&&!skShaving(dk)));}
 const skTicks=(k,dk=todayK())=>((skF().ticks[k]||{})[dk]||[]);
@@ -59,7 +62,7 @@ function skImportOld(){const c=skC(),f=skF();if(f.imported)return;const old=get.
   old.forEach(x=>{const sn=x.f.step||'Other';let st=f.steps.find(s=>s.n.toLowerCase()===sn.toLowerCase());if(!st){st={id:uid('kst'),n:sn,w:''};f.steps.push(st);}
     const id=uid('kp');f.prods[id]={n:x.f.what,step:st.id,s:x.f.status==='Retired'?'out':'use',u:[x.f.status&&x.f.status!=='Retired'?x.f.status:null,x.f.note].filter(Boolean).join(' · '),img:''};});put(c,{silent:true});}
 function vSkin(page,hub,t){try{skImportOld();}catch(e){console.warn(e);}const f=skF(),S=App.state,tab=S.t_skTab||'routine';
-  toolHead(page,hub,t,{sub:'Your routines, shelf and restock list',actions:[moreB('Skincare options',e=>Menu([{label:'Manage steps',icon:'list',onclick:()=>skManage()},{label:'Add a product',icon:'plus',onclick:()=>skAddProd()},{label:`Mask night: ${f.mask.dow==null?'Off':DOW[(f.mask.dow+1)%7]}`,icon:'cal',onclick:()=>skMaskDay()},{label:skF().shaveDef===false?'Shave days: off by default':'Shave days: on by default',icon:'rep',onclick:()=>{f.shaveDef=f.shaveDef===false;skSave();}}],{at:e})),plusB('product',()=>skAddProd())]});
+  toolHead(page,hub,t,{sub:'Your routines, shelf and restock list',actions:[moreB('Skincare options',e=>Menu([{label:'Manage steps',icon:'list',onclick:()=>skManage()},{label:'Add a product',icon:'plus',onclick:()=>skAddProd()},{label:`Mask night: ${f.mask.dow==null?'Off':DOW[(f.mask.dow+1)%7]}`,icon:'cal',onclick:()=>skMaskDay()},{label:`Shave days: ${skShaveTxt()}`,icon:'rep',onclick:()=>skShaveDays()}],{at:e})),plusB('product',()=>skAddProd())]});
   if(!skLive().length){page.append(upCard('Skincare','',`Build your routine`,'Add the products you use, sort them into steps, and turn them into a morning and evening checklist that shows on Today.',null,btns(btnP('Start with the basics',()=>skStarter(),{style:'flex:1'}),btnL('Add a product',()=>skAddProd()))));return;}
   page.append(el('div',{class:'sktabs'},seg([['routine','Routine'],['shelf','Shelf'],['restock','Restock']],tab,v=>{S.t_skTab=v;App.refresh();})));
   if(tab==='routine')skRoutineTab(page);else if(tab==='shelf')skShelfTab(page);else skRestockTab(page);}

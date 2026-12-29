@@ -5798,3 +5798,5 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .atpanel .atcard>.atct{margin:0;min-height:var(--ctl);display:flex;align-items:center;font-family:var(--display);font-weight:var(--fw-regular);font-size:var(--fs-xl);line-height:1.2}
 .atcard.athab{gap:var(--s3)}.atcard .athd{min-height:var(--ctl);align-items:center}.atcard .athd .grow{align-content:center}.atcard .athd b{font-family:var(--display);font-weight:var(--fw-regular);font-size:var(--fs-xl);line-height:1.2}
 .atcard .atrow{background:var(--surface-raised)}.atcard>.atlist:last-child{margin-bottom:calc(var(--s2) * -1)}
+/* v425 · practice and address each get their own line */
+.li:has(>.phbtns) small{white-space:pre-line}

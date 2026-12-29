@@ -36,7 +36,6 @@ function vtMedIdBlocks(){const M=vtMid(),C=vtContacts(M),R=vtRxAll(),sup=medLive
 function vtMedIdPdf(){saveFile('Medical ID.pdf',crPdfBuild(crTextPages(vtMedIdBlocks()),{title:'Medical ID'}));}
 /* ---------- providers: name, company, phone, and which of your meds they prescribe, and what for ---------- */
 const vtSameDoc=(a,b)=>{const n=s=>String(s||'').toLowerCase().replace(/^dr\.?\s+/,'').replace(/[^a-z]+/g,' ').trim();return !!n(a)&&n(a)===n(b);};
-const vtProvRx=p=>vtRxAll().filter(m=>vtSameDoc(m.by,p.f.what));
 function vtProvSheet(rec){const ed=!!rec,A=vtRxAll(),was=ed?rec.f.what:'',D=Object.assign({t:'provider',what:'',org:'',addr:'',phone:'',note:''},ed?clone(rec.f):{});D.rx={};A.forEach(m=>{if(ed&&vtSameDoc(m.by,was))D.rx[m.id]=m.why||'';});
   const known=ed?[]:[...new Set(A.map(m=>m.by).filter(Boolean))].filter(n=>!ofType(HL,'care','provider').some(p=>vtSameDoc(p.f.what,n)));let inst,nameI;
   return formSheet({title:ed?'Edit provider':'New provider',word:'provider',addLabel:ed?'Save':'Add',D,isEdit:ed,canAdd:()=>!!D.what.trim(),commit:()=>{const rx=D.rx,f=Object.assign({},D);delete f.rx;f.what=f.what.trim();f.org=(f.org||'').trim();f.addr=(f.addr||'').trim();f.phone=vtPhone(f.phone);

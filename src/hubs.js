@@ -70,6 +70,8 @@ function secOrder(name){const A=AREA_SECS[name],S=A.secs.map(x=>x[0]),o=(A.get()
   if(!o.includes('goals')&&o.includes('modules'))o.splice(o.indexOf('modules'),0,'goals');S.forEach(x=>{if(!o.includes(x))o.push(x);});return o;}
 const secHidden=name=>(AREA_SECS[name].get().hide||[]);
 const secShown=name=>secOrder(name).filter(x=>!secHidden(name).includes(x));
+/* v416 · an empty card would only repeat its row in Modules, so it waits until there's something to show (or Modules is hidden) */
+const secEmptyDup=(name,tool)=>!secHidden(name).includes('modules')||hubHidden(name).includes(tool);
 function areaSecSheet(name){const A=AREA_SECS[name];let O=secOrder(name),H=new Set(secHidden(name));
   openSheet({title:`Edit ${name}`,left:{label:'Cancel'},right:{label:'Save',closes:true,onclick:()=>{A.set({order:O,hide:O.filter(x=>H.has(x))});App.refresh();}},build:b=>{const box=el('div',{class:'list crreord'});
     const draw=()=>box.replaceChildren(...O.map((id,i)=>{const label=A.secs.find(s=>s[0]===id)[1],r=el('div',{class:'row crro'+(H.has(id)?' off':''),'data-i':i},el('span',{class:'grow'},el('b',{},label)),swMake(!H.has(id),`Show ${label}`,v=>{v?H.delete(id):H.add(id);r.classList.toggle('off',!v);}),el('span',{class:'h','aria-label':`Move ${label}. Drag, or use the up and down arrow keys.`,role:'button',tabindex:0,html:ic('handle',IC.md)})),h=r.querySelector('.h');

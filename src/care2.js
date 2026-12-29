@@ -33,7 +33,7 @@ function vtMedIdBlocks(){const M=vtMid(),C=vtContacts(M),R=vtRxAll(),sup=medLive
   sec('Medications',R.map(m=>[m.n,[m.how,m.when,m.why?`for ${m.why}`:null,m.by?`prescribed by ${m.by}`:null].filter(Boolean).join(' · ')]));
   sec('Supplements',sup.map(m=>[m.f.what,[m.f.dose,medWhenTxt(m)].filter(Boolean).join(' · ')].filter(Boolean).join(' · ')));
   sec('Doctors',P.map(p=>[p.f.what,[p.f.org,p.f.addr,p.f.phone].filter(Boolean).join(' · ')]));sec('Pharmacy',ofType(HL,'care','pharmacy').map(p=>[p.f.what,[p.f.addr,p.f.phone].filter(Boolean).join(' · ')]));return B;}
-function vtMedIdPdf(){saveFile('Medical ID.pdf',crPdfBuild(crTextPages(vtMedIdBlocks()),{title:'Medical ID'}));}
+function vtMedIdPdf(){saveFile('Medical ID.pdf',crPdfBuild(crDrawnPages(crTextPages(vtMedIdBlocks())),{title:'Medical ID'}));}
 /* ---------- providers: name, company, phone, and which of your meds they prescribe, and what for ---------- */
 const vtSameDoc=(a,b)=>{const n=s=>String(s||'').toLowerCase().replace(/^dr\.?\s+/,'').replace(/[^a-z]+/g,' ').trim();return !!n(a)&&n(a)===n(b);};
 function vtProvSheet(rec){const ed=!!rec,A=vtRxAll(),was=ed?rec.f.what:'',D=Object.assign({t:'provider',what:'',org:'',addr:'',phone:'',note:''},ed?clone(rec.f):{});D.rx={};A.forEach(m=>{if(ed&&vtSameDoc(m.by,was))D.rx[m.id]=m.why||'';});

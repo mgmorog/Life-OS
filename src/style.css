@@ -5793,3 +5793,8 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .cal .ch span{font-size:var(--fs-title)}.cal .cg span{font-size:var(--fs-small)}.cal .cg button{font-size:18px;min-height:var(--size-40)}
 .chips.rhythm{flex-wrap:wrap;margin-top:var(--s2)}
 .phbtns{display:flex;gap:var(--s2);flex:none}
+/* v424 · habits and tasks sit in the same card as goals */
+.atpanel{gap:var(--s4)}.atcard{padding:var(--s4) var(--s5)}
+.atpanel .atcard>.atct{margin:0;min-height:var(--ctl);display:flex;align-items:center;font-family:var(--display);font-weight:var(--fw-regular);font-size:var(--fs-xl);line-height:1.2}
+.atcard.athab{gap:var(--s3)}.atcard .athd{min-height:var(--ctl);align-items:center}.atcard .athd .grow{align-content:center}.atcard .athd b{font-family:var(--display);font-weight:var(--fw-regular);font-size:var(--fs-xl);line-height:1.2}
+.atcard .atrow{background:var(--surface-raised)}.atcard>.atlist:last-child{margin-bottom:calc(var(--s2) * -1)}

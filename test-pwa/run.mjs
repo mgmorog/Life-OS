@@ -153,6 +153,15 @@ try {
    let r = await fetch(BASE + '/api/inbox?key=' + 'cd'.repeat(16), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'nope' }) });
    ok('inbox refuses an unknown key', r.status === 404);
    r = await fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'Book the dentist', note: 'from a Shortcut' }) });
+   { const B = b => fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }), M = w => S.T.records.filter(x => x.data && x.data.tool === 'measure' && !x.deleted && x.data.f.what === w);
+     let q = await B({ weight: '90.3 kg', bodyfat: '0.234', lean: '152.5 lb', date: 'Jul 14, 2026 at 8:39 PM' }), j = await q.json();
+     ok('a scale reading lands in Measurements on its own date', q.status === 200 && M('Weight').length === 1 && M('Weight')[0].data.f.logs[0].v === 199.1 && M('Weight')[0].data.f.logs[0].date === '2026-07-14' && M('Body fat')[0].data.f.logs[0].v === 23.4 && M('Fat-free mass')[0].data.f.logs[0].v === 152.5, j);
+     await B({ weight: '199.1 lb', date: '2026-07-14T20:39:51-04:00' }); ok('sending it again does not double it', M('Weight').length === 1 && M('Weight')[0].data.f.logs.length === 1);
+     const w = M('Weight')[0], tk = new Intl.DateTimeFormat('en-CA', { timeZone: (S.T.records.find(x => x.id === 'settings' && x.data.inboxKey === key).data.tz) || 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+     S.T.records.push({ user_id: w.user_id, id: 'tweigh', deleted: false, updated_at: Date.now(), data: { id: 'tweigh', kind: 'task', title: 'Log my weight', date: tk, repeat: { type: 'custom', unit: 'week', n: 1, end: null }, measure: [w.id] } });
+     await B({ weight: '199.1 lb', date: '2026-07-14' }); ok('an old reading leaves today’s task alone', !(S.T.records.find(x => x.id === 'tweigh').data.doneDates || {})[tk]);
+     await B({ weight: '200.4 lb', date: tk }); ok('today’s reading ticks the task that asks for it', !!(S.T.records.find(x => x.id === 'tweigh').data.doneDates || {})[tk]);
+     q = await B({ weight: 'n/a' }); ok('a reading with no number is refused', q.status === 400); }
    ok('a Shortcut adds an idea', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Book the dentist'));
    r = await fetch(BASE + '/api/inbox?key=' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: 'Fwd: Invoice', text: 'Pay by Friday', from: 'Me <me@example.com>' }) });
    ok('a forwarded email adds an idea', r.status === 200 && !!S.T.records.find(x => x.data && x.data.kind === 'idea' && x.data.title === 'Invoice' && x.data.via === 'email'));

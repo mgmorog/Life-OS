@@ -3,6 +3,7 @@
 // or read today's open tasks as text — nothing else. Make a new key in Settings to turn an old one off.
 import { admin } from './_lib.js';
 import crypto from 'node:crypto';
+import { occurs } from './_mcp.js';
 
 const OK = /^[0-9a-f]{32,40}$/;
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, n);
@@ -10,6 +11,25 @@ const dayKey = (tz) => { try { return new Intl.DateTimeFormat('en-CA', { timeZon
 async function owner(db, key) {
   const { data } = await db.from('records').select('user_id,data').eq('id', 'settings').eq('data->>inboxKey', key).limit(1);
   return data && data[0] ? data[0] : null;
+}
+/* what a scale sends through Apple Health, and how each reading is read ("199.1 lb", "90.3 kg", "23.4 %", 0.234) */
+const SCALE = [
+  { key: 'weight', what: 'Weight', unit: 'lb', re: /^weight\b/i, min: 40, max: 900 },
+  { key: 'bodyfat', what: 'Body fat', unit: '%', re: /^body fat/i, min: 2, max: 75 },
+  { key: 'lean', what: 'Fat-free mass', unit: 'lb', re: /^(fat-free|lean)/i, min: 20, max: 600 }
+];
+function readScale(m, raw) {
+  const s = String(raw == null ? '' : raw).trim(), g = /\d+(?:[.,]\d+)?/.exec(s); if (!g) return null;
+  let v = +g[0].replace(',', '.');
+  if (m.unit === 'lb' && /\d\s*kg\b/i.test(s)) v *= 2.20462262;
+  if (m.unit === '%' && v > 0 && v < 1) v *= 100;
+  v = Math.round(v * 10) / 10; return v >= m.min && v <= m.max ? v : null;
+}
+function readDay(raw, tk) {
+  const s = String(raw || '').trim(); if (!s) return tk;
+  const iso = /^(\d{4}-\d\d-\d\d)/.exec(s); if (iso) return iso[1] <= tk ? iso[1] : null;
+  const t = Date.parse(s.replace(/[\u202f\u00a0]/g, ' ').replace(/\s+at\s+/i, ' ') + ' UTC'); if (isNaN(t)) return null;
+  const dk = new Date(t).toISOString().slice(0, 10); return dk <= tk ? dk : null;
 }
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
@@ -45,6 +65,29 @@ export default async function handler(req, res) {
     const logs = Object.assign({}, h.data.logs || {}); logs[tk] = h.data.track === 'count' ? (+logs[tk] || 0) + 1 : true;
     const { error } = await db.from('records').update({ data: { ...h.data, logs, updatedAt: now } }).eq('user_id', uid).eq('id', h.id);
     return error ? res.status(500).json({ error: 'save failed' }) : res.status(200).json({ ok: true, logged: h.data.title });
+  }
+  // v418 · scale readings from Apple Health: {weight, bodyfat, lean, date}. One reading a day per measurement; sending it again just updates it.
+  if (SCALE.some(m => body[m.key] != null && body[m.key] !== '')) {
+    const dk = readDay(body.date, tk);
+    if (!dk) return res.status(400).json({ error: 'That date could not be read. Use ISO 8601.' });
+    const { data } = await db.from('records').select('id,data').eq('user_id', uid).eq('deleted', false).eq('data->>kind', 'entry').eq('data->>tool', 'measure').limit(200);
+    const logged = [], ids = [];
+    for (const m of SCALE) {
+      const v = readScale(m, body[m.key]); if (v == null) continue;
+      const hit = (data || []).find(r => m.re.test(String((r.data.f || {}).what || '')));
+      const rec = hit ? hit.data : { id: 'e' + crypto.randomUUID().replace(/-/g, '').slice(0, 15), kind: 'entry', hub: 'Health', tool: 'measure', f: { what: m.what, unit: m.unit, logs: [] }, createdAt: now };
+      const f = Object.assign({}, rec.f, { logs: [...((rec.f || {}).logs || []).filter(l => l.date !== dk), { date: dk, v }] });
+      const { error } = await db.from('records').upsert({ user_id: uid, id: rec.id, data: { ...rec, f, updatedAt: now }, deleted: false }, { onConflict: 'user_id,id' });
+      if (error) return res.status(500).json({ error: 'save failed' });
+      logged.push(`${m.what} ${v}`); ids.push(rec.id);
+    }
+    if (!logged.length) return res.status(400).json({ error: 'No readings in there' });
+    // today's reading also ticks today's task that asks for it
+    if (dk === tk) {
+      const { data: T } = await db.from('records').select('id,data').eq('user_id', uid).eq('deleted', false).eq('data->>kind', 'task').limit(1000);
+      for (const { id: tid, data: t } of T || []) if (!t.archived && Array.isArray(t.measure) && t.measure.length && t.measure.every(i => ids.includes(i)) && occurs(t.date, t.repeat, tk, t.skip) && !(t.doneDates || {})[tk]) await db.from('records').update({ data: { ...t, doneDates: { ...(t.doneDates || {}), [tk]: now }, updatedAt: now } }).eq('user_id', uid).eq('id', tid);
+    }
+    return res.status(200).json({ ok: true, date: dk, logged });
   }
   // an idea for the Inbox: from a Shortcut ({text, note, url}) or an email service ({subject, text|TextBody|plain, from})
   const isMail = !!(body.subject || body.Subject || body.From || body.from || body.sender);

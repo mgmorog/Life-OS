@@ -190,11 +190,11 @@ async function savePhoto(file,D){
   const small=await resizeImage(file,640);if(!small)return null;const used=JSON.stringify((D&&D.photos)||[]).length;if(used+small.dataUrl.length>170000){toast('That’s as many photos as this item can hold right now.');return null;}return{id:null,url:small.dataUrl};
 }
 /* Shared sheet flow: Cancel / title / Add, discard check when anything changed. */
-function formSheet({title,addLabel,D,build,commit,canAdd,word,isEdit,onDelete,deleteLabel,dirtyClose}){
+function formSheet({title,addLabel,D,build,commit,canAdd,word,isEdit,onDelete,deleteLabel,dirtyClose,onClose}){
   const baseline=JSON.stringify(D);let inst;
   const dirtyNow=()=>JSON.stringify(D)!==baseline;
   const update=()=>{if(inst&&inst.rightBtn){const off=!canAdd();inst.rightBtn.classList.toggle('off',off);inst.rightBtn.setAttribute('aria-disabled',String(off));}};
-  inst=openSheet({title,full:true,left:{label:'Cancel'},right:{label:addLabel,foot:true,onclick:()=>{if(!canAdd()){const t=inst.body.querySelector('.big');if(t)t.focus();return;}if(inst.body.querySelector('.photo.loading')){toast('Your photo is still uploading.');return;}delete D.lookTouched;if(commit()!==false)inst.close();}},
+  inst=openSheet({title,full:true,onClose,left:{label:'Cancel'},right:{label:addLabel,foot:true,onclick:()=>{if(!canAdd()){const t=inst.body.querySelector('.big');if(t)t.focus();return;}if(inst.body.querySelector('.photo.loading')){toast('Your photo is still uploading.');return;}delete D.lookTouched;if(commit()!==false)inst.close();}},
     tryClose:()=>{if(dirtyNow()&&dirtyClose){dirtyClose(()=>inst.close());return false;}if(dirtyNow()){askConfirm({title:isEdit?'Discard your changes?':`Discard this ${word}?`,body:isEdit?`The ${word} will stay as it was.`:"What you've entered won't be saved.",onYes:()=>inst.close()});return false;}return true;},
     build:(body,i)=>{inst=i;build(body,update,i);update();
       /* tapping anywhere else in the form puts the keyboard away */
@@ -269,13 +269,14 @@ function taskSheet(rec,seed={}){
         if(showP('priority',D.priority&&D.priority!=='normal'))details.append(ctx.row('pri','flag','Priority',null,{expand:false,trailing:seg([['low','Low'],['normal','Normal'],['high','High']],D.priority,v=>{D.priority=v;ctxRender();})}));
         if(isEdit&&+D.spent&&showP('spent',false))details.append(ctx.row('spent','time','Time spent',null,{expand:false,trailing:stepper(+D.spent||0,0,6000,5,v=>{D.spent=v;ctxRender();},v=>v?fmtDurS(v):'None')}));
         if(showP('part',!!D.part))ctx.partRow(details,D,{types:['goal']});if(showP('area',!!D.area))ctx.areaRow(details,D);
+        mtRow(ctx,details,D,moreOpen,ctxRender);
         if(isEdit&&D.part&&(get.id(D.part)||{}).kind==='goal')details.append(ctx.row('dep','layers','Waits for',blockedBy(rec).length?`${blockedBy(rec).length} task${blockedBy(rec).length>1?'s':''}`:depsOf(rec).length?'All done':'Nothing',{tap:()=>{inst.close();depSheet(rec);}}));
       };
       ctxRender();
       /* v343 · status, tags and your fields */{const cfe=showP('fields',!!(D.status||(D.tags||[]).length||Object.keys(D.cf||{}).length))?cfEditor(D,'task'):null;if(cfe)body.append(cfe);}
       if(isEdit&&showP('links',!!(rec.links||[]).length)){const lb=linksBlock(rec,{onChange:()=>{inst.close();taskSheet(get.id(rec.id));}});if(lb)body.append(lb);}
       if(isEdit&&isOpenTask(rec))body.append(Button([el('span',{style:'display:grid',html:ic('play',IC.sm)}),frNow()&&frNow().id===rec.id?'Back to the timer':'Start focus'],{variant:'secondary',full:true,style:'margin-top:var(--s2)',onclick:()=>{inst.close();frNow()&&frNow().id===rec.id?App.go('timer'):focusLenSheet(rec);}}));
-      if(isEdit){const dk=occ||rec.date||todayK(),dn=isDone(rec,dk);body.append(Button([el('span',{style:'display:grid',html:ic(dn?'undo':'check',IC.sm)}),dn?'Mark not done':'Mark done'],{variant:'secondary',full:true,style:'margin-top:var(--s2)',onclick:()=>{setTaskDone(rec,dk,!dn,{quiet:true});inst.close();App.refresh();toast(dn?'Marked not done':'Done',()=>{setTaskDone(rec,dk,dn,{quiet:true});App.refresh();});}}));}
+      if(isEdit){const dk=occ||rec.date||todayK(),dn=isDone(rec,dk);body.append(Button([el('span',{style:'display:grid',html:ic(dn?'undo':'check',IC.sm)}),dn?'Mark not done':'Mark done'],{variant:'secondary',full:true,style:'margin-top:var(--s2)',onclick:()=>{setTaskDone(rec,dk,!dn,{quiet:true,ask:true});inst.close();App.refresh();toast(dn?'Marked not done':'Done',()=>{setTaskDone(rec,dk,dn,{quiet:true});App.refresh();});}}));}
       if(isEdit)body.append(el('button',{class:'delete',onclick:()=>deleteFlow(rec,occ||null,inst)},'Delete task'));
       if(!isEdit)focusIfKeyboard(T.input);
     }});

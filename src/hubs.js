@@ -224,8 +224,8 @@ function numIn(v){const t=String(v).replace(/[\s$,]/g,'');if(t==='')return '';co
 // Return key: "Next" moves to the next field, the last one says "Done" and closes the keyboard.
 function chainEnter(body){const ins=[...body.querySelectorAll('input:not([type=date]):not([type=time]):not([type=checkbox])')];ins.forEach((inp,i)=>{const nx=ins[i+1];inp.setAttribute('enterkeyhint',nx?'next':'done');inp.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(nx)nx.focus();else inp.blur();});});}
 function fieldDefaults(fields,D){fields.forEach(f=>{if(D[f.id]!==undefined)return;if(f.def!=null)D[f.id]=f.def;else if(f.type==='select')D[f.id]=optsOf(f)[0];else if(f.type==='date'&&f.id!=='last'&&!f.blank)D[f.id]=todayK();});return D;}
-function askFields({title,fields,D={},save,addLabel='Save',word='change',isEdit=true,req=true}){fieldDefaults(fields,D);const titleF=fields.find(f=>f.type==='text'||f.type==='area');const can=()=>!req||!titleF||!!String(D[titleF.id]??'').trim();
-  return formSheet({title,addLabel,D,word,isEdit,canAdd:can,commit:()=>save(D),build:(body,update)=>{renderFields(body,fields,D,update);}});}
+function askFields({title,fields,D={},save,addLabel='Save',word='change',isEdit=true,req=true,onClose}){fieldDefaults(fields,D);const titleF=fields.find(f=>f.type==='text'||f.type==='area');const can=()=>!req||!titleF||!!String(D[titleF.id]??'').trim();
+  return formSheet({title,addLabel,D,word,isEdit,onClose,canAdd:can,commit:()=>save(D),build:(body,update)=>{renderFields(body,fields,D,update);}});}
 function pickSheet(title,opts,on){if(opts.length<=4){menuAt(opts.map(([v,l])=>({label:l,onclick:()=>on(v)})));return;}Picker({title,items:opts,onPick:on});}
 function entrySheet(hub,t,rec,{seed=null,after=null,type=null,preset=null}={}){
   if(t.wheel){wheelSheet(hub,t,rec);return;}

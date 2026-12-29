@@ -520,6 +520,7 @@ function viewRoutines(root){
   const list=areaOnly(get.all('routine'),'rt'),page=el('div',{class:'page'}),tk=todayK(),today_=list.filter(r=>rtOn(r,tk)).sort((a,b)=>(a.setTime??9e9)-(b.setTime??9e9)),fin=today_.filter(r=>(r.runs||{})[tk]);
   page.append(orgHead('Routines',today_.length?`${fin.length} of ${today_.length} done today`:list.length?`${list.length} routine${list.length>1?'s':''}`:'',{type:'Routines',menu:()=>[{label:'Archive',icon:'archive',onclick:()=>App.go('archive')}]}));
   page.append(addField('Add a routine','rt-new',t=>routineSheet(null,{seed:t?{title:t}:null})));
+  {const sc=rtStarterCard();if(sc)page.append(sc);}
   if(!get.all('routine').length){
     page.append(emptyOf('Your first routine','Line up the steps with a timer, then press play.'));{const mine=userTpls().filter(t=>t.kind==='routine');if(mine.length)page.append(lblRow('Your templates'),el('div',{class:'chips'},mine.map(t=>tplChip(t,()=>addTemplate(t)))));}
     root.append(page);return;}

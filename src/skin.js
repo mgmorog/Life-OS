@@ -65,6 +65,7 @@ function vSkin(page,hub,t){try{skImportOld();}catch(e){console.warn(e);}const f=
   if(tab==='routine')skRoutineTab(page);else if(tab==='shelf')skShelfTab(page);else skRestockTab(page);}
 /* routine tab */
 function skRoutineTab(page){const f=skF(),dk=todayK();
+  {const sc=rtStarterCard();if(sc)page.append(sc);}
   const amRx=f.rt.am.some(s=>(skP(s.pid)||{}).rx),pmRx=f.rt.pm.some(s=>(skP(s.pid)||{}).rx);
   if(amRx&&pmRx){const nm=k=>f.rt[k].filter(s=>(skP(s.pid)||{}).rx).map(s=>skShort(skP(s.pid))).join(' and ');page.append(el('div',{class:'skrule'},el('span',{class:'skbang'},'!'),el('span',{},el('b',{},`${nm('am')} in the morning, ${nm('pm')} at night. `),'Keep each prescription in its own routine; some, like dapsone and benzoyl peroxide, can discolor skin when applied together. Follow your dermatologist’s directions.')));}
   for(const k of['am','pm']){const{n,d}=skProg(k),L=skSteps(k);

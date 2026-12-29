@@ -80,6 +80,7 @@ function searchIndex(){
   get.all('task').forEach(r=>push('Tasks',r.title,`${r.date?relDay(r.date):'No date'}${r.area?' · '+r.area:''}`,'task',()=>openRec(r),[r.notes,(r.tags||[]).join(' '),Object.values(r.cf||{}).filter(v=>typeof v==='string'||typeof v==='number').join(' '),(stOf(r)||{}).name].filter(Boolean).join(' '),{a:r.area,d:r.date||cd(r)}));
   [...get.all('block'),...get.all('allday')].forEach(r=>push('Calendar',r.title,`${relDay(r.date||r.start)}${r.kind==='block'?' · '+fmtT(r.start):''}`,'cal',()=>openRec(r),r.notes,{a:r.area,d:r.date||r.start}));
   get.all('habit').forEach(r=>push('Habits',r.title,`${r.target} times a week`,'habit',()=>openRec(r),r.notes,{a:r.area,d:cd(r)}));
+  get.all('limit').forEach(r=>push('Habits',r.title,`At most ${r.max} a week`,'habit',()=>openRec(r),r.notes,{a:r.area,d:cd(r)}));
   get.all('goal').forEach(r=>push('Goals',r.title,r.area||'Goal','target',()=>openRec(r),r.notes,{a:r.area,d:cd(r)}));
   get.all('goal').forEach(p=>(p.steps||[]).forEach(s=>push('Steps',s.t,`Step in “${p.title}”`,'list',()=>openRec(p))));
   get.all('task').forEach(r=>(r.steps||[]).forEach(s=>push('Steps',s.t,`Step in “${r.title}”`,'list',()=>openRec(r))));

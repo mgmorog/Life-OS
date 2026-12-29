@@ -377,7 +377,7 @@ function viewHabits(root){
   const everyAll=get.all('habit',{every:true}).sort(habOrd),every=areaOnly(everyAll,'hab'),active=every.filter(h=>!h.paused),paused=every.filter(h=>h.paused),arch=get.all('habit',{archived:true,every:true}).filter(h=>h.archived),page=el('div',{class:'page habpg'}),tk=todayK(),dk=S.habDay;
   const counts=(h,d)=>habitDue(h,d)&&(!habitWeekly(h)||habitDone(h,d)||habitWeek(h,d)<(h.target||1));
   const todayList=active.filter(h=>counts(h,tk)),fin=todayList.filter(h=>habitDone(h,tk)).length;
-  page.append(orgHead('Habits','',{type:'Habits',menu:()=>[active.length>1?{label:'Reorder habits',icon:'list',onclick:()=>reorderSheet({title:'Reorder habits',items:active.map(h=>({id:h.id,n:h.title,s:h.tod?h.tod[0].toUpperCase()+h.tod.slice(1):null})),onDone:D=>{D.forEach((x,i)=>{const h=get.id(x.id);if(h){h.order=i;put(h,{silent:true});}});App.refresh();toast('Order saved');}})}:null,{label:'Archive',icon:'archive',onclick:()=>App.go('archive')}]}));
+  page.append(orgHead('Habits','',{type:'Habits',menu:()=>[active.length>1?{label:'Reorder habits',icon:'list',onclick:()=>reorderSheet({title:'Reorder habits',items:active.map(h=>({id:h.id,n:h.title,s:h.tod?h.tod[0].toUpperCase()+h.tod.slice(1):null})),onDone:D=>{D.forEach((x,i)=>{const h=get.id(x.id);if(h){h.order=i;put(h,{silent:true});}});App.refresh();toast('Order saved');}})}:null,{label:'New limit',icon:'plus',onclick:()=>lmSheet(null)},{label:'Archive',icon:'archive',onclick:()=>App.go('archive')}]}));
   /* v284 · a quick add box like Tasks: type “Stretch every morning”, see what it read, press Return */
   {const inp=el('input',{class:'ocapi',id:'hab-new',placeholder:'Add a habit',enterkeyhint:'done',autocomplete:'off','aria-label':'Add a habit, for example Stretch every morning'}),chips=el('div',{class:'tschips',hidden:true});
     const read=()=>{const t=inp.value.trim();if(!t)return null;const r=parseRepeat(t)||{};return{title:r.title||t,r};};
@@ -385,6 +385,7 @@ function viewHabits(root){
     const go=()=>{const d=read();if(!d)return;const r=d.r;inp.value='';draw();habitSheet(null,Object.assign({title:d.title},r.days?{days:r.days,howOften:'days',target:r.days.length}:{},r.target?{target:r.target,howOften:'times'}:{},r.tod?{tod:r.tod}:{}));};
     inp.addEventListener('input',draw);inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go();}});
     page.append(el('div',{class:'ocap hqadd'},el('span',{class:'oqplus',html:ic('plus',IC.md)}),inp),chips);}
+  /* v435 · limits sit above the habits you build */{const lc=typeof lmCards==='function'&&!S.habF.size?lmCards():[];if(lc.length)page.append(...lc);if(lc.length&&!everyAll.length&&!arch.length){root.append(page);return;}}
   if(!everyAll.length&&!arch.length){page.append(emptyOf('No habits yet','Start small: one habit, a few times a week. It shows up on Today.'));root.append(page);return;}
   const dueNow=active.filter(h=>habitDue(h,dk));
   /* header matches Tasks: view chips, then area chips */

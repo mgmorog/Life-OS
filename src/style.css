@@ -5854,3 +5854,12 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .clbig{display:block;width:100%;aspect-ratio:1;max-height:46vh;border-radius:var(--r-card);background:var(--accent-wash) center/contain no-repeat;margin-bottom:var(--s3)}
 .clbtns{margin-top:var(--s4)}.clfitrow{margin-bottom:var(--s3)}
 .sheet .clgrid{margin-bottom:var(--s4)}.sheet .clchips{margin-bottom:var(--s3)}
+
+/* v435 · limits */
+.lmyn{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.lmcard{transition:opacity var(--dur-base) ease,transform var(--dur-base) ease}.lmcard.lmgo{opacity:0;transform:translateY(-4px)}
+.lmd.yes,.atday i.lmd.yes{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.lmd.no,.atday i.lmd.no{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-deep)}
+.atday i.lmd.attdy{border-color:var(--action)}
+.lmleg{justify-content:flex-start;gap:var(--s4)}.lmleg i.lmd:not(.yes):not(.no){box-shadow:inset 0 0 0 1px var(--ink-faint)}
+@media (prefers-reduced-motion:reduce){.lmcard{transition:none}}

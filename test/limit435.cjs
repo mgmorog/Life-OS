@@ -1,0 +1,24 @@
+// v435 · Limits: `bash mk.sh && node test/limit435.cjs`
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});let fails=0;const ok=(n,c,i)=>{console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  → '+String(JSON.stringify(i)).slice(0,500)));if(!c)fails++;};
+ const p=await(await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning'&&/Error/.test(m.text()))errs.push(m.text());});const ev=(f,a)=>p.evaluate(f,a),T=ms=>p.clock.runFor(ms),go=async(v,x)=>{await ev(([v,x])=>window.__lifeos.App.go(v,x),[v,x||{}]);await T(900);};
+ const today=async()=>{await ev(()=>{window.__lifeos.App.state.sel=window.__lifeos.todayK();});await go('today');};
+ await p.clock.install({time:new Date('2026-12-29T19:00:00')});await p.goto('file://'+path.join(__dirname,'page.html'));await T(1500);
+ await ev(()=>{const L=window.__lifeos;L.t.setSettings({introDone:true});L.put({id:'lim1',kind:'limit',title:'Nights out',max:3,q:'Did you go out last night?',notes:'Bars late, or binge drinking. A beer with family doesn’t count.',area:'Health',startDate:'2026-12-29',log:{},createdAt:Date.now()});});
+ const card=p.locator('.lmcard'),log=()=>ev(()=>JSON.parse(JSON.stringify(window.__limit.lmAll()[0].log)));
+ await today();ok('not asked the evening before',await card.count()===0);
+ await p.clock.setSystemTime(new Date('2026-12-30T01:30:00'));await go('habits');await today();ok('not asked at 1:30 AM, still out',await card.count()===0);
+ await p.clock.setSystemTime(new Date('2026-12-30T07:30:00'));await go('habits');await today();ok('asked in the morning',await card.count()===1);
+ const t=await card.innerText();ok('names the night and the count',/Tuesday night/i.test(t)&&/0 of 3 this week/.test(t)&&/Did you go out last night\?/.test(t),t);await p.screenshot({path:'/tmp/l1.png'});
+ await card.getByRole('button',{name:'Yes'}).click();await T(1200);ok('Yes is saved for Tuesday',(await log())['2026-12-29']===true,await log());ok('and the card leaves',await card.count()===0);await p.screenshot({path:'/tmp/l1b.png'});
+ await go('habits');await p.screenshot({path:'/tmp/l2.png'});ok('Habits shows 1 of 3',/1 of 3/.test(await p.locator('[data-lm]').first().innerText()));
+ await go('area',{name:'Health'});const tab=p.getByRole('tab',{name:'Habits'});if(await tab.count()){await tab.first().click();await T(500);}else{await p.locator('button',{hasText:/^Habits$/}).first().click();await T(500);}ok('and Health › Habits',await p.locator('#view [data-lm]').count()===1);
+ await ev(()=>{const l=window.__limit.lmAll()[0];l.startDate='2026-11-30';l.log={};const d=new Date(2026,10,30);for(let i=0;i<30;i++){const x=new Date(2026,10,30+i),k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');l.log[k]=[5,6].includes(x.getDay())||(i>13&&i<21&&x.getDay()>2);}delete l.log['2026-12-23'];window.__lifeos.put(l);});
+ await go('limit',{id:'lim1'});await p.screenshot({path:'/tmp/l3.png',fullPage:true});
+ const kept=await ev(()=>window.__limit.lmKept(window.__limit.lmAll()[0]));ok('over the limit isn’t kept, and an unanswered week isn’t judged',kept.filter(x=>x===false).length===1&&kept.filter(Boolean).length===2,kept);
+ await p.locator('.ckgrid button',{hasText:/^23$/}).click();await T(600);await p.getByText('Yes, it counts').click();await T(700);ok('fill in an older night',(await log())['2026-12-23']===true);
+ await p.clock.setSystemTime(new Date('2026-12-31T09:00:00'));await go('habits');await today();await card.getByRole('button',{name:'No'}).click();await T(1200);ok('No is saved as no',(await log())['2026-12-30']===false);
+ ok('no habit was made or logged',await ev(()=>[...document.querySelectorAll('[data-tk=habits]')].every(n=>!/Nights out/.test(n.innerText))));
+ await go('habits');await p.locator('header button[aria-haspopup],header .iconbtn,header button').last().click();await T(500);await p.screenshot({path:'/tmp/l4.png'});
+ ok('New limit is in the menu',await p.locator('.menu button',{hasText:'New limit'}).count()===1);await p.locator('.menu button',{hasText:'New limit'}).click().catch(()=>{});await T(800);await p.screenshot({path:'/tmp/l5.png'});
+ ok('no page errors',!errs.length,errs);await b.close();console.log(fails?`\n${fails} failed`:'\nall passed');process.exit(fails?1:0);})();

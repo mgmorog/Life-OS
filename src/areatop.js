@@ -30,11 +30,11 @@ function atData(name){const c=areaRecords(name),tk=todayK(),byD=(a,b)=>(a.deadli
   const goals=c.goals.filter(g=>!g.finished&&!g.archived).sort(byD),mine=new Set(goals.map(g=>g.id)),habits=get.all('habit').filter(h=>!h.archived&&(h.area===name||mine.has(h.part)||goals.some(g=>g.habitId===h.id))&&!rtCovers(h)),routines=get.all('routine').filter(r=>r.area===name);
   const T=c.tasks.filter(t=>!t.archived&&!onHold(t)),due=t=>occursOn(t.date,t.repeat,tk,t.skip)?tk:missedOcc(t,tk);
   const once=T.filter(t=>!rep(t)).sort((a,b)=>(a.date||a.deadline||'9').localeCompare(b.date||b.deadline||'9')),reps=T.filter(t=>rep(t)&&!(t.repeat.end&&t.repeat.end<tk)).map(t=>({t,dk:due(t),nx:nextOcc(t)})).sort((a,b)=>(a.dk?0:1)-(b.dk?0:1)||a.nx.localeCompare(b.nx));
-  return{goals,habits,routines,once,reps};}
+  return{goals,habits,routines,limits:lmAll().filter(l=>l.area===name).length,once,reps};}
 /* the tab you used last, per area; an empty one gives way to one with something in it */
 const atMem=()=>{try{return JSON.parse(localStorage.getItem('lo-areatab')||'{}')||{};}catch(e){return App.state._atTab||{};}};
 function atKeep(name,v){const m=atMem();m[name]=v;App.state._atTab=m;try{localStorage.setItem('lo-areatab',JSON.stringify(m));}catch(e){}}
-const atHas={goals:d=>d.goals.length,habits:d=>d.habits.length+d.routines.length,tasks:d=>d.once.length+d.reps.length};
+const atHas={goals:d=>d.goals.length,habits:d=>d.habits.length+d.routines.length+(d.limits||0),tasks:d=>d.once.length+d.reps.length};
 function atPick(name,d){const m=atMem()[name];if(m&&atHas[m])return m;const f=AT_TABS.find(([k2])=>atHas[k2](d));return f?f[0]:'goals';}
 
 const atEmpty=(line,btn,on)=>el('div',{class:'atempty'},el('p',{class:'muted'},line),Button(btn,{variant:'secondary',size:'sm',onclick:on}));
@@ -48,13 +48,13 @@ function atGoals(name,d){if(!d.goals.length)return[atEmpty(`No goals in ${name} 
         :tr==='milestones'?el('button',{class:'atadd',type:'button',onclick:()=>milestoneSheet(g)},'+ Add the next milestone'):el('small',{class:'atsub'},g.paused?'Paused':goalTrackText(g))));});
   return out;}
 
-function atHabits(name,d){const tk0=todayK(),wk=wkDays(tk0);if(!d.habits.length&&!d.routines.length)return[atEmpty(`No habits in ${name} yet.`,'Add a habit',()=>habitSheet(null,{area:name}))];
+function atHabits(name,d){const tk0=todayK(),wk=wkDays(tk0);const lc=lmCards(name);if(!d.habits.length&&!d.routines.length)return lc.length?lc:[atEmpty(`No habits in ${name} yet.`,'Add a habit',()=>habitSheet(null,{area:name}))];
   const out=d.habits.map(h=>{const n=habitWeek(h,tk0),t=h.everyN?null:(h.days&&h.days.length)||h.target||1,g=h.part&&get.id(h.part),setDays=!!(h.days&&h.days.length);
     const day=dk=>{const on=habitDone(h,dk),fut=dk>tk0,rest=setDays&&!occursHabit(h,dk);return el('button',{class:'atday',type:'button',disabled:fut?'':null,'aria-pressed':String(on),'aria-label':`${h.title}, ${relDay(dk)}${on?', done':''}`,onclick:()=>{buzz(on?6:10);
         if(dk===tk0){toggleItem({kind:'habit',id:h.id,rec:h},dk);App.refresh();}else logHabit(h,dk,0,{set:on?0:(h.track==='count'||h.track==='time')?(h.goalN||1):1});}},el('i',{class:[on?'on':'',dk===tk0?'attdy':'',fut?'fut':'',rest&&!on?'rest':''].filter(Boolean).join(' ')||null},DOW[fromK(dk).getDay()][0]));};
     const box=el('section',{class:'card atcard athab'+(h.paused?' off':''),'aria-label':h.title},el('div',{class:'athd'},el('button',{class:'grow',type:'button',onclick:()=>App.go('habit',{id:h.id})},el('b',{},h.title),g&&g.kind==='goal'?el('small',{},`For ${g.title.split(':')[0]}`):null),el('small',{class:t&&n>=t?'ok':null},h.paused?'Paused':t?`${n} of ${t}`:`${n} this week`)),el('div',{class:'atdays',role:'group','aria-label':'This week'},wk.map(day)));
     return withPress(box,(x,y)=>habitMenu(h,tk0,x,y));});
-  if(d.routines.length)out.push(el('section',{class:'card atcard atsec'},el('h2',{class:'atct'},'Routines'),el('div',{class:'atlist'},d.routines.map(r=>dGest(el('button',{class:'atrow',type:'button',onclick:()=>App.go('routine',{id:r.id})},el('span',{class:'grow'},r.title),el('small',{},rtLine(r,tk0))),r,'routine')))));return out;}
+  if(d.routines.length)out.push(el('section',{class:'card atcard atsec'},el('h2',{class:'atct'},'Routines'),el('div',{class:'atlist'},d.routines.map(r=>dGest(el('button',{class:'atrow',type:'button',onclick:()=>App.go('routine',{id:r.id})},el('span',{class:'grow'},r.title),el('small',{},rtLine(r,tk0))),r,'routine')))));out.unshift(...lc);return out;}
 
 const AT_FEW=4;
 function atTasks(name,d){const S=App.state,tk0=todayK();if(!d.once.length&&!d.reps.length)return[atEmpty(`No open tasks in ${name}.`,'Add a task',()=>taskSheet(null,{area:name,date:null}))];

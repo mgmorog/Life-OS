@@ -5733,3 +5733,4 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .crreord .crro.off b{color:var(--ink-3)}
 .crreord .crro .h{width:var(--size-44);height:var(--size-44);place-items:center;margin-right:calc(var(--s3) * -1)}
 .list.crreord>.crro+.crro::before{left:var(--s4)!important}
+.meddays{padding:0 var(--pad) var(--s3)}

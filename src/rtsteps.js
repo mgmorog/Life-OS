@@ -10,16 +10,16 @@ const rtWhole=(r,dk)=>!!(r.runs||{})[dk]&&!rtProg(r,dk);
 function rtSubs(r,s,dk){const all=rtWhole(r,dk);
   if(s.src){const[a,b]=s.src.split(':');
     if(a==='skin')return skSteps(b,dk).map(x=>{const p=skP(x.pid);return{id:x.id,t:skShort(p),d:x.d,g:x.g,p,rx:!!p.rx,on:all||skTicks(b,dk).includes(x.id)};});
-    return medDue(b).map(m=>({id:m.id,t:m.f.what,d:medHow(m),on:all||medTook(m,dk,b)}));}
+    return medDue(b,dk).map(m=>({id:m.id,t:m.f.what,d:medHow(m),on:all||medTook(m,dk,b)}));}
   const v=(rtProg(r,dk)||{})[s.id];return(s.subs||[]).map(x=>({id:x.id,t:x.t,on:all||v===true||(Array.isArray(v)&&v.includes(x.id))}));}
-function rtStepOn(r,s,dk){if(rtWhole(r,dk))return true;const L=rtSubs(r,s,dk);return L.length?L.every(x=>x.on):(rtProg(r,dk)||{})[s.id]===true;}
+function rtStepOn(r,s,dk){if(rtWhole(r,dk))return true;const L=rtSubs(r,s,dk);if(!L.length&&s.src&&s.src.startsWith('med:')&&medDue(s.src.slice(4)).length)return true;/* only weekly meds here, none due that day */return L.length?L.every(x=>x.on):(rtProg(r,dk)||{})[s.id]===true;}
 const rtNeed=r=>{const L=(r.steps||[]).filter(s=>!s.opt);return L.length?L:(r.steps||[]);};
 function rtCount(r,dk){const L=r.steps||[];return{n:L.length,d:L.filter(s=>rtStepOn(r,s,dk)).length};}
 function rtDay(r,dk,keep){const all=rtWhole(r,dk);r.prog=Object.assign({},r.prog);if(!r.prog[dk]){r.prog[dk]={};if(all)(r.steps||[]).forEach(s=>{r.prog[dk][s.id]=true;if(!keep)rtSrcAll(s,dk,true);});}
   const cut=addK(todayK(),-14);Object.keys(r.prog).forEach(d=>{if(d<cut)delete r.prog[d];});return r.prog[dk];}
 /* the live checklists keep their own ticks, so Skincare, Meds and the routine always agree */
 function rtSkinTicks(k,dk,ids){const f=skF();f.ticks[k]=f.ticks[k]||{};f.ticks[k][dk]=ids;put(skC(),{silent:true});skSyncHabit(k,dk);}
-function rtSrcAll(s,dk,on){if(!s.src)return;const[a,b]=s.src.split(':');if(a==='skin'){if(skSteps(b,dk).length)rtSkinTicks(b,dk,on?skSteps(b,dk).map(x=>x.id):[]);}else medDue(b).forEach(m=>medMark(m,dk,b,on));}
+function rtSrcAll(s,dk,on){if(!s.src)return;const[a,b]=s.src.split(':');if(a==='skin'){if(skSteps(b,dk).length)rtSkinTicks(b,dk,on?skSteps(b,dk).map(x=>x.id):[]);}else medDue(b,dk).forEach(m=>medMark(m,dk,b,on));}
 function rtSrcOne(s,dk,id,on){const[a,b]=s.src.split(':');if(a==='skin'){const t=new Set(skTicks(b,dk));on?t.add(id):t.delete(id);rtSkinTicks(b,dk,[...t]);}else{const m=get.id(id);if(m)medMark(m,dk,b,on);}}
 /* habits a step or the whole routine checks off; only undone here if it was done here */
 function rtHabit(r,id,dk,on){const h=id&&get.id(id);if(!h||h.archived)return;const P=r.prog[dk],mine=P._h||[];

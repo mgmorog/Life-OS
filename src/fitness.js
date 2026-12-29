@@ -46,14 +46,14 @@ function exercisePicker(onPick){let q='',inst;
 
 /* ---------- routine editor: exercises, sets (type, reps, weight), rest, supersets ---------- */
 function workoutRoutineSheet(rec,{after=null}={}){
-  const isEdit=!!rec,D=isEdit?{what:rec.f.what||'',kind:rec.f.kind||'Strength',min:+rec.f.min||45,plan:clone(planOf(rec))}:{what:'',kind:'Strength',min:(()=>{const r=ofType('Health','workouts','routine').sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];return r&&+r.f.min||45;})(),plan:[]};
+  const isEdit=!!rec,D=isEdit?{what:rec.f.what||'',kind:rec.f.kind||'Strength',min:+rec.f.min||45,app:rec.f.app||'',from:rec.f.from||'',plan:clone(planOf(rec))}:{what:'',kind:'Strength',min:(()=>{const r=ofType('Health','workouts','routine').sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];return r&&+r.f.min||45;})(),app:'',from:'',plan:[]};
   let render;
-  const inst=formSheet({title:isEdit?'Edit routine':'New workout routine',addLabel:isEdit?'Save':'Add',D,word:'routine',isEdit,canAdd:()=>!!D.what.trim(),commit:()=>{ssNormalize(D.plan);const f={t:'routine',what:D.what.trim(),kind:D.kind,min:D.min,plan:D.plan,ex:planText(D.plan)};let r;if(isEdit){Object.assign(rec.f,f);r=put(rec);}else r=create('entry',{hub:'Health',tool:'workouts',f});toast('Saved');after&&after(r);},build:(body,update,i)=>{
+  const inst=formSheet({title:isEdit?'Edit routine':'New workout routine',addLabel:isEdit?'Save':'Add',D,word:'routine',isEdit,canAdd:()=>!!D.what.trim(),commit:()=>{ssNormalize(D.plan);const f={t:'routine',what:D.what.trim(),kind:D.kind,min:D.min,app:D.app||'',from:D.from||'',plan:D.plan,ex:planText(D.plan)};let r;if(isEdit){Object.assign(rec.f,f);r=put(rec);}else r=create('entry',{hub:'Health',tool:'workouts',f});toast('Saved');after&&after(r);},build:(body,update,i)=>{
     const ctx=formCtx(()=>render());const T=fieldTitle('f-wr-title','Routine name','Push day, Leg day, Full body…',D.what,v=>{D.what=v;update();});
     const head=el('div',{class:'group'}),box=el('div',{class:'wexs'});
     body.append(T.wrap,SectionLabel('Type'),head,SectionLabel('Exercises'),box,el('button',{class:'addstep',html:ic('plus',IC.md)+'Add exercise',onclick:()=>exercisePicker(n=>{D.plan.push({id:uid('x'),name:n,rest:wkCfg().f.rest??90,ss:null,sets:[{t:'n',r:10,w:''},{t:'n',r:10,w:''},{t:'n',r:10,w:''}]});render();})}));
     render=()=>{head.innerHTML='';box.innerHTML='';
-      head.append(el('div',{style:'padding:var(--s3) var(--pad)'},seg([['Strength','Strength'],['Cardio','Cardio'],['Other','Other']],D.kind,v=>{D.kind=v;render();})),ctx.row('min','hour','About how long',null,{expand:false,trailing:[ctx.stepper(D.min,5,240,v=>{D.min=v;},{step:5}),Caption('min',{as:'span'})]}));
+      head.append(el('div',{style:'padding:var(--s3) var(--pad)'},seg([['Strength','Strength'],['Cardio','Cardio'],['Other','Other']],D.kind,v=>{D.kind=v;render();})),ctx.row('min','hour','About how long',null,{expand:false,trailing:[ctx.stepper(D.min,5,240,v=>{D.min=v;},{step:5}),Caption('min',{as:'span'})]}),ctx.row('app','link','I log sets in Hevy',null,{expand:false,trailing:ctx.sw(!!D.app,'I log sets in Hevy',v=>{D.app=v?'Hevy':'';})}));crDateRow(ctx,head,D,'from','Starts',{icon:'cal',redraw:render});
       ssNormalize(D.plan);const L=ssLetters(D.plan);
       if(!D.plan.length)box.append(Caption('Add the exercises you do, with sets, reps and rest. Pair two or more as a superset to do them back to back.',{as:'p',style:'padding:var(--s1) var(--nudge)'}));
       D.plan.forEach((e,n)=>{const info=exInfo(e.name),nx=D.plan[n+1];let nNorm=0;
@@ -81,7 +81,10 @@ function restBtn(e,after){return el('button',{class:'restbtn','aria-label':`${re
 
 /* ---------- start and run a workout ---------- */
 function runEx(e){const p=lastSetsOf(e.name),i=exInfo(e.name);let k=0;return{name:e.name,p:i.p,s:i.s||[],rest:e.rest??90,ss:e.ss||null,sets:(e.sets&&e.sets.length?e.sets:[{t:'n',r:10,w:''}]).map(s=>{const q=s.t==='w'?null:p[k++];return{t:s.t||'n',prev:q?(q.w!==''&&q.w!=null&&+q.w?`${q.w} × ${q.r}`:`× ${q.r}`):'',w:q&&q.w!==''&&q.w!=null?q.w:(s.w??''),r:q&&q.r?q.r:(s.r??''),d:false};})};}
-function startWorkout(r){const c=wkCfg();if(c.f.run){App.go('tool',{hub:'Health',tool:'workouts'});if(c.f.run.rid!==r.id)toast(`${c.f.run.name} is still running`);return;}
+/* v427 · a routine can be logged in another app (one tap marks it done here), or wait for its start date */
+const wkOut=r=>!planOf(r).length||!!r.f.app;
+const wkReady=r=>!r.f.from||r.f.from<=todayK();
+function startWorkout(r){if(r.f.app){vtMarkDone(r);App.refresh();return;}const c=wkCfg();if(c.f.run){App.go('tool',{hub:'Health',tool:'workouts'});if(c.f.run.rid!==r.id)toast(`${c.f.run.name} is still running`);return;}
   c.f.run={rid:r.id,name:r.f.what,start:Date.now(),ex:planOf(r).map(runEx)};put(c);App.go('tool',{hub:'Health',tool:'workouts'});}
 function afterSet(run,ei,i){const e=run.ex[ei];run.restAt=0;run.focus=null;
   if(e.ss){const grp=run.ex.map((x,j)=>[x,j]).filter(([x])=>x.ss===e.ss),pos=grp.findIndex(([,j])=>j===ei),nextIn=grp.slice(pos+1).find(([x])=>x.sets.some(s=>!s.d));

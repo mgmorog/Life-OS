@@ -46,7 +46,7 @@ function exercisePicker(onPick){let q='',inst;
 
 /* ---------- routine editor: exercises, sets (type, reps, weight), rest, supersets ---------- */
 function workoutRoutineSheet(rec,{after=null}={}){
-  const isEdit=!!rec,D=isEdit?{what:rec.f.what||'',kind:rec.f.kind||'Strength',min:+rec.f.min||45,plan:clone(planOf(rec))}:{what:'',kind:'Strength',min:45,plan:[]};
+  const isEdit=!!rec,D=isEdit?{what:rec.f.what||'',kind:rec.f.kind||'Strength',min:+rec.f.min||45,plan:clone(planOf(rec))}:{what:'',kind:'Strength',min:(()=>{const r=ofType('Health','workouts','routine').sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];return r&&+r.f.min||45;})(),plan:[]};
   let render;
   const inst=formSheet({title:isEdit?'Edit routine':'New workout routine',addLabel:isEdit?'Save':'Add',D,word:'routine',isEdit,canAdd:()=>!!D.what.trim(),commit:()=>{ssNormalize(D.plan);const f={t:'routine',what:D.what.trim(),kind:D.kind,min:D.min,plan:D.plan,ex:planText(D.plan)};let r;if(isEdit){Object.assign(rec.f,f);r=put(rec);}else r=create('entry',{hub:'Health',tool:'workouts',f});toast('Saved');after&&after(r);},build:(body,update,i)=>{
     const ctx=formCtx(()=>render());const T=fieldTitle('f-wr-title','Routine name','Push day, Leg day, Full body…',D.what,v=>{D.what=v;update();});
@@ -142,14 +142,14 @@ const wkNextUp=h=>wkOrdered(h)[0]||null;/* next up = the one you've gone longest
 function wkFor(h,dk){const s=(h.sessions||{})[dk],p=s&&s.rid&&get.id(s.rid);return p||wkNextUp(h);}
 /* any change to a logged workout keeps the linked habit honest for that day */
 function wkHook(r){if(r&&r.kind==='entry'&&r.hub==='Health'&&r.tool==='workouts'&&r.f&&!r.f.t&&r.f.date){const d=r.f.date;queueMicrotask(()=>wkSyncDay(d));}}
-function wkSyncDay(d){const h=wkHabit();if(!h)return;const has=wkLogs().some(x=>x.f.date===d),on=habitDone(h,d);h.logs=h.logs||{};
+function wkSyncDay(d){const h=wkHabit();if(!h)return;const has=wkSess().some(x=>x.f.date===d),on=habitDone(h,d);h.logs=h.logs||{};
   if(has&&!on){h.logs[d]=true;put(h,{silent:true});syncHabitGoals(h);App.refresh();}else if(!has&&on){delete h.logs[d];put(h,{silent:true});syncHabitGoals(h);App.refresh();}}
 /* checking a linked habit off logs a workout; unchecking takes back only what the check-off added */
 function wkHabitToggle(h,dk){h.logs=h.logs||{};
-  if(habitDone(h,dk)){const own=wkLogs().filter(x=>x.f.date===dk&&x.f.src==='habit'),other=wkLogs().filter(x=>x.f.date===dk&&x.f.src!=='habit');delete h.logs[dk];put(h,{silent:true});own.forEach(x=>remove(x.id,{silent:true,hard:true}));
+  if(habitDone(h,dk)){const own=wkLogs().filter(x=>x.f.date===dk&&x.f.src==='habit'),other=wkSess().filter(x=>x.f.date===dk&&x.f.src!=='habit');delete h.logs[dk];put(h,{silent:true});own.forEach(x=>remove(x.id,{silent:true,hard:true}));
     if(other.length){h.logs[dk]=true;put(h,{silent:true});toast(`Still counted: you logged ${other[0].f.what} that day`);}syncHabitGoals(h);return habitDone(h,dk);}
   h.logs[dk]=true;if(h.skips)delete h.skips[dk];if(dk===todayK()){const n=new Date();h.logT=Object.assign({},h.logT,{[dk]:n.getHours()*60+n.getMinutes()});}put(h,{silent:true});
-  if(!wkLogs().some(x=>x.f.date===dk)){const last=wkLogs().slice().sort((a,b)=>a.f.date<b.f.date?1:-1)[0],n={id:uid('e'),kind:'entry',hub:'Health',tool:'workouts',f:{what:h.title,min:last&&+last.f.min||45,feel:'Steady',miles:'',date:dk,src:'habit',habit:h.id}};put(n,{silent:true});if(get.settings().wkAsk!==false)setTimeout(()=>wkDetailSheet(n,h),760);}
+  if(!wkSess().some(x=>x.f.date===dk)){const last=wkSess().slice().sort((a,b)=>a.f.date<b.f.date?1:-1)[0],n={id:uid('e'),kind:'entry',hub:'Health',tool:'workouts',f:{what:h.title,min:last&&+last.f.min||45,feel:'Steady',miles:'',date:dk,src:'habit',habit:h.id}};put(n,{silent:true});if(get.settings().wkAsk!==false)setTimeout(()=>wkDetailSheet(n,h),760);}
   syncHabitGoals(h);celebrateStreak(h,dk);return true;}
 function wkDetailSheet(n,h){const D={what:n.f.what,min:+n.f.min||45,miles:n.f.miles||'',feel:n.f.feel||'Steady'};const ctx=formCtx(()=>{});let inst;
   const opts=[...new Set([...wkRoutines(h).map(r=>r.f.what),'Strength','Run','Walk','Bike','Yoga','Swim',h.title])];

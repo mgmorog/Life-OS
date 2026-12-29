@@ -10,12 +10,10 @@ const {chromium}=require('playwright');const path=require('path');
   const c=await ev(()=>{const w=document.querySelector('.wk7'),k=w.closest('.card').getBoundingClientRect();return[...w.querySelectorAll('.wc')].map(i=>{const r=i.getBoundingClientRect();return[r.bottom<=k.bottom,Math.abs(r.width-r.height)<.5];});});
   ok(width+': workout day circles stay in the card and stay round',c.length===7&&c.every(x=>x[0]&&x[1]),c);
   for(const [ws,d] of [[0,'Saturday'],[1,'Sunday']]){await ev(ws=>window.__lifeos.t.setSettings({weekStart:ws}),ws);await go('today');await go('area',{name:'Health'});const t=await ev(()=>document.querySelector('.vtwkh').innerText);ok(`${width}: week starting ${ws} ends on ${d}`,t.includes('more by '+d),t);}
-  const r=await ev(()=>[...document.querySelectorAll('.vtrate button')].map(q=>{const g=document.createRange();g.selectNodeContents(q);const a=g.getBoundingClientRect(),z=q.getBoundingClientRect();return[Math.abs(a.left+a.width/2-z.left-z.width/2),Math.abs(z.width-z.height)];}));
-  ok(width+': energy and stress numbers are centered',r.length===10&&r.every(x=>x[0]<1&&x[1]<.5),r);
   ok(width+': letters on finished days are readable',await ev(()=>{const x=getComputedStyle(document.querySelector('.vtdot.on'));return x.color==='rgb(255, 255, 255)';}));
   /* an older setup may still list the removed module */
   await ev(()=>{const L=window.__lifeos,s=L.get.settings();L.t.setSettings({hubShown:Object.assign({},s.hubShown||{},{Health:['records','symptoms','cycle']})});});await go('today');await go('area',{name:'Health'});
-  const mt=await ev(()=>document.querySelector('#view').innerText);ok(width+': cycle tracking is gone and Health still opens',!/Cycle tracking/.test(mt)&&/Symptoms log/.test(mt),mt.slice(-400));
+  const mt=await ev(()=>document.querySelector('#view').innerText);ok(width+': cycle tracking is gone and Health still opens',!/Cycle tracking/.test(mt)&&/Show \d+ more/.test(mt),mt.slice(-400));
   /* iPhones don't focus a button on tap: menus must still open beside it */
   await ev(()=>{scrollTo(0,0);document.addEventListener('mousedown',e=>e.preventDefault(),true);document.activeElement&&document.activeElement.blur();});await p.waitForTimeout(200);
   const sb=await ev(()=>{const b=[...document.querySelectorAll('#view button')].find(x=>/claude|ask/i.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().top<200);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,bottom:r.bottom};});

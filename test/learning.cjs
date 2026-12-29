@@ -102,7 +102,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await closeAll();
   await go('area',{name:'Learning'});
   {const t=await view();ok('Exam week takes over the Learning hero',/Exam in 3 days/.test(t)&&/Final · Grants 101/.test(t)&&/needed/.test(t),t.slice(0,500));
-   ok('Learning page: Currently shelf, This week, outputs, modules',/Currently/.test(t)&&/This week/.test(t)&&/Year in books/.test(t)&&/Learning log/.test(t)&&/Modules/.test(t),t);
+   ok('Learning page: Currently shelf, This week, outputs, modules',/Currently/.test(t)&&/This week/.test(t)&&/Year in books/.test(t)&&/Learning log/.test(t)&&/Goals\s+Habits\s+Tasks/.test(t),t);
    ok('Header has the Ask Learning button',await ev(()=>!!document.querySelector('#view [aria-label="Ask Learning"]')));}
   await go('tool',{hub:'Learning',tool:'school'});{const t=await view();ok('School: classes with grade, need line, GPA, coming up',/Grants 101/.test(t)&&/A- · 90%/.test(t)&&/GPA 3\.70/.test(t)&&/Coming up/.test(t)&&/Final/.test(t),t.slice(0,600));}
 

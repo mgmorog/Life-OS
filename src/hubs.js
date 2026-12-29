@@ -66,18 +66,19 @@ const fileUrl=u=>/^www\./i.test(u)?'https://'+u:u;
 /* v415 · one editor for every life area page: drag to order, switch a section off to hide it. Each area registers its sections here. */
 const AREA_SECS={};
 function secOrder(name){const A=AREA_SECS[name],S=A.secs.map(x=>x[0]),o=(A.get().order||[]).filter(x=>S.includes(x));
-  /* goals used to be tied to Modules, so an older saved order gets them right above it */
-  if(!o.includes('goals')&&o.includes('modules'))o.splice(o.indexOf('modules'),0,'goals');S.forEach(x=>{if(!o.includes(x))o.push(x);});return o;}
+  S.forEach(x=>{if(!o.includes(x))o.push(x);});return o;}
 const secHidden=name=>(AREA_SECS[name].get().hide||[]);
-const secShown=name=>secOrder(name).filter(x=>!secHidden(name).includes(x));
+/* v420 · Modules and the Goals, Habits, Tasks switch always sit on top, so they can be hidden but not moved */
+const SEC_TOP=['modules','goals'],SEC_TOPL={modules:'Modules',goals:'Goals, habits and tasks'};
+const secShown=name=>secOrder(name).filter(x=>!SEC_TOP.includes(x)&&!secHidden(name).includes(x));
 /* v416 · an empty card would only repeat its row in Modules, so it waits until there's something to show (or Modules is hidden) */
 const secEmptyDup=(name,tool)=>!secHidden(name).includes('modules')||hubHidden(name).includes(tool);
-function areaSecSheet(name){const A=AREA_SECS[name];let O=secOrder(name),H=new Set(secHidden(name));
-  openSheet({title:`Edit ${name}`,left:{label:'Cancel'},right:{label:'Save',closes:true,onclick:()=>{A.set({order:O,hide:O.filter(x=>H.has(x))});App.refresh();}},build:b=>{const box=el('div',{class:'list crreord'});
+function areaSecSheet(name){const A=AREA_SECS[name];let O=secOrder(name).filter(x=>!SEC_TOP.includes(x)),H=new Set(secHidden(name));const topBox=el('div',{class:'list crtopsecs'}),drawTop=()=>topBox.replaceChildren(...SEC_TOP.map(id=>el('div',{class:'row crrt'+(H.has(id)?' off':'')},el('span',{class:'grow'},el('b',{},SEC_TOPL[id])),swMake(!H.has(id),`Show ${SEC_TOPL[id]}`,v=>{v?H.delete(id):H.add(id);}))));
+  openSheet({title:`Edit ${name}`,left:{label:'Cancel'},right:{label:'Save',closes:true,onclick:()=>{A.set({order:O,hide:[...SEC_TOP,...O].filter(x=>H.has(x))});App.refresh();}},build:b=>{const box=el('div',{class:'list crreord'});
     const draw=()=>box.replaceChildren(...O.map((id,i)=>{const label=A.secs.find(s=>s[0]===id)[1],r=el('div',{class:'row crro'+(H.has(id)?' off':''),'data-i':i},el('span',{class:'grow'},el('b',{},label)),swMake(!H.has(id),`Show ${label}`,v=>{v?H.delete(id):H.add(id);r.classList.toggle('off',!v);}),el('span',{class:'h','aria-label':`Move ${label}. Drag, or use the up and down arrow keys.`,role:'button',tabindex:0,html:ic('handle',IC.md)})),h=r.querySelector('.h');
       reorderable(h,r,box,()=>{const c=O.slice();O=[...box.children].map(n=>c[+n.dataset.i]);draw();});
       h.addEventListener('keydown',e=>{const j=i+(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0);if(j===i||j<0||j>=O.length)return;e.preventDefault();[O[i],O[j]]=[O[j],O[i]];draw();box.children[j].querySelector('.h').focus();});return r;}));
-    draw();b.append(Caption('Drag to reorder. Turn a section off to hide it here; nothing in it is deleted.',{as:'p',style:'padding:0 var(--s1) var(--s3)'}),box,Button('Reset to default',{variant:'link',size:'sm',onclick:()=>{O=A.secs.map(s=>s[0]);H=new Set();draw();}}));}});}
+    draw();drawTop();b.append(Caption('Turn a section off to hide it here; nothing in it is deleted.',{as:'p',style:'padding:0 var(--s1) var(--s3)'}),SectionLabel('Always on top'),topBox,SectionLabel('Below, in the order you like'),box,Button('Reset to default',{variant:'link',size:'sm',onclick:()=>{O=A.secs.map(s=>s[0]).filter(x=>!SEC_TOP.includes(x));H=new Set();draw();drawTop();}}));}});}
 
 const HUBS={
  Health:{tools:[
@@ -185,7 +186,7 @@ function viewArea(root,name){
   if(!name){viewAreas(root);return;}
   markGs('area');
   if(name==='Health')(typeof viewHealth2==='function'?viewHealth2:viewHealth)(root);else if(name==='Home'&&typeof viewHome2==='function')viewHome2(root);else if(name==='Finances'&&typeof viewFinances2==='function')viewFinances2(root);else if(name==='Relationships'&&typeof viewRel2==='function')viewRel2(root);else if(name==='Recreation'&&typeof viewRec2==='function')viewRec2(root);else if(name==='Travel')(typeof viewTravel2==='function'?viewTravel2:viewTravel)(root);else if(name==='Personal growth'&&typeof viewGrowth2==='function')viewGrowth2(root);else if(name==='Career'&&typeof viewCareer==='function')viewCareer(root);else if(name==='Learning'&&typeof viewLearning==='function')viewLearning(root);else if(DASH_SPECS[name])viewDash(root,name);else viewDashPlain(root,name);
-  /* v369 · three numbers for this week, pause and color (v391 · Career has its own hero instead) */if(!root.querySelector('.asinv')&&name!=='Career'&&name!=='Learning'&&name!=='Health'&&name!=='Home'&&name!=='Finances'&&name!=='Relationships'&&name!=='Recreation'&&name!=='Travel'&&name!=='Personal growth')try{const pg0=root.querySelector('.page'),h0=pg0&&pg0.querySelector('.pghead,.pagehead,header,h1');const nums=areaNumbers(name);if(pg0){const anchor=h0?(h0.closest('.page>*')||h0):null;if(anchor&&anchor.parentElement===pg0)anchor.after(nums);else pg0.prepend(nums);}}catch(e){console.warn(e);}
+  /* v369 · three numbers for this week, pause and color (v391 · Career has its own hero instead) */if(!root.querySelector('.asinv')&&name!=='Career'&&name!=='Learning'&&name!=='Health'&&name!=='Home'&&name!=='Finances'&&name!=='Relationships'&&name!=='Recreation'&&name!=='Travel'&&name!=='Personal growth')try{const pg0=root.querySelector('.page'),h0=pg0&&pg0.querySelector('.pghead,.pagehead,header,h1');const nums=areaNumbers(name);if(pg0){const anchor=pg0.querySelector('.attabs')||(h0?(h0.closest('.page>*')||h0):null);if(anchor&&anchor.parentElement===pg0)anchor.after(nums);else pg0.prepend(nums);}}catch(e){console.warn(e);}
   /* v282 · Inbox ideas given this life area wait at the bottom of its page */
   const ideas=get.all('idea').filter(i=>i.area===name&&!(i.snooze&&i.snooze>todayK())),pg=root.querySelector('.page');
   if(ideas.length&&pg)pg.append(SectionLabel(`Ideas · ${ideas.length}`),el('div',{class:'list'},ideas.map(i=>Row({onclick:()=>captureSheet(i)},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},typeof ideaTitle==='function'?ideaTitle(i):i.title),el('small',{},`In Inbox · ${shortAgo(i.createdAt)}`)),RowEnd('chevron')))));

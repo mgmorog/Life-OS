@@ -7,14 +7,11 @@ const lnWeek=()=>{const tk=todayK(),a=addK(tk,-((fromK(tk).getDay()+6)%7));retur
 function viewLearning(root){const page=viewAreaPage(root,LN,{menu:lnAddMenu(),actions:[IconButton('Ask Learning',{cls:'green crspark',html:ic('sparkc',21),onclick:()=>typeof lnAiAsk==='function'?lnAiAsk():null})],line:()=>'',special:pg=>lnSections(pg),tools:()=>{}});
   if(page)page.classList.add('crpage','lnpage');try{lnCalSync();}catch(e){}}
 function lnAddMenu(){return[{label:'Book',icon:'books',onclick:()=>lnBookSheet()},{label:'Highlight',icon:'quote',onclick:()=>lnNoteSheet()},{label:'Card',icon:'rep',onclick:()=>lnCardSheet()},{label:'Course',icon:'play',onclick:()=>lnCourseSheet()},{label:'Subject',icon:'target',onclick:()=>lnSubjSheet()},...(lnSchoolOn()?[{label:'Assignment or exam',icon:'cap',onclick:()=>lnItemSheet()}]:[]),{label:'Edit this page',icon:'list',onclick:()=>lnReorderSheet()}];}
-function lnSections(page){const wide=matchMedia('(min-width:900px)').matches,O=secShown(LN),mk={hero:lnHero,focus:lnFocusCard,shelf:lnShelf,week:lnWeekCard,outputs:lnOutputs,modules:lnModules,level:lnLevel};
+function lnSections(page){const wide=matchMedia('(min-width:900px)').matches,O=secShown(LN),mk={hero:lnHero,focus:lnFocusCard,shelf:lnShelf,week:lnWeekCard,outputs:lnOutputs,level:lnLevel};
   const node=k2=>{try{const n=mk[k2]();if(n&&n.classList)n.classList.add('crsec','lnsec-'+k2);return n;}catch(e){console.warn(e);return null;}};
-  const linked=host=>{lnLinkedOK=true;try{dashLinked(host,LN);}catch(e){console.warn(e);}lnLinkedOK=false;};
   if(!lnHasAny()){page.append(lnStart());return;}
-  if(!wide){O.forEach(k2=>{if(k2==='goals'){linked(page);return;}page.append(node(k2));});return;}
-  const A=el('div',{class:'crcolA'}),B=el('div',{class:'crcolB'});O.forEach(k2=>{if(k2==='goals'){linked(B);return;}(['hero','shelf','week'].includes(k2)?A:B).append(node(k2));});page.append(el('div',{class:'crcols'},A,B));}
-let lnLinkedOK=false;
-{const d0=dashLinked;dashLinked=function(page,name){if(name===LN&&!lnLinkedOK)return;return d0.apply(this,arguments);};}
+  if(!wide){O.forEach(k2=>page.append(node(k2)));return;}
+  const A=el('div',{class:'crcolA'}),B=el('div',{class:'crcolB'});O.forEach(k2=>{(['hero','shelf','week'].includes(k2)?A:B).append(node(k2));});page.append(el('div',{class:'crcols'},A,B));}
 let lnWideWas=null;addEventListener('resize',()=>{const w=matchMedia('(min-width:900px)').matches;if(lnWideWas===null){lnWideWas=w;return;}if(w!==lnWideWas){lnWideWas=w;if(App.state.view==='area'&&(App.state.params||{}).name===LN)App.refresh();}});
 const lnHasAny=()=>get.all('entry').some(x=>x.hub===LN&&!isCfg(x));
 /* three steps to start: something you're reading, a subject, and whether you take classes */
@@ -55,12 +52,6 @@ function lnWeekCard(){const [a,b]=lnWeek(),la=addK(a,-7),lb=addK(b,-7),m=lnMinut
     el('div',{class:'crstats'},[[m?fmtDurS(m):'0m','learning'],[lnPagesIn(a,b),'pages'],[lnCardsIn(a,b),'cards']].map(([v,l])=>el('div',{class:'crstat'},el('b',{class:'tnum'},String(v)),el('span',{},l)))),
     el('div',{class:'lnbars',role:'img','aria-label':`Minutes each day: ${per.join(', ')}`},days.map((d,i)=>el('div',{class:'lnbar'+(d===todayK()?' on':'')},el('i',{style:`height:${Math.max(2,per[i]/mx*100)}%`}),el('span',{},DOW[fromK(d).getDay()][0])))));}
 function lnOutputs(){const t=(icon,l,fn)=>el('button',{class:'crtile',type:'button',onclick:fn},el('span',{html:ic(icon,IC.md)}),el('b',{},l));return el('div',{class:'tiles crouts',role:'group','aria-label':'Outputs'},t('books','Year in books',()=>lnYearBooksSheet()),t('chart','Year in learning',()=>lnYearSheet()),t('doc','Learning log',()=>lnLogExportSheet()));}
-const LN_CTA={reading:'Add a book',paths:'Add a subject',review:'Add a card',courses:'Add a course',school:'Add a class'};
-function lnModules(){const off=hubHidden(LN),ts=toolsOf(LN).filter(t=>!t.hide&&!off.includes(t.id)),go=t=>App.go('tool',{hub:LN,tool:t.id});
-  const rowsL=ts.map(t=>{const l=entries(LN,t.id).filter(x=>!isCfg(x));let s='';try{s=t.statusX?t.statusX():t.sum(l);}catch(e){}return{t,s:String(s||''),empty:!l.length};}).filter(o=>!(o.t.id==='school'&&o.empty&&lnS().noSchool));
-  const NEED=/due|Return|Access ends|Exam/;const mrow=o=>el('button',{class:'dfact modrow crmod',type:'button',onclick:()=>go(o.t)},el('span',{class:'mri',html:ic(o.t.icon||'grid',IC.md)}),el('span',{class:'grow'},el('b',{},o.t.name)),o.empty?el('span',{class:'crcta'},(LN_CTA[o.t.id]||'Start')+' →'):NEED.test(o.s)&&!/^Done/.test(o.s)?pill(o.s,'warn'):el('span',{class:'dfv'},o.s));
-  const box=el('section',{class:'crmods','aria-label':'Modules'},lblRow('Modules',lnk('Edit',()=>App.go('modules',{area:LN,from:'area'}))),el('div',{class:'list modlist'},rowsL.map(mrow)));
-  if(!ts.some(t=>t.id==='school')&&!lnS().noSchool)box.append(Button('Taking classes? Turn on School',{variant:'link',size:'sm',onclick:()=>lnSchoolAsk()}));return box;}
 let lnLvlOK=false;function lnLevel(){lnLvlOK=true;let n=null;try{n=rwAreaCard(LN);}catch(e){}lnLvlOK=false;return n;}
 function lnReorderSheet(){areaSecSheet(LN);}
 

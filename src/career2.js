@@ -11,14 +11,11 @@ function viewCareer(root){const hide=get.settings().hideAmounts;
 const CR_TIPS=[['Fridays, log one win.','Even small ones add up by review time.',()=>crFridaySheet()],['Add a recommendation letter.','Documents keeps it next to the person who wrote it.',()=>crDocAddFlow({kind:'letter'})],['Set your review date.','The hero counts down to it, and the checklist shows up two weeks before.',()=>crReviewDateSheet()]];
 function crTipCard(){const s=crS(),first=get.all('entry').filter(x=>x.hub===CR&&!isCfg(x)).map(x=>x.createdAt||Date.now()).sort((a,b)=>a-b)[0];if(!first||Date.now()-first>7*864e5)return null;const i=s.tipN||0;if(i>=CR_TIPS.length||s.tipDay===todayK())return null;const [t,sub,go]=CR_TIPS[i];
   return el('section',{class:'card crtip','aria-label':'Tip'},el('span',{class:'lbl'},`Tip ${i+1} of ${CR_TIPS.length}`),el('b',{},t),el('small',{class:'muted'},sub),el('div',{class:'btnrow2'},Button('Show me',{variant:'secondary',size:'sm',onclick:()=>{crSet({tipN:i+1,tipDay:todayK()});go();}}),Button('Got it',{variant:'link',size:'sm',onclick:()=>{crSet({tipN:i+1,tipDay:todayK()});App.refresh();}})));}
-function crSections(page){try{const tc=crTipCard();if(tc)page.append(tc);}catch(e){}const wide=matchMedia('(min-width:900px)').matches,O=secShown(CR),mk={hero:crHero,next:crNextRole,outputs:crOutputs,timeline:crTimeline,modules:crModules,level:crLevel};
+function crSections(page){try{const tc=crTipCard();if(tc)page.append(tc);}catch(e){}const wide=matchMedia('(min-width:900px)').matches,O=secShown(CR),mk={hero:crHero,next:crNextRole,outputs:crOutputs,timeline:crTimeline,level:crLevel};
   const node=k2=>{try{const n=mk[k2]();if(n)n.classList&&n.classList.add('crsec','crsec-'+k2);return n;}catch(e){console.warn(e);return null;}};
   /* goals and habits linked to Career sit just above the modules, like every area page */
-  const linked=host=>{crLinkedOK=true;try{dashLinked(host,CR);}catch(e){console.warn(e);}crLinkedOK=false;};
-  if(!wide){O.forEach(k2=>{if(k2==='goals'){linked(page);return;}page.append(node(k2));});return;}
-  const A=el('div',{class:'crcolA'}),B=el('div',{class:'crcolB'});O.forEach(k2=>{if(k2==='goals'){linked(B);return;}(k2==='timeline'?A:B).append(node(k2));});A.append(crDocsMini());page.append(el('div',{class:'crcols'},A,B));}
-let crLinkedOK=false;
-{const d0=dashLinked;dashLinked=function(page,name){if(name===CR&&!crLinkedOK)return;return d0.apply(this,arguments);};}
+  if(!wide){O.forEach(k2=>page.append(node(k2)));return;}
+  const A=el('div',{class:'crcolA'}),B=el('div',{class:'crcolB'});O.forEach(k2=>{(k2==='timeline'?A:B).append(node(k2));});A.append(crDocsMini());page.append(el('div',{class:'crcols'},A,B));}
 let crWideWas=null;addEventListener('resize',()=>{const w=matchMedia('(min-width:900px)').matches;if(crWideWas===null){crWideWas=w;return;}if(w!==crWideWas){crWideWas=w;if(App.state.view==='area'&&(App.state.params||{}).name===CR)App.refresh();}});
 function crReorderSheet(){areaSecSheet(CR);}
 /* the hero changes with your season: steady, review soon, searching */
@@ -66,16 +63,6 @@ function crTimeline(){const R=crRoles(),S=App.state;S.crOpenRole=S.crOpenRole||{
   card.append(line);
   if(early.length)card.append(el('button',{class:'crearly',type:'button','aria-expanded':String(showAll),onclick:()=>{S.crEarlier=!showAll;App.refresh();}},el('span',{class:'grow'},showAll?'Fold earlier roles':`Earlier · ${early.length} role${early.length===1?'':'s'} since ${Math.min(...early.map(x=>x.r.f.start?fromK(x.r.f.start).getFullYear():9999))}`),el('span',{html:ic(showAll?'chevu':'chevd',IC.xs)})));
   return card;}
-/* one row per module: icon, name, one status. Empty ones offer their first step; quiet optional ones fold under Show more */
-const CR_CTA={wins:'Log your first win',roles:'Add your current role',skills:'Add a skill',jobs:'Turn on when you look',network:'Add a person',cdocs:'Add a document',oneonones:'Set up a 1:1',perfprep:'Add a note'};
-function crModStatus(t){const l=entries(CR,t.id);let s='';try{s=t.statusX?t.statusX():t.sum(l);}catch(e){}return{n:l.length,s:String(s||'')};}
-function crModules(){const off=hubHidden(CR),ts=toolsOf(CR).filter(t=>!t.hide&&!off.includes(t.id)),S=App.state,go=t=>App.go('tool',{hub:CR,tool:t.id});
-  const rowsL=ts.map(t=>{const st=crModStatus(t),empty=!st.n&&!(t.id==='jobs'&&crSearchOn());return{t,st,empty};}),shown=rowsL.filter(o=>!o.empty||!o.t.optIn),quiet=rowsL.filter(o=>o.empty&&o.t.optIn);
-  const NEED=/to catch up|Renew in|lapsed|behind|interviewing/i;
-  const mrow=o=>el('button',{class:'dfact modrow crmod',type:'button',onclick:()=>go(o.t)},el('span',{class:'mri',html:ic(o.t.icon||'grid',IC.md)}),el('span',{class:'grow'},el('b',{},o.t.name)),o.empty?el('span',{class:'crcta'},(CR_CTA[o.t.id]||'Start')+' →'):NEED.test(o.st.s)?pill(o.st.s,'warn'):el('span',{class:'dfv'},o.st.s||''));
-  const box=el('section',{class:'crmods','aria-label':'Modules'},lblRow('Modules',lnk('Edit',()=>App.go('modules',{area:CR,from:'area'}))),el('div',{class:'list modlist'},shown.map(mrow)));
-  if(quiet.length)box.append(S.crMoreMods?el('div',{class:'list modlist'},quiet.map(mrow)):null,Button(S.crMoreMods?'Show less':`Show ${quiet.length} more`,{variant:'link',size:'sm',onclick:()=>{S.crMoreMods=!S.crMoreMods;App.refresh();}}));
-  return box;}
 function crLevel(){crLvlOK=true;let n=null;try{n=rwAreaCard(CR);}catch(e){}crLvlOK=false;return n;}
 function crDocsMini(){const L=crDocs().slice(0,4);return el('section',{class:'crdocsmini','aria-label':'Documents'},lblRow('Documents',lnk('All',()=>App.go('tool',{hub:CR,tool:'cdocs'}))),L.length?el('div',{class:'list'},L.map(x=>crDocRow(x,true))):el('div',{class:'list'},el('button',{class:'qempty',type:'button',onclick:()=>crDocAddFlow()},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Add a document')));}
 

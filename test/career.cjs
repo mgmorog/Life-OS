@@ -29,10 +29,10 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await ev(()=>{const L=window.__lifeos;L.t.setSettings({areaSetup:Object.assign({},L.get.settings().areaSetup||{},{Career:'done'})});});
   await go('area',{name:'Career'});
   {const t=await view();ok('Career shows the 3-step setup only',/Finish setting up Career/.test(t)&&/Add your current role/.test(t)&&/Link a career goal/.test(t)&&/of 3 done/.test(t),t.slice(0,400));
-   ok('Career has a hero, outputs, Your story and modules',/Review summary/.test(t)&&/Résumé bullets/.test(t)&&/Interview stories/.test(t)&&/Your story/.test(t)&&/Modules/.test(t),t);
+   ok('Career has a hero, outputs, Your story and modules',/Review summary/.test(t)&&/Résumé bullets/.test(t)&&/Interview stories/.test(t)&&/Your story/.test(t)&&/Goals\s+Habits\s+Tasks/.test(t),t);
    ok('no “This week” rings on Career',await ev(()=>!document.querySelector('#view .anums')));
    ok('header has the Claude button and the Hide amounts eye',await ev(()=>!!document.querySelector('#view [aria-label="Ask Claude about Career"]')&&!!document.querySelector('#view [aria-label="Hide amounts"],#view [aria-label="Show amounts"]')));
-   ok('an empty module offers its first step',/Add a document →/.test(t),t.slice(-500));}
+   }
 
   /* roles and the timeline */
   await ev(()=>{const C=window.__lifeos.create;const a=C('entry',{hub:'Career',tool:'roles',f:{what:'Manager',co:'Roswell Park',start:'2026-07-01',end:''}});const b2=C('entry',{hub:'Career',tool:'roles',f:{what:'Analyst',co:'Roswell Park',start:'2024-10-01',end:'2026-07-01'}});C('entry',{hub:'Career',tool:'roles',f:{what:'Interim Supervisor',co:'Roswell Park',start:'2024-09-01',end:'2025-09-01',par:b2.id}});C('entry',{hub:'Career',tool:'roles',f:{what:'Clerk',co:'HRI',start:'2020-01-01',end:'2022-08-01'}});C('entry',{hub:'Career',tool:'roles',f:{what:'Intern',co:'HRI',start:'2017-07-01',end:'2020-01-01'}});
@@ -145,5 +145,5 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   await closeAll();
   /* example data fills Career without errors */
   await ev(()=>{const L=window.__lifeos;L.loadDemo&&L.loadDemo();});await p.waitForTimeout(900);await go('area',{name:'Career'});
-  ok('example data shows a full Career page',/Your story/.test(await view())&&/Modules/.test(await view()));
+  ok('example data shows a full Career page',/Your story/.test(await view())&&/Goals\s+Habits\s+Tasks/.test(await view()));
   ok('no page errors',!errs.length,errs);await b.close();process.exit(fails?1:0);})();

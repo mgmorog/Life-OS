@@ -13,7 +13,7 @@ const {chromium}=require('playwright');const path=require('path');
   ok(width+': letters on finished days are readable',await ev(()=>{const x=getComputedStyle(document.querySelector('.vtdot.on'));return x.color==='rgb(255, 255, 255)';}));
   /* an older setup may still list the removed module */
   await ev(()=>{const L=window.__lifeos,s=L.get.settings();L.t.setSettings({hubShown:Object.assign({},s.hubShown||{},{Health:['records','symptoms','cycle']})});});await go('today');await go('area',{name:'Health'});
-  const mt=await ev(()=>document.querySelector('#view').innerText);ok(width+': cycle tracking is gone and Health still opens',!/Cycle tracking/.test(mt)&&/Show \d+ more/.test(mt),mt.slice(-400));
+  const mt=await ev(()=>document.querySelector('#view').innerText);ok(width+': cycle tracking is gone and Health still opens',!/Cycle tracking/.test(mt)&&/Workouts/.test(mt),mt.slice(-400));
   /* iPhones don't focus a button on tap: menus must still open beside it */
   await ev(()=>{scrollTo(0,0);document.addEventListener('mousedown',e=>e.preventDefault(),true);document.activeElement&&document.activeElement.blur();});await p.waitForTimeout(200);
   const sb=await ev(()=>{const b=[...document.querySelectorAll('#view button')].find(x=>/claude|ask/i.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().top<200);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,bottom:r.bottom};});

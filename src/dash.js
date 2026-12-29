@@ -29,11 +29,16 @@ function dGest(node,r,kind){const tk=todayK();
   return swipeAct(node,{right:done?{label:kind==='habit'?'Log':'Done',color:'var(--accent)',run:done}:null,left:{label:'Open',color:'var(--ink-2)',run:()=>{open();setTimeout(()=>{node.style.transition='transform var(--dur-base) var(--ease)';node.style.transform='';},250);}}});}
 /* what every dashboard ends with: linked items, tools, notes */
 /* v300 · goals as ring rows (same as their own pages), habits under them, open tasks as one line */
+/* this week as small circles, filled as you go */
+const habDots=(n,t)=>el('span',{class:'gdots','aria-hidden':'true'},Array.from({length:t},(_,i)=>el('i',{class:i<n?'on':null})));
 /* v412 · tasks that belong to an active goal live on that goal's page, so the area list holds only loose ones */
 function dashLinked(page,name){const c=areaRecords(name),d=todayK(),inGoal=t=>{const g=t.part&&get.id(t.part);return !!g&&g.kind==='goal'&&!g.finished&&!g.archived;};c.tasks=c.tasks.filter(t=>!inGoal(t));const byD=(x,y)=>(x.deadline||'9999').localeCompare(y.deadline||'9999');
-  const gp=[...c.goals.filter(r=>!r.finished).sort(byD).map(goalRowV)];
-  const hb=[...get.all('routine').filter(r=>r.area===name).map(r=>dGest(dFact({onclick:()=>App.go('routine',{id:r.id})},r.title,`Routine · ${rtLine(r,d)}`),r,'routine')),...c.habits.filter(r=>!rtCovers(r)).map(r=>dGest(dFact({onclick:()=>App.go('habit',{id:r.id})},r.title,`Habit · ${weekOf(habitWeek(r,d),r.target||1)}`),r,'habit'))];
-  if(gp.length||hb.length)page.append(el('div',{class:'lbl dhead'},gp.length&&hb.length?'Goals and habits':gp.length?'Goals':get.all('routine').some(r=>r.area===name)?'Habits and routines':'Habits'),el('div',{class:'list hcard gcard'},...gp,...hb));
+  /* v413 · habits that move a goal sit under it, joined by a thin line; everything else is its own list */
+  const G=c.goals.filter(r=>!r.finished&&!r.archived).sort(byD),of=g=>get.all('habit').filter(h=>h.part===g.id||g.habitId===h.id),taken=new Set(),rt=get.all('routine').filter(r=>r.area===name);
+  const hRow=(r,nest)=>{const n=habitWeek(r,d),t=r.target||1,row=dFact({onclick:()=>App.go('habit',{id:r.id})},r.title,`${nest||!rt.length?'':'Habit · '}${weekOf(n,t)}`,!r.everyN&&t<=7?habDots(n,t):null);if(nest){row.classList.add('gnest');row.prepend(el('span',{class:'gnl','aria-hidden':'true'}));}return dGest(row,r,'habit');};
+  if(G.length)page.append(el('div',{class:'lbl dhead'},G.length>1?'Goals':'Goal'),el('div',{class:'list hcard gcard'},G.map(g=>{const hs=of(g);hs.forEach(h=>taken.add(h.id));return el('div',{class:'ggrp'+(hs.length?' has':'')},goalRowV(g,{short:true}),hs.map(h=>hRow(h,true)));})));
+  const lo=c.habits.filter(r=>!taken.has(r.id)&&!rtCovers(r));
+  if(rt.length||lo.length)page.append(el('div',{class:'lbl dhead'},rt.length?(lo.length?(taken.size?'Other habits and routines':'Habits and routines'):'Routines'):taken.size?'Other habits':'Habits'),el('div',{class:'list hcard gcard ghab'},rt.map(r=>dGest(dFact({onclick:()=>App.go('routine',{id:r.id})},r.title,`Routine · ${rtLine(r,d)}`),r,'routine')),lo.map(r=>hRow(r))));
   if(c.tasks.length){const S=App.state,op=S._aTasks===name,n=c.tasks.length;page.append(el('button',{class:'dtline'+(op?' open':''),'aria-expanded':String(op),onclick:()=>{S._aTasks=op?null:name;App.refresh();}},el('span',{},`${n} ${name} task${n>1?'s':''} open`),el('span',{class:'chev',html:ic(op?'chevd':'chevr',IC.sm)})));
     if(op)page.append(el('div',{class:'list'},c.tasks.slice().sort((x,y)=>(x.deadline||x.date||'9').localeCompare(y.deadline||y.date||'9')).map(r=>dGest(dFact({onclick:()=>openRec(r)},r.title,r.deadline?`Due ${relDay(r.deadline)}`:r.date?relDay(r.date):'No date',null,(r.deadline&&r.deadline<d)||(r.date&&r.date<d)?'late':null),r,'task'))));}
   dashResources(page,name);}

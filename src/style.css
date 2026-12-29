@@ -5707,3 +5707,15 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .list>.swr+.swr:has(>.dfact)::before,.list>:not(.swr)+.swr:has(>.dfact)::before{left:0!important;border-top-color:var(--divider)}
 /* v412 · one divider between modules, not two */
 .modlist>.dfact{border-top:0}
+
+/* v413 · habits nested under their goal */
+.ggrp{position:relative}
+.ggrp .swr{margin-left:0;padding-left:0}
+.ggrp.has .row.grow2{position:relative;padding-bottom:var(--s1)}
+.ggrp.has .row.grow2::after{content:"";position:absolute;left:calc(var(--pad) - var(--s1) + var(--size-44) / 2 - 1px);top:calc(50% + 22px);bottom:0;width:2px;background:var(--accent-pale)}
+.gnest{padding-left:calc(var(--pad) - var(--s1) + var(--size-44) + var(--s3))!important}
+.gnl{position:absolute;left:calc(var(--pad) - var(--s1) + var(--size-44) / 2 - 1px);top:0;width:16px;height:50%;box-sizing:border-box;border-left:2px solid var(--accent-pale);border-bottom:2px solid var(--accent-pale);border-bottom-left-radius:12px}
+.ggrp .swr:not(:last-child) .gnest::after{content:"";position:absolute;left:calc(var(--pad) - var(--s1) + var(--size-44) / 2 - 1px);top:0;bottom:0;width:2px;background:var(--accent-pale)}
+.gdots{display:flex;gap:6px;flex:none}
+.gdots i{display:block;width:14px;height:14px;flex:none;border-radius:50%;box-sizing:border-box;border:2px solid var(--accent-mid)}
+.gdots i.on{background:var(--accent);border-color:var(--accent)}

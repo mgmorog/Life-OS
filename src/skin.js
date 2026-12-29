@@ -74,7 +74,7 @@ function skRoutineTab(page){const f=skF(),dk=todayK();
       box.append(el('div',{class:'li tick-host'+(on?' done':'')},tk(on,v=>skTick(k,s.id,v),`${skShort(p)} done`),skImg(p),el('span',{class:'grow'},el('b',{class:'rt'},skShort(p)),s.d?el('small',{},s.d):null),p.rx?pill('Rx','warn'):s.shave?pill('Shave days','soft'):null));});
     if(k==='am'&&f.rt.am.some(s=>s.shave))box.append(Row({as:'label',style:''},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Shaving today?'),el('small',{},'Shows the glycolic toner this morning')),skSwitch(skShaving(dk),v=>{f.shave[dk]=v;put(skC(),{silent:true});skSyncHabit('am');App.refresh();})));
     if(!L.length)box.append(Row({as:'div',title:'No steps yet',sub:'Tap Edit to add products to this routine'}));
-    page.append(box,Caption(n?`${d} of ${n} done today${skHabit(k)?' · shows on Today as a habit':''}`:'',{as:'p',style:'padding:var(--s1) var(--s2) 0'}));}
+    page.append(box,Caption(n?`${d} of ${n} done today${skHabit(k)?(r=>r?` · part of ${r.title}`:' · shows on Today as a habit')(rtCovers(skHabit(k))):''}`:'',{as:'p',style:'padding:var(--s1) var(--s2) 0'}));}
   const M=f.mask;page.append(lblRow('Weekly',lnk(M.dow==null?'Set a night':DOW[(M.dow+1)%7],()=>skMaskDay(),'cal')));
   const mb=el('div',{class:'list'});(M.pids||[]).map(id=>skP(id)).filter(Boolean).forEach(p=>mb.append(Row({as:'div',lead:skImg(p),title:skShort(p),sub:p.u||'',trail:M.dow!=null?pill(DOW[(M.dow+1)%7].slice(0,3),'soft'):null})));
   const extras=skLive().filter(id=>f.prods[id].step==='extras'&&f.prods[id].s==='use'&&!(M.pids||[]).includes(id));extras.forEach(id=>{const p=skP(id);mb.append(Row({as:'div',lead:skImg(p),title:skShort(p),sub:p.u||'As needed'}));});

@@ -231,6 +231,10 @@ try {
    ok('undo the last change', un.ok && /shared walk|Shared walk/i.test(un.undid));
    await A.page.evaluate(() => window.__lifeos.t.setSettings({ claudeAccess: { areas: { Home: 'read' } } }));
    await wait(() => S.T.records.find(x => x.id === 'settings' && x.data.claudeAccess), 9000);
+   { await call('add_habit', { title: 'Wind down test', days: [0, 1, 2, 3, 4, 5, 6], area: 'Learning' });
+     const mk = await call('save_routine', { title: 'Test night', days: [0, 1, 2, 3, 4, 5, 6], area: 'Learning', checks_off: 'Wind down test', steps: [{ title: 'Set up tomorrow', minutes: 4, substeps: ['Clothes', 'Bag'] }, { title: 'Skincare', minutes: 8, checklist: 'skin:pm' }] });
+     const g = await call('get_routine', { name: 'Test night' }), ed = await call('save_routine', { id: 'Test night', time: '10:40 PM' }), g2 = await call('get_routine', { name: 'Test night' }), lg = await call('log_routine', { name: 'Test night' });
+     ok('Claude can make, change and log a routine with sub-steps', mk.ok && ed.ok && g.steps[0].substeps.join() === 'Clothes,Bag' && g.steps[1].checklist === 'skin:pm' && g2.steps.length === 2 && lg.habits_logged.includes('Wind down test'), JSON.stringify([mk, g, ed, lg])); }
    const den = await mcp('tools/call', { name: 'add_task', arguments: { title: 'Paint the fence', area: 'Home' } });
    ok('read-only areas are respected', den.result && den.result.isError && /Settings › Claude/.test(den.result.content[0].text));
    await A.page.evaluate(() => window.__lifeos.t.setSettings({ claudeAccess: { areas: { Home: 'none' } } }));

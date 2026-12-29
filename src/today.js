@@ -368,7 +368,7 @@ function metaOf(e,late,dk){
   if(e.kind==='step')m.push(e.from);
   /* v343 · status, tags and fields on rows */if((e.kind==='task'||e.kind==='habit')&&e.rec)m.push(...cfMeta(e.rec));
   if(e.kind==='habit')m.push(habitMeta(e.rec,App.state.sel));
-  if(e.kind==='routine')m.push(`Routine · ${fmtDurS(e.dur)}`);
+  if(e.kind==='routine'){const c=rtCount(e.rec,todayK());m.push(c.d&&c.d<c.n&&!e.done?`Routine · ${c.d} of ${c.n} steps`:`Routine · ${fmtDurS(e.dur)}`);}
   if(m.length)bits.push(el('span',{class:'meta'+(overdue?' late':'')},m.join(' · ')));
   const lk=(e.kind==='task'||e.kind==='habit')&&linkLabel(e.rec);if(lk&&!e.done)bits.push(el('span',{class:'ogtag'},lk));
   if(e.rec&&e.rec.area&&e.kind==='task'){const last=[...bits].reverse().find(b=>b.classList&&b.classList.contains('meta'));if(last)last.append(' · ',areaTag(e.rec.area));else bits.push(el('span',{class:'meta'},areaTag(e.rec.area)));}

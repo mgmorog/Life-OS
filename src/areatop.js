@@ -7,10 +7,23 @@ const atOff=(name,id)=>!!AREA_SECS[name]&&secHidden(name).includes(id);
 const atShort=n=>AT_SHORT[n]||(n.length>13?n.split(/ and | & |, /)[0]:n);
 /* a module counts as used once it holds anything, its own settings record included */
 const atUsed=(name,t)=>t.id==='meds'?medAll().length>0:t.id==='skin'?skLive().length>0:!!t.always||entries(name,t.id).length>0||!!get.id(`cfg-${name}-${t.id}`);
-function atModules(name){if(atOff(name,'modules'))return null;const S=App.state,ts=toolsOf(name).filter(t=>!t.hide&&toolOn(name,t.id)&&!(name==='Health'&&t.id==='checkin'))/* check-ins live on Today */,L=[...ts.filter(t=>atUsed(name,t)),...ts.filter(t=>!atUsed(name,t))];
+const atTools=name=>toolsOf(name).filter(t=>!t.hide&&!(name==='Health'&&t.id==='checkin'));/* check-ins live on Today */
+/* your own order once you've set one; anything newer follows, used modules first */
+function atOrder(name,ts){const o=(get.settings().modOrder||{})[name]||[],at=t=>{const i=o.indexOf(t.id);return i<0?1e3+(atUsed(name,t)?0:1):i;};return ts.map((t,i)=>[t,at(t),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);}
+function atModules(name){if(atOff(name,'modules'))return null;const S=App.state,all=atTools(name),L=atOrder(name,all.filter(t=>toolOn(name,t.id)));if(!all.length)return null;
   const cell=(icon,label,full,on)=>el('button',{class:'atm',type:'button','aria-label':full,onclick:on},el('span',{class:'atc',html:ic(icon,IC.lg)}),el('span',{class:'atl'},label));
-  const row=el('div',{class:'atmods',role:'group','aria-label':`${name} modules`},L.map(t=>cell(t.icon||'grid',atShort(t.name),t.name,()=>App.go('tool',{hub:name,tool:t.id}))),cell(L.length?'grid':'plus',L.length?'All':'Add',L.length?`All ${name} modules`:`Add a module to ${name}`,()=>App.go('modules',{area:name,from:'area'})));
-  /* swiping along the row survives a refresh */S._atX=S._atX||{};row.addEventListener('scroll',()=>{S._atX[name]=row.scrollLeft;},{passive:true});const x=S._atX[name];if(x)requestAnimationFrame(()=>{row.scrollLeft=x;});return row;}
+  const row=el('div',{class:'atmods',role:'group','aria-label':`${name} modules`},L.length?L.map(t=>cell(t.icon||'grid',atShort(t.name),t.name,()=>App.go('tool',{hub:name,tool:t.id}))):cell('plus','Add',`Add a module to ${name}`,()=>atModSheet(name)));
+  /* swiping along the row survives a refresh */S._atX=S._atX||{};row.addEventListener('scroll',()=>{S._atX[name]=row.scrollLeft;},{passive:true});const x=S._atX[name];if(x)requestAnimationFrame(()=>{row.scrollLeft=x;});
+  return el('section',{class:'atmodw'},lblRow('Modules',lnk('Edit',()=>atModSheet(name))),row);}
+/* v422 · which modules show, and in what order */
+function atModSheet(name){const all=atTools(name),byId=new Map(all.map(t=>[t.id,t])),on=new Set(all.filter(t=>toolOn(name,t.id)).map(t=>t.id));let O=[...atOrder(name,all.filter(t=>on.has(t.id))),...all.filter(t=>!on.has(t.id))].map(t=>t.id),inst;
+  const save=()=>{const s=get.settings(),hid=(s.hubHidden||{})[name]||[],sh=(s.hubShown||{})[name]||[],rest=L=>L.filter(x=>!byId.has(x));
+    setSettings({modOrder:Object.assign({},s.modOrder,{[name]:O.slice()}),hubHidden:Object.assign({},s.hubHidden,{[name]:[...rest(hid),...O.filter(i=>!on.has(i))]}),hubShown:Object.assign({},s.hubShown,{[name]:[...rest(sh),...O.filter(i=>on.has(i)&&byId.get(i).optIn)]})});App.state._atX&&delete App.state._atX[name];App.refresh();};
+  inst=openSheet({title:'Modules',left:{label:'Cancel'},right:{label:'Save',closes:true,onclick:save},build:b=>{const box=el('div',{class:'list crreord'});
+    const draw=()=>box.replaceChildren(...O.map((id,i)=>{const t=byId.get(id),r=el('div',{class:'row crro'+(on.has(id)?'':' off'),'data-i':i},el('span',{class:'atmi',html:ic(t.icon||'grid',IC.md)}),el('span',{class:'grow'},el('b',{},t.name)),swMake(on.has(id),`Show ${t.name}`,v=>{v?on.add(id):on.delete(id);r.classList.toggle('off',!v);}),el('span',{class:'h','aria-label':`Move ${t.name}. Drag, or use the up and down arrow keys.`,role:'button',tabindex:0,html:ic('handle',IC.md)})),h=r.querySelector('.h');
+      reorderable(h,r,box,()=>{const c=O.slice();O=[...box.children].map(n=>c[+n.dataset.i]);draw();});
+      h.addEventListener('keydown',e=>{const j=i+(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0);if(j===i||j<0||j>=O.length)return;e.preventDefault();[O[i],O[j]]=[O[j],O[i]];draw();box.children[j].querySelector('.h').focus();});return r;}));
+    draw();b.append(Caption('Turn a module off to hide it. Nothing in it is deleted.',{as:'p',style:'padding:0 var(--s1) var(--s3)'}),box,Button('Build your own module',{variant:'link',size:'sm',style:'margin-top:var(--s3)',onclick:()=>{inst.close();setTimeout(()=>modSheet(null),260);}}));}});}
 
 /* what the three tabs hold */
 function atData(name){const c=areaRecords(name),tk=todayK(),byD=(a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999'),rep=t=>!!(t.repeat&&t.repeat.type!=='never');

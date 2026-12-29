@@ -5787,3 +5787,4 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .vtmid{display:grid;gap:var(--s3)}.vtmid>*{min-width:0}
 .vtrxr+.vtrxr{border-top:var(--hairline) solid var(--hair-soft)}.vtrxr>*{border:0}.vtrxr>.li::before{display:none}
 .vtrx .vtwhy{display:block;border:var(--hairline) solid var(--border)!important;width:calc(100% - 2*var(--pad));margin:0 var(--pad) var(--s3);min-height:var(--ctl);padding:0 var(--s3);border:var(--hairline) solid var(--border);border-radius:var(--r-row);background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-input)}
+.atmodw{display:grid;min-width:0}.atmi{display:grid;color:var(--action-text)}.crro.off .atmi{color:var(--ink-3)}

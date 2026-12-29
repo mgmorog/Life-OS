@@ -5705,3 +5705,5 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .rtsrc small{color:var(--ink-3);font-size:var(--fs-small)}
 .swr>.dfact{border-top:0}
 .list>.swr+.swr:has(>.dfact)::before,.list>:not(.swr)+.swr:has(>.dfact)::before{left:0!important;border-top-color:var(--divider)}
+/* v412 · one divider between modules, not two */
+.modlist>.dfact{border-top:0}

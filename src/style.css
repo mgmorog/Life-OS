@@ -5865,3 +5865,6 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .atday i.lmd.attdy{border-color:var(--action)}
 .lmleg{justify-content:flex-start;gap:var(--s4)}.lmleg i.lmd:not(.yes):not(.no){box-shadow:inset 0 0 0 1px var(--ink-faint)}
 @media (prefers-reduced-motion:reduce){.lmcard{transition:none}}
+/* v437 · vehicle */
+.hmmiss{padding:var(--s3) var(--s1) 0}.hmmiss p{margin:0}
+.list>.qempty.addrow{border-top:0}

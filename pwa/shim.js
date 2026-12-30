@@ -284,7 +284,7 @@ window.claude = {
 };
 window.lifeosPWA = {
   email: () => (session && session.user && session.user.email) || ls.get('lifeos-email') || '',
-  async signOut() { await push.disable(); await sb.auth.signOut().catch(() => {}); ls.set('lifeos-auth', null); },
+  async signOut() { await push.disable(); try { await caches.delete('lifeos-papers'); } catch (e) {} await sb.auth.signOut().catch(() => {}); ls.set('lifeos-auth', null); },
   push, checkUpdate,
   // pull to refresh: take a newer version if there is one, otherwise fetch what changed on other devices
   async refresh() { if (await checkUpdate(true)) return; await Promise.all([...liveCols].map(f => f().catch(() => {}))); },

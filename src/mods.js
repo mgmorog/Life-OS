@@ -206,7 +206,7 @@ function togglePin(hub,t){const key='m:'+pinKey(hub,t.id),was=todayLayout().some
   if(!was&&!toolOn(hub,t.id))setToolOn(hub,t.id,true);toast(was?`${t.name} removed from Today`:`${t.name} added to Today`);}
 
 /* v308 · Today cards: the built-in sections and any module as a card, ordered, hidden, sized and timed from Settings › Today */
-const TODAY_BUILTIN=[['tasks','Priorities and tasks'],['habits','Habits'],['sched','Schedule'],['also','Also today']];
+const TODAY_BUILTIN=[['tasks','Priorities and tasks'],['habits','Habits'],['sched','Schedule'],['also','Suggestions']];
 const TODAY_WHEN=[['always','Always','Every day, all day'],['until','Until it’s done','Hides once you’ve logged today'],['morning','Mornings','Until noon'],['evening','Evenings','From 6 PM']];
 const EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.2A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3 3.6M6.6 7.7A15 15 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 4-.9"/></svg>';
 /* v311 · Today can change with the time of day. Stored as a plain list until that's turned on, then {v:2,mode,fixed,windows} */
@@ -228,6 +228,9 @@ const tdKeys=()=>{const R=tdRaw();return R.mode==='byTime'?['fixed',...TD_WINS.m
 function tdEach(fn){tdKeys().forEach(k2=>{const L=todayLayout(k2);if(fn(L,k2)!==false)setTodayLayout(L,k2);});}
 /* size, when and remove apply to every time of day; hide applies to the one you're looking at */
 function tdPatch(key,patch){tdEach(L=>{const y=L.find(z=>z.id===key);if(!y)return false;Object.assign(y,patch);});}
+/* v442 · one switch for the Suggestions card: the same show/hide the card list uses, at every time of day */
+const sugShown=()=>tdKeys().some(k2=>{const x=todayLayout(k2).find(y=>y.id==='also');return !!x&&!x.hidden;});
+const setSugShown=on=>tdPatch('also',{hidden:!on});
 function setTdByTime(on){const R=tdRaw();if(!R.fixed)R.fixed=tdClean(null);if(on&&!R.windows){const cp=()=>tdClean(R.fixed).map(x=>Object.assign({},x));R.windows={morning:cp(),day:cp(),evening:cp()};}R.mode=on?'byTime':'fixed';tdSave(R);if(App.state){App.state._tdWin=null;App.state._tdEdit=on?tdWindow():null;}}
 const tcParts=x=>{const[hub,id]=x.id.slice(2).split('|');return[hub,id,toolOf(hub,id)];};
 function todayCardLogged(hub,t){const dk=todayK();try{if(hub==='Health'&&t.id==='checkin'){const c=checkOn(dk);return !!(c&&c.f.eAt);}if(hub==='Learning'&&t.id==='review')return !!((cfg('Learning','review').f.days||{})[dk]);if(hub==='Learning'&&t.id==='reading')return ofType('Learning','reading','').some(x=>(x.f.log||{})[dk]);return entries(hub,t.id).some(e=>e.f&&e.f.date===dk&&e.createdAt&&k(new Date(e.createdAt))===dk);}catch(e){return false;}}

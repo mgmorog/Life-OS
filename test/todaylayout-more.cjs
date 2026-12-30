@@ -383,3 +383,14 @@ global.__todayMore.push(async({ev,ok,today,W})=>{
   ok('v401 tapping it opens the checklist',await ev(()=>{const s=document.querySelector('.sheet.on');return !!s&&/AM skincare/.test(s.textContent);}));
   await ev(()=>document.querySelectorAll('.sheet.on').forEach(s=>{const c=[...s.querySelectorAll('button')].find(b=>/^(Done|Close)$/.test(b.textContent.trim()));c&&c.click();}));await W(400);
 });
+
+/* v442 · one switch hides the Suggestions card and nothing else */
+global.__todayMore.push(async({p,ev,ok,set,today,W})=>{
+  /* a fresh page: earlier cases leave a sheet open */await p.reload();await W(800);await ev(()=>window.__lifeos.loadDemo());await W(1200);
+  await set({todayLayout:null,sugLevel:'bal'});await today();
+  const has=()=>ev(()=>!!document.querySelector('#view .sugcard')),others=()=>ev(()=>[...document.querySelectorAll('#view .page > .card:not(.sugcard)')].length);
+  const n=await others();ok('v442 Suggestions shows by default',await has());
+  const flip=async()=>{await ev(()=>window.__lifeos.App.go('setpage',{id:'today'}));await W(500);await p.getByRole('switch',{name:/Show suggestions/}).click();await W(500);};
+  await flip();await p.screenshot({path:'/tmp/s1.png'});await today();ok('v442 the switch hides it',!(await has()));ok('v442 and leaves every other card',await others()===n,[n,await others()]);
+  await flip();await p.screenshot({path:'/tmp/s2.png'});await today();ok('v442 and brings it back',await has());
+});

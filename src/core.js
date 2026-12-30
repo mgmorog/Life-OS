@@ -224,6 +224,7 @@ minus:'<path d="M5 12h14"/>',
  a_learn:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>',
  a_rec:'<path d="M3 19l6-10 4 6 2-3 6 7z"/><circle cx="17" cy="6.5" r="1.8"/>',
  a_growth:'<path d="M12 20v-8"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/>',
+ a_car:'<path d="M5 11l1.6-4.4A2 2 0 0 1 8.5 5.3h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M4 11h16a1 1 0 0 1 1 1v5H3v-5a1 1 0 0 1 1-1z"/><path d="M5 17v2M19 17v2M7 14h.01M17 14h.01"/>',
  a_admin:'<path d="M4 7.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9.5A1.5 1.5 0 0 0 18.5 8H12l-2-2.5H5.5A1.5 1.5 0 0 0 4 7v.5z"/>',
  a_family:'<path d="M4 11l8-6 8 6"/><path d="M6 9.5V19h12V9.5"/><path d="M12 17s-3-1.8-3-4a1.6 1.6 0 0 1 3-.9 1.6 1.6 0 0 1 3 .9c0 2.2-3 4-3 4z"/>',
  a_pets:'<path d="M12 12.5c-2.6 0-5 2.6-5 4.8 0 1.5 1.2 2.2 2.6 2.2.9 0 1.6-.4 2.4-.4s1.5.4 2.4.4c1.4 0 2.6-.7 2.6-2.2 0-2.2-2.4-4.8-5-4.8z"/><circle cx="5" cy="10.5" r="1.8"/><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="19" cy="10.5" r="1.8"/>',
@@ -270,7 +271,7 @@ const glyph=(id,w=18,s=1.8)=>GL[id]?sv(GL[id].p,w,s):'';
 const COLORS=[['sage','Sage','--accent'],['blue','Blue','--a-career'],['plum','Plum','--a-learning'],['rose','Rose','--a-relationships'],['clay','Clay','--a-home'],['ochre','Ochre','--a-recreation'],['olive','Olive','--a-finances'],['slate','Slate','--a-personal']];
 let COLOR_HEX=null;const colorHexOf=v=>COLOR_HEX&&COLOR_HEX[v]||(COLOR_HEX=Object.fromEntries(COLORS.map(x=>[x[2],tok(x[2])])))[v];
 const colorHex=c=>!c?colorHexOf(COLORS[0][2]):c[0]==='#'?c:colorHexOf((COLORS.find(x=>x[0]===c)||COLORS[0])[2]);
-const AREA_ICON={Health:'a_health',Home:'a_home',Finances:'a_money',Relationships:'a_people',Career:'a_career',Learning:'a_learn',Recreation:'a_rec',Travel:'a_travel','Personal growth':'a_growth','Life admin':'a_admin',Family:'a_family',Pets:'a_pets',Community:'a_comm'};
+const AREA_ICON={Health:'a_health',Home:'a_home',Finances:'a_money',Relationships:'a_people',Career:'a_career',Learning:'a_learn',Recreation:'a_rec',Travel:'a_travel','Personal growth':'a_growth','Life admin':'a_admin',Family:'a_family',Pets:'a_pets',Community:'a_comm',Vehicle:'a_car'};
 const noLeadDate=s=>s==null?s:Array.isArray(s)?(typeof s[0]==='string'&&!noLeadDate(s[0])?s.slice(2):s):String(s).replace(/^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:, \d{4})?(?: · |$)/,'');
 const weekOf=(n,t)=>n>=t&&t>0?`Goal met · ${n} this week`:`${n} of ${t} this week`;
 const areaIcon=a=>AREA_ICON[a]||((get.settings().areaIcons||{})[a])||'leaf';

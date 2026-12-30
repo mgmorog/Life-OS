@@ -17,8 +17,7 @@ const AREA_SETUP={
     asG('worth','Track what I own and owe','Accounts and debts in one number',['networth'])],
   Home:[asG('chores','Keep up with chores','A light rotation so nothing piles up',['chores'],{ask:{tool:'chores',head:'One chore to start with',keys:['what','room','every'],labels:{every:'Every how many days'},defs:{every:7}}}),
     asG('upkeep','Remember home upkeep','Filters, gutters and smoke alarms on a schedule',['upkeep'],{ask:{tool:'upkeep',head:'One upkeep job',keys:['what','every'],labels:{every:'Every how many days'},defs:{every:90}}}),
-    asG('info','Keep home info in one place','Warranties, models and who to call',['info']),
-    asG('car','Look after my car','Mileage, service and what’s due next',['vehicle'])],
+    asG('info','Keep home info in one place','Warranties, models and who to call',['info'])],
   Relationships:[asG('touch','Keep in touch','A nudge when it’s been a while',['people'],{ask:{tool:'people',head:'Someone you want to stay close to',keys:['what','circle','every'],labels:{what:'Name',every:'Check in every how many days'},defs:{every:14}}}),
     asG('dates','Remember birthdays','Birthdays and anniversaries, with a heads-up',['dates'],{ask:{tool:'dates',head:'A date to remember',keys:['what','kind','date'],labels:{what:'Whose'}}}),
     asG('gifts','Have gift ideas ready','Jot ideas down when they come to you',['gifts'])],
@@ -57,7 +56,7 @@ const AREA_SETUP={
 const asState=a=>(get.settings().areaSetup||{})[a]||null;
 const asSet=(a,v)=>setSettings({areaSetup:Object.assign({},get.settings().areaSetup||{},{[a]:v})});
 /* an area asks to be set up until you've set it up, chosen to browse, or put something in it */
-function areaNeedsSetup(a){if(!AREA_SETUP[a]||asState(a))return false;try{return !get.all('entry').some(x=>x.hub===a&&!isCfg(x));}catch(e){return false;}}
+function areaNeedsSetup(a){if(a==='Vehicle')return false;if(!AREA_SETUP[a]||asState(a))return false;try{return !get.all('entry').some(x=>x.hub===a&&!isCfg(x));}catch(e){return false;}}
 function asGoalMods(a){const s=new Set();(AREA_SETUP[a]||[]).forEach(g=>g.mods.forEach(m=>s.add(m)));return[...s];}
 /* the invitation that stands in for an empty area page */
 function areaSetupCard(page,a){const n=toolsOf(a).filter(t=>!t.hide).length;

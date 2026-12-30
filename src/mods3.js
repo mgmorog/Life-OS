@@ -183,7 +183,7 @@ const MERGES=[['Career','certs','skills'],['Learning','curric','paths'],['Home',
   const le=T('Personal growth','lessons');if(le&&!le.fields.some(f=>f.id==='kind'))le.fields.splice(1,0,F('kind','Kind','select',{opts:['Lesson','Quote','Idea']}));
   /* the old modules leave the catalog */
   MERGES.forEach(([h,from])=>{if(HUBS[h])HUBS[h].tools=HUBS[h].tools.filter(t=>t.id!==from);});})();
-function mergeModules(){const moved=[];
+function mergeModules(){const moved=[];try{vhMove();}catch(e){console.warn(e);}
   get.all('entry').forEach(x=>{const m=MERGES.find(([h,from])=>x.hub===h&&x.tool===from);if(!m)return;const f=Object.assign({},x.f),[h,from,to]=m;let nf;
     if(from==='certs'){const got=(f.log||[]).reduce((n,e)=>n+(+e.n||0),0);nf={t:'cert',what:f.what,state:f.status==='Planned'?'Studying':'Held',renew:f.renew||'',cneed:f.need||'',cgot:got||'',note:[f.org?`Issued by ${f.org}`:null,f.status==='Lapsed'?'Lapsed':null,f.note].filter(Boolean).join(' · '),log:f.log||[]};}
     else if(from==='curric'){const steps=String(f.res||'').split('\n').map(s=>s.trim()).filter(Boolean);nf=f.status==='Want to learn'&&!steps.length?{t:'interest',what:f.what}:{what:f.what,why:f.why||'',note:[...steps,...(f.note?[f.note]:[])].join('\n'),cur:f.status==='Done'?steps.length:0};}

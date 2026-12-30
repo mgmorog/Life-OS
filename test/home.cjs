@@ -13,7 +13,7 @@ const {chromium}=require('playwright');const path=require('path');
   /* upkeep lead time and warranties */
   ok('Big jobs remind you ahead of time',await ev(([d])=>{const x=window.__lifeos.create('entry',{hub:'Home',tool:'upkeep',f:{what:'Chimney sweep',every:365,last:d,lead:30}});return window.__home.hmLeadDue(x);},[addK(tk,-350)]));
   /* vehicle */
-  {const r=await ev(()=>{const C=window.__lifeos.create,H=window.__home;C('entry',{hub:'Home',tool:'vehicle',f:{what:'Tire rotation',mo:6,date:'2020-01-31'}});return H.hmSvcNext()[0];});ok('A service that repeats says when it’s next',r.date==='2020-07-31'&&r.late,r);}
+  {const r=await ev(()=>{const C=window.__lifeos.create,H=window.__home;C('entry',{hub:'Vehicle',tool:'vehicle',f:{what:'Tire rotation',mo:6,date:'2020-01-31'}});return H.hmSvcNext()[0];});ok('A service that repeats says when it’s next',r.date==='2020-07-31'&&r.late,r);}
   ok('Winter tires come up in late October and November',await ev(()=>{const c=window.__home.hmVeh();c.f.tires={where:'garage'};window.__learning.put(c);const H=window.__home;return !!H.hmTireSwap('2026-11-05')&&!H.hmTireSwap('2026-07-01')&&H.hmTireSwap('2026-04-10').to==='all-season';}));
   ok('Service costs go to Finances',await ev(()=>{window.__lifeos.create('entry',{hub:'Home',tool:'upkeep',f:{t:'service',what:'Furnace tune-up',cost:129,date:'2026-12-01',sys:'Heating'}});return window.__lifeos.get.all('entry').some(x=>x.hub==='Finances'&&x.tool==='spending'&&x.f.src==='home'&&x.f.amount===129&&x.f.cat==='Home');}));
   /* supplies and stores */
@@ -22,7 +22,7 @@ const {chromium}=require('playwright');const path=require('path');
   /* moving */
   {const r=await ev(()=>{const H=window.__home,M=H.hmMoveData();M.date='2027-03-01';M.lists.push({id:'a',what:'Elmwood 1BR',rent:1150,status:'Viewing'});M.setup.push({id:'x',t:'Bed',cost:600,got:false});H.hmMoveSave(M);return H.hmMoveData();});ok('Moving keeps the date, listings and setup list',r.date==='2027-03-01'&&r.lists.length===1&&r.setup.length===1,r);}
   await go('area',{name:'Home'});{const t=await view();ok('Home page: today, this week, rooms, car, outputs, modules',/Home today/.test(t)&&/This week/.test(t)&&/Room by room/.test(t)&&/Home record/.test(t)&&/Goals\s+Habits\s+Tasks/.test(t)&&/Last 30 days/.test(t),t.slice(0,700));}
-  await go('tool',{hub:'Home',tool:'vehicle'});{const t=await view();ok('Vehicle: accident card, one service log, papers, tires',/Send my details/.test(t)&&/Service log/.test(t)&&/Insurance/.test(t)&&/Winter tires/.test(t)&&!/Odometer|fill-up/i.test(t),t.slice(-500));}
+  await go('tool',{hub:'Vehicle',tool:'vehicle'});{const t=await view();ok('Vehicle: accident card, one service log, papers, tires',/Send my details/.test(t)&&/Service log/.test(t)&&/Insurance/.test(t)&&/Winter tires/.test(t)&&!/Odometer|fill-up/i.test(t),t.slice(-500));}
   await go('tool',{hub:'Home',tool:'info'});{const t=await view();ok('Home info: emergency card, Wi-Fi, quotes, label photo',/Emergency card/.test(t)&&/Share the Wi-Fi/.test(t)&&/Compare quotes/.test(t)&&/label photo/.test(t),t.slice(-400));}
   await go('setpage',{id:'home'});{const t=await view();ok('Settings › Home',/Household members/.test(t)&&/Stores/.test(t)&&/Supplies on a rhythm/.test(t),t.slice(0,300));}
   ok('Home record PDF builds',await ev(()=>{try{window.__home.hmRecordPdf();return true;}catch(e){return e.message;}}));

@@ -57,7 +57,7 @@ function crTimeline(){const R=crRoles(),S=App.state;S.crOpenRole=S.crOpenRole||{
   const card=el('section',{class:'card crtl','aria-label':'Your story'},el('div',{class:'crhl'},el('span',{class:'lbl'},'Your story'),Button('Roles',{variant:'link',size:'sm',onclick:()=>App.go('tool',{hub:CR,tool:'roles'})})));
   let lastG=null;const line=el('div',{class:'crline'});
   flat.forEach(({g,r})=>{if(!showAll&&!keep.has(r.id))return;if(g!==lastG&&g.roles.length>1){line.append(el('div',{class:'crtlg'},el('b',{},g.co),el('small',{class:'muted'},g.span)));}lastG=g;
-    const wins=crRoleWins(r),open=!!S.crOpenRole[r.id],cur=!r.f.end&&!crSoonRole(r);
+    const wins=crRoleWins(r),open=!!S.crOpenRole[r.id],cur=crOpenRole(r)&&!crSoonRole(r);
     line.append(el('div',{class:(cur?'crcur ':'')+(r.f.par?'par ':'')+'crtlr'},el('button',{type:'button',class:'crtlb','aria-expanded':String(open),onclick:()=>{S.crOpenRole[r.id]=!open;App.refresh();}},el('b',{},r.f.what,wins.length?el('span',{class:'crchev',html:ic(open?'chevd':'chevr',IC.xs)}):null),el('small',{class:'muted'},[g.roles.length>1?null:r.f.co,crSpan(r),r.f.par?'alongside':null].filter(Boolean).join(' · ')),wins.length?el('span',{class:'crdots','aria-label':`${wins.length} wins`},wins.slice(0,14).map(w=>el('i',{class:'z-'+crSize(w)}))):null),
       open?el('div',{class:'crtlw'},wins.slice(0,8).map(w=>el('button',{type:'button',class:'crtlwi',onclick:()=>crWinSheet(w)},'• ',w.f.what)),Button('Edit role',{variant:'link',size:'sm',onclick:()=>crRoleSheet(r)})):null));});
   card.append(line);

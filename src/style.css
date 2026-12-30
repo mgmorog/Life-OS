@@ -5291,7 +5291,9 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .crdi.k-letter,.crdi.k-wrote{background:var(--amber-soft);color:var(--on-amber-soft)}.crdi.k-offer,.crdi.k-contract{background:var(--n3);color:var(--text-muted)}
 .crclip{display:grid;color:var(--text-muted)}
 .crscope{flex-wrap:wrap;margin-top:var(--s1)}.crscope .chip{height:24px;padding:0 var(--s2);font-size:var(--fs-micro)}
-.crrole.par{padding-left:calc(var(--pad-row) + var(--s4))}
+/* v436 */.crrole .grow>b{display:block;-webkit-line-clamp:none;overflow:visible}
+/* v436 · every role icon sits in one column, and the divider starts at the text */
+.list>:is(.swr,.li)+.swr:has(.crrole)::before{left:calc(var(--pad-row) + var(--size-36) + var(--s3) + var(--s3))!important}
 .crlv{flex:none;font-size:var(--fs-micro);font-weight:var(--fw-medium);padding:3px var(--s2);border-radius:var(--r-full);background:var(--n2);color:var(--text-muted);white-space:nowrap}
 .crlv.l1{background:var(--sage-50);color:var(--action-text)}.crlv.l2{background:var(--sage-100);color:var(--action-text)}.crlv.l3{background:var(--action);color:var(--on-accent)}
 .crquiet{background:var(--n2);color:var(--text-muted);font-size:var(--fs-micro);padding:3px var(--s2);border-radius:var(--r-full);white-space:nowrap}

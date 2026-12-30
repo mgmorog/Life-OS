@@ -5858,6 +5858,8 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .sheet .clgrid{margin-bottom:var(--s4)}.sheet .clchips{margin-bottom:var(--s3)}
 
 /* v435 · limits */
+.lmcard .crin{background:var(--chip-bg);box-shadow:inset 0 0 0 1px var(--hair-strong)}
+.lmft{display:flex;justify-content:space-between;margin-top:calc(var(--s2) * -1)}.lmft .linkbtn{color:var(--text-muted);margin:0}.lmcard h2:focus{outline:none}
 .lmyn{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
 .lmcard{transition:opacity var(--dur-base) ease,transform var(--dur-base) ease}.lmcard.lmgo{opacity:0;transform:translateY(-4px)}
 .lmd.yes,.atday i.lmd.yes{background:var(--ink);border-color:var(--ink);color:var(--surface)}

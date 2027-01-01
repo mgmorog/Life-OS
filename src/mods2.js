@@ -55,21 +55,11 @@ function debtHead(hub,t,l){if(!l.length)return null;debtSeed();const live=debtLi
   live.forEach((x,i)=>{const r=Row({as:'div',style:'','data-i':String(i)},el('button',{class:'grow',style:'text-align:left',onclick:()=>{if(Date.now()-(App._dragEnd||0)<400)return;entrySheet(hub,t,x);}},el('b',{style:'font-weight:var(--fw-medium)'},x.f.what),el('small',{},[+x.f.apr?`${+x.f.apr}%`:null,+x.f.min?`${money0(+x.f.min)} min`:null].filter(Boolean).join(' · '))),el('b',{class:'tnum blamt'},money0(+x.f.bal)));
     if(live.length>1){const h=gripEl(x.f.what);r.prepend(h);reorderable(h,r,box,()=>{[...box.children].filter(n=>n.dataset.i!=null).forEach((n,j)=>{const d=live[+n.dataset.i];d.f.ord=j;put(d,{silent:true});});App.refresh();});}box.append(r);});
   return el('div',{class:'debtpg'},Card({as:'div',cls:'debtsum'},bigN(money0(debtSum().owed),'owed'),...debtBar()),live.length?box:null);}
-const wishDays=()=>+get.settings().wishDays||30;
 HUBS.Finances.tools.push(
  tplTool({id:'debt',name:'Debt payoff',icon:'target',word:'debt',tpl:'collection',optIn:true,whatLabel:'Debt',statuses:['Paying','Paid off'],extra:[F('bal','Balance','number'),F('start','Starting balance (for the progress bar)','number',{blank:true}),F('apr','Interest rate (%)','number',{blank:true}),F('min','Minimum payment','number',{blank:true})],addLabel:'Add a debt',
    listFilter:x=>x.f.status==='Paid off',listLabel:'Paid off',say:'Everything you owe in one list, in the order you choose, with a bar that fills as you pay it down.',head:debtHead,noAdd:true,afterX:x=>{if(!(+x.f.start>0)&&+x.f.bal>0)x.f.start=+x.f.bal;},
    subX:x=>x.f.status==='Paid off'?'Paid off':`${money0(+x.f.bal||0)} · ${+x.f.apr||0}% · ${money0(+x.f.min||0)} min`,sumX:l=>{const live=l.filter(x=>x.f.status!=='Paid off');return live.length?`${money0(sumN(live,'bal'))} owed`:'Debt-free';},
-   tileX:l=>{const live=l.filter(x=>x.f.status!=='Paid off'&&+x.f.bal>0);return{v:money0(sumN(live,'bal')),sub:'owed'};}}),
- tplTool({id:'wish',name:'Wishlist',icon:'star',word:'want',tpl:'collection',optIn:true,whatLabel:'What you want',statuses:['Waiting','Bought','Skipped'],extra:[F('price','Price','number',{blank:true}),F('link','Link or store'),F('ready','Decide on','date',{blank:true})],noteLabel:'Why you want it',addLabel:'Add something you want',closedLabel:'Bought and skipped',calmDue:true,
-   dueKey:'ready',dueWin:0,dueOverdue:true,cal:false,closed:x=>x.f.status!=='Waiting',feedTitle:x=>`Still want ${x.f.what}?`,
-   say:'Add something you want, wait 30 days, then decide. It also shows what you didn’t buy.',shows:[['T','When something is ready to decide']],
-   afterX:x=>{if(!x.f.ready)x.f.ready=addK(k(new Date(x.createdAt||Date.now())),wishDays());},
-   subX:x=>{if(x.f.status!=='Waiting')return [x.f.status,+x.f.price?money0(+x.f.price):null].filter(Boolean).join(' · ');const n=x.f.ready?daysBetween(todayK(),x.f.ready):wishDays();return [+x.f.price?money0(+x.f.price):null,n>0?`Decide in ${dCount(n,'day')}`:el('span',{class:'oready'},'Ready to decide')].filter(Boolean).reduce((a,b,i)=>i?[...a,' · ',b]:[b],[]);},
-   rowR:x=>x.f.status==='Waiting'&&x.f.ready&&x.f.ready<=todayK()?el('span',{style:'display:flex;gap:var(--s2)'},smallBtn('Buy',()=>wishSet(x,'Bought')),smallBtn('Skip',()=>wishSet(x,'Skipped'))):null,
-   head:(hub,t,l)=>{const sk=l.filter(x=>x.f.status==='Skipped'),bt=l.filter(x=>x.f.status==='Bought');return headCard(kv('Didn’t buy',money0(sumN(sk,'price'))),kv('Skipped',String(sk.length)),kv('Bought',String(bt.length)),Button(`Wait ${wishDays()} days before deciding ›`,{variant:'link',size:'sm',style:'flex-basis:100%;text-align:left',onclick:()=>askFields({title:'Waiting period',req:false,fields:[F('n','Days to wait before deciding','number')],D:{n:wishDays()},save:D=>setSettings({wishDays:Math.max(1,Math.min(90,+D.n||30))})})}));},
-   sumX:l=>{const r=l.filter(x=>x.f.status==='Waiting'&&x.f.ready&&x.f.ready<=todayK()).length;return r?`${r} ready to decide`:`${money0(sumN(l.filter(x=>x.f.status==='Skipped'),'price'))} not spent`;}}));
-function wishSet(x,s){const c=clone(x.f);x.f.status=s;x.f.decided=todayK();put(x);App.refresh();toast(s==='Bought'?`Bought ${x.f.what}`:`Skipped. ${+x.f.price?money0(+x.f.price)+' not spent.':''}`,()=>{x.f=c;put(x);App.refresh();});}
+   tileX:l=>{const live=l.filter(x=>x.f.status!=='Paid off'&&+x.f.bal>0);return{v:money0(sumN(live,'bal')),sub:'owed'};}}));
 
 /* ---------- Home: pantry and freezer ---------- */
 const pantryLive=()=>toolOn('Home','pantry')?entries('Home','pantry').filter(x=>x.f.status!=='Used up'):[];

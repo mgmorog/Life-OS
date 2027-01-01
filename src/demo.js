@@ -21,9 +21,9 @@ const DEMO_BANK={
   bills:['Rent','National Grid electric','Spectrum internet','Car insurance','Phone','Gym membership','Student loan'],
   savings:['Emergency fund','Japan trip','New car','House down payment'],
   networth:['Checking','High-yield savings','401(k)','Roth IRA','Car loan','Credit card'],
-  debt:['Student loan','Car loan','Visa card'],wish:['Noise-cancelling headphones','Standing desk','Cast iron pan','Rain jacket'],
+  debt:['Student loan','Car loan','Visa card'],
   returns:['Running shoes (wrong size)','Lamp from Target','Amazon cables'],iou:['Concert tickets · Sam','Dinner split · Alex','Cabin weekend'],
-  taxes:['Charitable receipts','HSA contributions','Home office'],invest:['401(k) match','Roth IRA','Brokerage'],
+  
   chores:['Vacuum','Laundry','Clean bathroom','Take out recycling','Change sheets','Water plants'],
   upkeep:['Replace furnace filter','Test smoke detectors','Clean gutters','Flush water heater','Service the AC'],
   info:['Wi-Fi password','Paint color · living room','Landlord contact','Trash day'],

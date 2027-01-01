@@ -94,24 +94,6 @@ HUBS.Career.tools.push(
    say:'Your stories, common questions with your answers, and notes on each company.',subX:x=>[x.f.co,x.f.note?String(x.f.note).slice(0,70):'No answer yet'].filter(Boolean).join(' · '),
    starter:{q:'Start with common questions?',opts:[['Tell me about yourself',{status:'Question'}],['Why this role?',{status:'Question'}],['A time you led a change',{status:'Question'}],['A conflict you resolved',{status:'Question'}],['A mistake and what you learned',{status:'Question'}],['What questions do you have for us?',{status:'Question'}]],note:'Write your answers after, then practice them out loud.'}}));
 
-/* ---------- Finances ---------- */
-HUBS.Finances.tools.push(
- tplTool({plGroups:true,id:'taxes',name:'Taxes',icon:'clip',word:'item',tpl:'collection',optIn:true,whatLabel:'Item',statusLabel:'Kind',statuses:['Document','Deductible','Estimated payment'],extra:[F('amt','Amount','number',{blank:true}),F('due','Due','date',{blank:true}),F('got','Done or in hand','select',{opts:['No','Yes']})],groupKey:'status',photos:true,addLabel:'Add an item',closedLabel:'Done',
-   dueKey:'due',dueWin:14,closed:x=>x.f.got==='Yes',calTitle:x=>x.f.what,
-   say:'Deductible receipts, estimated-payment dates and a tax-season checklist of documents.',
-   subX:x=>[x.f.got==='Yes'?'Done':x.f.due?`Due ${mD(x.f.due)}`:'Still need it',+x.f.amt?money0(+x.f.amt):null].filter(Boolean).join(' · '),
-   rowR:x=>x.f.got!=='Yes'?smallBtn('Done',()=>{x.f.got='Yes';put(x);App.refresh();},`${x.f.what} done`):null,
-   head:(hub,t,l)=>{const y=yr(),ded=sumN(l.filter(x=>x.f.status==='Deductible'),'amt'),gv=entries('Community','giving').filter(x=>inYear(x.f.date,y)&&x.f.receipt==='Yes'),gvT=sumN(gv),sb=entries('Career','sidebiz').filter(x=>inYear(x.f.date,y)&&x.f.kind==='Expense'),docs=l.filter(x=>x.f.status==='Document');
-     return headCard(kv('Deductions logged',money0(ded)),gv.length?kv('Gifts with receipts',money0(gvT)):null,sb.length?kv('Business expenses',money0(sumN(sb))):null,docs.length?kv('Documents',`${docs.filter(x=>x.f.got==='Yes').length} of ${docs.length}`):null);},
-   starter:{q:'What do you need for tax season?',opts:[['W-2',{status:'Document'}],['1099-INT or 1099-DIV',{status:'Document'}],['1098 mortgage interest',{status:'Document'}],['HSA forms',{status:'Document'}],['Charity receipts',{status:'Document'}],['Q1 estimated payment',{status:'Estimated payment',due:`${today().getFullYear()+1}-04-15`}],['Q2 estimated payment',{status:'Estimated payment',due:`${today().getFullYear()+1}-06-15`}],['Q3 estimated payment',{status:'Estimated payment',due:`${today().getFullYear()+1}-09-15`}],['Q4 estimated payment',{status:'Estimated payment',due:`${today().getFullYear()+2}-01-15`}]],note:'Estimated-payment dates are the usual federal ones. Check the IRS calendar for your year.'}}),
- tplTool({id:'invest',name:'Investments and retirement',icon:'target',word:'account',tpl:'collection',optIn:true,whatLabel:'Account',statusLabel:'Type',statuses:['401(k)','IRA','Roth IRA','HSA','Brokerage','Other'],extra:[F('bal','Balance','number',{blank:true}),F('contrib','Contributed this year','number',{blank:true}),F('limit','Yearly limit','number',{blank:true}),F('mix','Target mix (e.g. 80/20 stocks/bonds)')],addLabel:'Add an account',
-   say:'Contributions toward each yearly limit, your accounts and your target mix. Look up the current limits; they change each year.',
-   subX:x=>{const L=+x.f.limit,c=+x.f.contrib||0,mo=12-today().getMonth();return[x.f.status,L?(c>=L?'Limit reached':`${money0((L-c)/mo)}/mo to max out`):null].filter(Boolean).join(' · ');},
-   /* v303 · balance on the right; tapping a row adds a contribution (Edit details inside) */
-   rowR:x=>+x.f.bal?el('span',{class:'tside tnum'},money0(+x.f.bal)):null,
-   onOpen:(x,hub,t)=>addMoneySheet(`Contribution to ${x.f.what}`,+x.f.limit?`${money0(+x.f.contrib||0)} of ${money0(+x.f.limit)} contributed this year.`:null,n=>{x.f.contrib=(+x.f.contrib||0)+n;x.f.bal=(+x.f.bal||0)+n;put(x);App.refresh();toast(`${money0(n)} added to ${x.f.what}`);},()=>entrySheet(hub,t,x)),
-   head:(hub,t,l)=>{if(!l.length)return null;const lim=l.filter(x=>+x.f.limit);return el('div',{style:'display:flex;flex-direction:column;gap:var(--s3)'},headCard(kv('Total balance',money0(sumN(l,'bal'))),kv(`Contributed ${yr()}`,money0(sumN(l,'contrib')))),null);}}));
-
 /* ---------- Learning: school planner ---------- */
 HUBS.Learning.tools.push(tplTool({id:'school',name:'School planner',icon:'books',word:'item',tpl:'collection',optIn:true,whatLabel:'Assignment, exam or class',statusLabel:'Kind',statuses:['Assignment','Exam','Class','Term'],extra:[F('cls','Class'),F('due','Due or date','date',{blank:true}),F('done','Done','select',{opts:['No','Yes']}),F('grade','Grade')],groupKey:'cls',addLabel:'Add an item',
   dueKey:'due',dueWin:7,closed:x=>x.f.done==='Yes'||x.f.status==='Class'||x.f.status==='Term',calTitle:x=>`${x.f.status==='Exam'?'Exam: ':''}${x.f.what}`,

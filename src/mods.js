@@ -1,6 +1,6 @@
 /* ===== Modules: one registry, on/off, templates, new areas, pins, feeds, quick log, export ===== */
-const OPT_AREAS=['Vehicle','Life admin','Family','Pets','Community'];
-Object.assign(AREA_COLOR,{Vehicle:'var(--a-travel)','Life admin':'var(--a-personal)',Family:'var(--a-relationships)',Pets:'var(--a-recreation)',Community:'var(--a-career)'});
+const OPT_AREAS=['Vehicle','Life admin','Family','Pets','Community','Theatre'];
+Object.assign(AREA_COLOR,{Vehicle:'var(--a-travel)','Life admin':'var(--a-personal)',Family:'var(--a-relationships)',Pets:'var(--a-recreation)',Community:'var(--a-career)',Theatre:'var(--a-learning)'});
 const MOD_TPL={
  log:{n:'Log',sub:'Dated entries, with a number to total if you like',icon:'list',ex:'Walks, volunteering, donations'},
  checklist:{n:'Checklist',sub:'Things that come back every few days or weeks',icon:'task',ex:'Pet meds, plant care, car wash'},

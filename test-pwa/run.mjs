@@ -268,6 +268,8 @@ try {
    const db = await call('get_dashboard', {}); ok('dashboard numbers', db.workouts_this_month >= 1);
    const pr0 = await call('add_planning_rule', { rule: 'Nothing before 9 on Mondays' }); ok('save a planning rule', pr0.ok && pr0.rules.includes('Nothing before 9 on Mondays'));
    const ap = await call('add_application', { role: 'Grants Manager', company: 'Acme', status: 'Interviewing', next_step: 'Interview', next_date: tday }); ok('track an application', ap.ok && !!S.T.records.find(x => x.data && x.data.tool === 'jobs' && x.data.f.co === 'Acme'));
+   const sh1 = await call('log_show', { kind: 'saw', show: 'Copper Street', date: '2025-05-02', theatre: 'City Stage', rating: 4 }), sh2 = await call('log_show', { kind: 'saw', show: 'copper street', date: '2025-05-02', line: 'The last song' }), sh3 = await call('log_show', { kind: 'worked', show: 'Night Ferry', date: '2022-10-01', role: 'ASM', company: 'Riverside Players' });
+   const shR = S.T.records.find(x => x.data && x.data.id === sh1.id).data; ok('log a show seen and one worked on, without doubling', sh1.ok && sh2.updated_existing && sh2.id === sh1.id && shR.f.rate === 4 && shR.f.take === 'The last song' && sh3.ok && S.T.records.some(x => x.data && x.data.tool === 'credits' && x.data.f.role === 'ASM'));
    const pva = await call('get_plan_vs_actual', {}); ok('plan versus actual', pva.capacity >= 1 && pva.by_weekday.length === 7);
    const jr = await call('add_journal', { text: 'Long run this morning, tired after 3', mood: 'Good' }); ok('voice journal entry', jr.ok);
    const sd = await call('get_shutdown', {}); ok('shut down the day', Array.isArray(sd.left));

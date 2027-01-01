@@ -216,6 +216,7 @@ minus:'<path d="M5 12h14"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
  flag:'<path d="M5 21V4m0 0h11l-2 4.5 2 4.5H5"/>',
+ a_theatre:'<path d="M5 5c4.5 1.6 9.5 1.6 14 0v6.500c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500z"/><path d="M8.500 10.500H10M14 10.500h1.500M9 14.500c1.800 1.500 4.200 1.500 6 0"/>',th_credits:'<path d="M4 20V9l8-5 8 5v11M3 20h18M9 20v-6h6v6"/>',th_seen:'<path d="M3.500 7h17v3.200a2 2 0 0 0 0 3.600V17h-17v-3.200a2 2 0 0 0 0-3.600z"/><path d="M14 7.500v9" stroke-dasharray="1.600 2.200"/>',th_shows:'<path d="M3.500 4h17M5 4c0 7-.5 11-1.500 16M19 4c0 7 .5 11 1.500 16M9.500 4c0 5-1.500 8-4.800 10M14.500 4c0 5 1.500 8 4.800 10"/>',
  a_health:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
  a_home:'<path d="M4 11l8-6 8 6"/><path d="M6 9.5V19h12V9.5"/><path d="M10 19v-5h4v5"/>',
  a_money:'<rect x="3.5" y="6.5" width="17" height="12" rx="2"/><path d="M3.5 10h17"/><circle cx="16" cy="14.5" r="1" fill="currentColor"/>',
@@ -271,7 +272,7 @@ const glyph=(id,w=18,s=1.8)=>GL[id]?sv(GL[id].p,w,s):'';
 const COLORS=[['sage','Sage','--accent'],['blue','Blue','--a-career'],['plum','Plum','--a-learning'],['rose','Rose','--a-relationships'],['clay','Clay','--a-home'],['ochre','Ochre','--a-recreation'],['olive','Olive','--a-finances'],['slate','Slate','--a-personal']];
 let COLOR_HEX=null;const colorHexOf=v=>COLOR_HEX&&COLOR_HEX[v]||(COLOR_HEX=Object.fromEntries(COLORS.map(x=>[x[2],tok(x[2])])))[v];
 const colorHex=c=>!c?colorHexOf(COLORS[0][2]):c[0]==='#'?c:colorHexOf((COLORS.find(x=>x[0]===c)||COLORS[0])[2]);
-const AREA_ICON={Health:'a_health',Home:'a_home',Finances:'a_money',Relationships:'a_people',Career:'a_career',Learning:'a_learn',Recreation:'a_rec',Travel:'a_travel','Personal growth':'a_growth','Life admin':'a_admin',Family:'a_family',Pets:'a_pets',Community:'a_comm',Vehicle:'a_car'};
+const AREA_ICON={Health:'a_health',Home:'a_home',Finances:'a_money',Relationships:'a_people',Career:'a_career',Learning:'a_learn',Recreation:'a_rec',Travel:'a_travel','Personal growth':'a_growth','Life admin':'a_admin',Family:'a_family',Pets:'a_pets',Community:'a_comm',Vehicle:'a_car',Theatre:'a_theatre'};
 const noLeadDate=s=>s==null?s:Array.isArray(s)?(typeof s[0]==='string'&&!noLeadDate(s[0])?s.slice(2):s):String(s).replace(/^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:, \d{4})?(?: · |$)/,'');
 const weekOf=(n,t)=>n>=t&&t>0?`Goal met · ${n} this week`:`${n} of ${t} this week`;
 const areaIcon=a=>AREA_ICON[a]||((get.settings().areaIcons||{})[a])||'leaf';

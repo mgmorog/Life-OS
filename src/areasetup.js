@@ -55,7 +55,7 @@ const AREA_SETUP={
 const asState=a=>(get.settings().areaSetup||{})[a]||null;
 const asSet=(a,v)=>setSettings({areaSetup:Object.assign({},get.settings().areaSetup||{},{[a]:v})});
 /* an area asks to be set up until you've set it up, chosen to browse, or put something in it */
-function areaNeedsSetup(a){if(a==='Vehicle')return false;if(!AREA_SETUP[a]||asState(a))return false;try{return !get.all('entry').some(x=>x.hub===a&&!isCfg(x));}catch(e){return false;}}
+function areaNeedsSetup(a){if(a==='Vehicle'||a==='Theatre')return false;if(!AREA_SETUP[a]||asState(a))return false;try{return !get.all('entry').some(x=>x.hub===a&&!isCfg(x));}catch(e){return false;}}
 function asGoalMods(a){const s=new Set();(AREA_SETUP[a]||[]).forEach(g=>g.mods.forEach(m=>s.add(m)));return[...s];}
 /* the invitation that stands in for an empty area page */
 function areaSetupCard(page,a){const n=toolsOf(a).filter(t=>!t.hide).length;

@@ -43,6 +43,7 @@ function itemMenu(e,dk,x,y){
 }
 function openItem(e,dk){
   if(e.rec&&e.rec.tripId&&get.id(e.rec.tripId)){App.go('trip',{id:e.rec.tripId});return;}
+  if(e.rec&&e.rec.thId&&get.id(e.rec.thId)){thOpen(get.id(e.rec.thId).f.what);return;}
   if(e.rec&&e.rec.bookId){const bk=get.id(e.rec.bookId);if(bk&&bk.f.trip&&get.id(bk.f.trip)){App.go('trip',{id:bk.f.trip});return;}}
   /* v361 · time blocks and all-day items open as a card first, like Apple Calendar */if((e.kind==='block'||e.kind==='allday')&&!e._edit&&!e.holiday&&typeof calCard==='function'&&get.settings().calCards!==false){calCard(e,dk);noteRecent(e.rec);return;}
   if(e.kind==='task')taskSheet(e.rec,{occ:dk});else if(e.kind==='block')blockSheet(e.rec,{occ:dk});else if(e.kind==='allday')alldaySheet(e.rec,{occ:dk});else if(e.kind==='habit')App.go('habit',{id:e.rec.id});else if(e.kind==='step')App.go('plan',{id:e.rec.id});else if(e.kind==='routine')App.go('routine',{id:e.rec.id});else if(e.kind==='gcal'){Gcal.details(e);return;}
@@ -160,6 +161,7 @@ function viewToday(root){
   {const tc=tripTodayCard(dk);if(tc)extras.push(tc);}
   if(isToday){try{const ly=lastYearCard(dk);if(ly)extras.push(ly);}catch(e){}}
   /* v408 · a check-in that's due comes first */{const i=extras.findIndex(n=>n.classList&&n.classList.contains('ckcard'));if(i>=0)page.append(extras.splice(i,1)[0]);}
+  /* v451 · show day, and the morning after */try{page.append(...thTodayCards(dk));}catch(e){console.warn(e);}
   /* v435 · last night's question, until it's answered */if(isToday){try{page.append(...lmTodayCards(dk));}catch(e){console.warn(e);}}
   {let xd=false;if(!App.state._tdWin)App.state._tdWin=tdWindow();todayLayout().forEach(x=>{if(x.hidden)return;if(x.id==='also'){extras.forEach(n=>page.append(n));xd=true;const sc=sugCard(notice,also,dk);if(sc)page.append(sc);return;}if(x.id.startsWith('v:'))return;if(x.id.startsWith('m:')){if(isToday){let c=null;try{c=todayModCard(x);}catch(e){console.warn(e);}if(c){if(c.dataset&&!c.dataset.tk)c.dataset.fold=x.id;page.append(c);}}return;}if(secs[x.id])page.append(secs[x.id]);});if(!xd)extras.forEach(n=>page.append(n));rest.forEach(n=>page.append(n));try{todayEmpty(page,dk,secs);}catch(e){console.warn(e);}}
   /* v339 · fold any card: the chevron on its title folds it to one line, remembered */

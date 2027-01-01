@@ -262,9 +262,8 @@ const C4_MENU={
   Goals:()=>[{label:'Describe a goal to Claude',icon:'spark',onclick:()=>c4GoalFrom()},{label:'Goals that fit me (Claude)',icon:'spark',onclick:c4GoalIdeas},{label:'Life-area check-up',icon:'clip',onclick:c4Checkup},{label:'Habits for my goals (Claude)',icon:'habit',onclick:()=>c4GoalHabits()}]};
 const C4_TOOL={
   spending:()=>[{label:'Import a bank statement',icon:'clip',onclick:c4Import},{label:'Budgets from my spending',icon:'chart',onclick:c4Budgets},{label:'Find bills and subscriptions',icon:'cal',onclick:c4FindBills},{label:'Ask about my money',icon:'spark',onclick:()=>c4MoneyAsk()},{label:'My year in money',icon:'books',onclick:()=>c4MoneyYear()}],
-  bills:()=>[{label:'Find in my statements',icon:'spark',onclick:c4FindBills},{label:'Import a bank statement',icon:'clip',onclick:c4Import}],
+  bills:()=>[{label:'Plan this paycheck',icon:'spark',onclick:()=>{const p=c4Paydays(addK(todayK(),-16),todayK()).pop()||c4Paydays(todayK(),addK(todayK(),40))[0];if(p)c4PaySheet(p);else toast('Add your regular income first');}},{label:'Find in my statements',icon:'spark',onclick:c4FindBills},{label:'Import a bank statement',icon:'clip',onclick:c4Import}],
   savings:()=>[{label:'Plan a savings goal',icon:'spark',onclick:()=>c4SavingsPlan()}],
-  income:()=>[{label:'Plan my next paycheck',icon:'spark',onclick:()=>{const p=c4Paydays(addK(todayK(),-16),todayK()).pop()||c4Paydays(todayK(),addK(todayK(),40))[0];if(p)c4PaySheet(p);else toast('Add your regular income first');}}],
   workouts:()=>[{label:'A training plan',icon:'spark',onclick:c4Training},{label:'Log from a screenshot',icon:'image',onclick:c4WorkoutShot}],
   care:()=>[{label:'Refill from a photo',icon:'image',onclick:c4RefillPhoto},{label:'Get ready for a visit',icon:'spark',onclick:()=>{const L=ofType('Health','care','').filter(x=>x.f.date&&x.f.date>=todayK());if(!L.length){toast('Book a visit first');return;}pickOne('Which visit?',L.map(x=>[x.id,`${x.f.what} · ${shortDay(x.f.date)}`]),null,v=>c4DoctorPrep(get.id(v)));}},{label:'Sleep coach',icon:'moon',onclick:c4SleepCoach}],
   upkeep:()=>[{label:'Plan my upkeep',icon:'spark',onclick:c4Upkeep}],

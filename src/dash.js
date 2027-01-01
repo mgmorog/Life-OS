@@ -237,16 +237,15 @@ function incOccur(x,to){const out=[],a=x.f.start;if(!a||a>to)return out;const ev
 function incItems(){const t=todayK(),o=ofType('Finances','income','').filter(x=>x.f.date).map(x=>({d:x.f.date,v:+x.f.amount||0}));ofType('Finances','income','source').forEach(x=>incOccur(x,t).forEach(d=>o.push({d,v:+x.f.amount||0})));return o;}
 const incIn=ym=>incItems().filter(i=>i.d.slice(0,7)===ym).reduce((a,i)=>a+i.v,0);
 function incNext(x){const t=todayK(),l=incOccur(x,addK(t,70));return l.find(d=>d>=t)||null;}
-function vIncome(page,hub,t){const ym=monthKey(today()),src=ofType(hub,'income','source'),one=ofType(hub,'income','').slice().sort((a,b)=>a.f.date<b.f.date?1:-1),inc=incIn(ym),out=spendSum(ym);
-  toolHead(page,hub,t,{sub:'Money coming in'});
+/* v445 · Income is only income: the next payday, your paychecks, and anything else that came in. What's due lives in Bills. */
+function vIncome(page,hub,t){const ym=monthKey(today()),src=ofType(hub,'income','source'),one=ofType(hub,'income','').slice().sort((a,b)=>a.f.date<b.f.date?1:-1),inc=incIn(ym),dk=todayK();
+  toolHead(page,hub,t,{add:false,actions:IconButton('New income',{cls:'green',html:ic('plus',IC.lg),onclick:e=>Menu([{label:'Regular paycheck',icon:'rep',onclick:()=>paydaySheet()},{label:'One-time income',icon:'plus',onclick:()=>entrySheet(hub,t)}],{at:e})})});
   {const pc=payCard();if(pc)page.append(pc);}
-  page.append(Card({title:`${MONL[today().getMonth()]} so far`},bigN(money0(inc)),el('div',{class:'bl small muted',style:'margin-top:var(--s2)'},el('span',{},`${money0(out)} spent`),el('span',{},inc>0?(out>inc?`${money0(out-inc)} over`:`${Math.round((inc-out)/inc*100)}% kept`):''))));
-  /* v303 · no paychecks yet: one line instead of a heading and an empty card */
   if(!src.length)page.append(el('div',{class:'oneadd'},Button([el('span',{style:'display:grid',html:ic('plus',IC.xs)}),'Set up your payday'],{variant:'link',size:'sm',onclick:()=>paydaySheet()})));
-  else page.append(lblRow('Regular income',lnk('Add',()=>paydaySheet(),'plus')));
-  if(src.length)page.append(rows(src,x=>{const n=incNext(x);return rowX({t:x.f.what,big:true,on:()=>entrySheet(hub,t,x),s:[x.f.every,n?`Next ${mD(n)}`:null].filter(Boolean).join(' · '),r:el('span',{class:'dfv tnum'},money0(x.f.amount))});}));
-  page.append(lblRow('Other income',lnk('Log',()=>entrySheet(hub,t),'plus')));
-  if(one.length)page.append(rows(one.slice(0,12),x=>rowX({t:x.f.what,s:relDay(x.f.date),on:()=>entrySheet(hub,t,x),r:el('span',{class:'dfv tnum'},money0(x.f.amount))})));}
+  const amt=v=>el('b',{class:'tnum blamt'},money0(v)),list=src.map(x=>({x,d:incNext(x)})).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
+  if(src.length)page.append(lblRow('Paychecks'),rows(list,({x,d})=>{const over=!d&&x.f.end&&x.f.end<dk;return rowX({l:d?dtile(d):el('span',{class:'dbadge','aria-hidden':'true'},el('b',{},'–')),t:x.f.what,big:true,on:()=>entrySheet(hub,t,x),s:over?`Ended ${mD(x.f.end)}`:null,r:amt(d?fnAmtOn(x,d):x.f.amount)});}));
+  if(one.length)page.append(lblRow('Other income'),rows(one.slice(0,12),x=>rowX({l:x.f.date?dtile(x.f.date):null,t:x.f.what,big:true,on:()=>entrySheet(hub,t,x),r:amt(x.f.amount)})));
+  if(inc>0)page.append(Card({title:`Received in ${MONL[today().getMonth()]}`},bigN(money0(inc))));}
 /* a monthly net worth point from your current balances */
 function nwAutoSnap(){const ac=nwAccts();if(!ac.length)return;const ym=monthKey(today()),assets=ac.filter(a=>a.f.group!=='Debts').reduce((s,a)=>s+(+a.f.val||0),0),debts=ac.filter(a=>a.f.group==='Debts').reduce((s,a)=>s+(+a.f.val||0),0),ex=ofType('Finances','networth','snap').find(s=>(s.f.date||'').slice(0,7)===ym);if(ex){if(ex.f.auto&&(ex.f.assets!==assets||ex.f.debts!==debts)){ex.f.assets=assets;ex.f.debts=debts;ex.f.date=todayK();put(ex,{silent:true});}return;}const r=create('entry',{hub:'Finances',tool:'networth',f:{t:'snap',assets,debts,date:todayK(),auto:true}});return r;}
 /* ===== Measurements ===== */
@@ -314,19 +313,8 @@ function payPeriod(){const t=todayK(),H=payHand(),src=ofType('Finances','income'
   return{x,amt:+x.f.amount||0,every:x.f.every||'Monthly',last,next,from,until,payToday:last===t,daysLeft:next?daysBetween(t,next):null,due,total,ahead,toCome,left:(+x.f.amount||0)-total,undated:subsAll.filter(s=>!+s.f.day),other};}
 const payWhen=P=>P.payToday?'Payday today':P.next?`Next payday ${P.daysLeft===1?'tomorrow':relDay(P.next).replace(/^(Today|Tomorrow)$/,s=>s.toLowerCase())}`:'No payday coming up';
 const payLbl=P=>P.payToday?'Payday today':P.next?'Next payday':'No payday coming up';
-function payDueRow(o){const hub='Finances',t=toolOf(hub,'bills'),late=!o.auto&&!o.paid&&o.past;
-  const st=o.paid?'Paid':o.kind==='sub'?(o.past?'Subscription · charged':'Subscription'):o.auto?(o.past?'Autopay · taken':'Autopay'):late?'Late · pay by hand':'Pay by hand';
-  return rowX({t:o.r.f.what,on:()=>entrySheet(hub,t,o.r),s:`${o.d===todayK()?'Today':mD(o.d)} · ${st}`,sc:o.paid||(o.auto&&o.past)?'ok':late?'late':null,r:[el('b',{class:'tnum',style:o.paid||(o.auto&&o.past)?'color:var(--ink-3)':null},money0(o.amt)),o.kind==='bill'&&!o.auto?tk(o.paid,on=>{markBill(o.r,o.d,on);App.refresh();},'Mark paid'):null]});}
-function payCard(){const P=payPeriod();if(!P)return null;const hub='Finances',it=toolOf(hub,'income'),onToday=todayLayout().some(z=>z.id==='m:Finances|income');
-  const head=el('div',{class:'payhd'},el('span',{class:'grow'},el('span',{class:'lbl'},payLbl(P)),el('b',{class:'payd'},P.next?`${DOW[fromK(P.next).getDay()]}, ${mD(P.next)}`:'—'),el('small',{},[P.every,P.last&&!P.payToday?`last paid ${mD(P.last)}`:null].filter(Boolean).join(' · '))),P.next&&!P.payToday?el('span',{class:'tmcdays'+(P.daysLeft<=3?' soon':'')},el('b',{class:'tnum'},String(P.daysLeft)),el('small',{},P.daysLeft===1?'day':'days')):null);
-  const card=Card({cls:'paycard'},head,el('div',{class:'paystats'},[[money0(P.amt),'Expected pay'],[money0(P.total),'Due this period'],[money0(Math.abs(P.left)),P.left<0?'Short':'Left after']].map(([v,l],i)=>el('div',{class:i===2&&P.left<0?'short':null},el('b',{class:'tnum'},v),el('small',{},l)))));
-  if(P.due.length)card.append(SectionLabel(P.next?`Due before ${mD(P.next)}`:'Due this period'),rows(P.due,payDueRow));
-  else card.append(Caption('Nothing due before your next payday.',{as:'p'}));
-  if(P.ahead.length&&P.ahead.length<P.due.length)card.append(Caption(`${money0(P.toCome)} still to come out`,{as:'p'}));
-  if(P.other.length)card.append(Caption(`Also coming in: ${P.other.map(o=>`${o.x.f.what} ${money0(o.amt)} ${mD(o.d)}`).join(', ')}`,{as:'p'}));
-  if(P.undated.length)card.append(el('p',{class:'small muted'},`${P.undated.length} subscription${P.undated.length>1?'s have':' has'} no renewal day, so ${P.undated.length>1?'they’re':'it’s'} not counted. `,lnk('Add the day',()=>{sSet('billTab','subs');App.go('tool',{hub,tool:'bills'});})));
-  card.append(el('div',{class:'abfb'},typeof c4PaySheet==='function'?Button('Plan this paycheck',{variant:'secondary',size:'sm',onclick:()=>c4PaySheet({x:P.x,d:P.payToday||!P.next?P.from:P.next})}):null,Button('Edit pay',{variant:'link',size:'sm',onclick:()=>entrySheet(hub,it,P.x)}),onToday?null:Button('Show on Today',{variant:'link',size:'sm',onclick:()=>{togglePin(hub,it);App.refresh();}})));
-  return card;}
+function payCard(){const P=payPeriod();if(!P||!(P.next||P.payToday))return null;const d=P.payToday?todayK():P.next,x=fnSrcOn(d)||P.x,each=String(x.f.every||'Monthly').toLowerCase();
+  return Card({cls:'paycard'},el('div',{class:'payhd'},el('span',{class:'grow'},el('span',{class:'lbl'},payLbl(P)),el('b',{class:'payd'},`${DOW[fromK(d).getDay()]}, ${mD(d)}`),el('small',{},`About ${money0(fnAmtOn(x,d))} · ${each}`)),P.payToday?null:el('span',{class:'tmcdays'+(P.daysLeft<=3?' soon':'')},el('b',{class:'tnum'},String(P.daysLeft)),el('small',{},P.daysLeft===1?'day':'days'))));}
 /* Today: the Income card is your pay period at a glance */
 function payTodayCard(line){const P=payPeriod(),hub='Finances',it=toolOf(hub,'income');if(!P)return{sub:'Add your paycheck to see paydays',act:Button('Add',{variant:'secondary',size:'sm',onclick:()=>entrySheet(hub,it,null,{type:'source'})}),body:null};
   const sub=`${payWhen(P)} · about ${money0(P.amt)}`,act=P.next&&!P.payToday?el('span',{class:'tmcdays'+(P.daysLeft<=3?' soon':'')},el('b',{class:'tnum'},String(P.daysLeft)),el('small',{},P.daysLeft===1?'day':'days')):null;

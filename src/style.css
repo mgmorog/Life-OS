@@ -5866,3 +5866,15 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .debtpg{display:grid;gap:var(--s4)}
 .debtsum,.fndebt{display:grid;gap:var(--s3)}
 .debtpg .list>.li+.li::before{left:calc(var(--pad) + var(--size-40) + var(--s2))!important}
+
+/* v449 · Budget */
+.bgsum{display:grid;gap:var(--s3)}
+.bgbar{display:flex;gap:2px;height:10px;border-radius:var(--r-full);overflow:hidden;background:var(--n2)}
+.bgbar i{display:block;min-width:3px}
+.bgbar .bgNeed,.bgkey .bgNeed::before{background:var(--sage-700)}
+.bgbar .bgWant,.bgkey .bgWant::before{background:var(--sage-300)}
+.bgbar .bgSavings,.bgkey .bgSavings::before{background:var(--sage-500)}
+.bgkey{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);color:var(--text-muted)}
+.bgkey span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:var(--r-full);margin-right:6px}
+.bgkey b{font-weight:var(--fw-medium);color:var(--text)}
+.bgtot{font-size:var(--fs-row);font-weight:var(--fw-medium);color:var(--text)}

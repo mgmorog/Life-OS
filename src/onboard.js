@@ -132,6 +132,7 @@ const TOOL_INTRO={
  spending:{say:'See where your money goes each month, and how it compares to your plan.',shows:[['I','This month by category'],['R','Spent vs. your plan']],add:'Add an expense',run:(hub,t)=>expenseSheet(hub,t)},
  income:{say:'Your paychecks and other income, counted on each payday.',shows:[['T','Your next payday and what’s due before it'],['I','Money in vs. money out']],add:'Set up payday',run:()=>paydaySheet(),inline:(box)=>paydayForm(box,{intro:true}),inlineHead:'Set up your payday'},
  bills:{say:'Every bill and when it’s due, so nothing sneaks up on you.',shows:[['T','Bills due in the next two days'],['S','Paid bills count toward spending']],add:'Add your first bill'},
+ budget:{say:'Each paycheck split into needs, wants and savings.',shows:[['I','What’s left to budget']],add:'Add a budget line'},
  savings:{say:'Savings goals, with progress toward each one.',shows:[['I','Progress over time']],add:'Add a savings goal'},
  chores:{say:'Chores that come back on their own schedule, so the house never falls behind.',shows:[['T','Chores that are due'],['R','Chores done this week']],add:'Add your first chore'},
  upkeep:{say:'Seasonal checks and home maintenance, from filters to gutters.',shows:[['T','Upkeep that’s due']],add:'Add a recurring task'},
@@ -158,7 +159,7 @@ const TOOL_INTRO={
 };
 const toolKey=(hub,id)=>`${hub}/${id}`;
 function toolFresh(hub,t){if(OB_TEST()&&!window.__LIFEOS_INTROS__)return false;const s=get.settings(),key=toolKey(hub,t.id),ti=TOOL_INTRO[t.id]||t.intro;if(!ti||(s.toolSeen||{})[key])return false;
-  if(t.id==='prep'&&(prepCfg().f.plan||[]).length)return false;if(t.id==='packing')return false;return entries(hub,t.id).length===0;}
+  if(t.id==='prep'&&(prepCfg().f.plan||[]).length)return false;if(t.id==='packing'||t.id==='budget')return false;return entries(hub,t.id).length===0;}
 function toolMark(field,key,v=true){const s=get.settings();put(Object.assign({},DEFAULT_SETTINGS,s,{[field]:Object.assign({},s[field],{[key]:v})}),{silent:true});}
 function toolIntroPage(page,hub,t){const ti=TOOL_INTRO[t.id]||t.intro,key=toolKey(hub,t.id),c=cfg(hub,t.id);if(!(get.settings().toolFresh||{})[key])toolMark('toolFresh',key);
   toolHead(page,hub,t,{actions:[]});

@@ -16,7 +16,7 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
     C('entry',{hub:'Career',tool:'perfprep',f:{what:'Shipped intake',status:'Win',person:'',date:'2026-03-01'}});C('entry',{hub:'Career',tool:'perfprep',f:{what:'Lead a client workshop',status:'Goal',person:''}});
     C('entry',{hub:'Career',tool:'skills',f:{what:'SQL',level:4,target:5}});C('entry',{hub:'Career',tool:'skills',f:{t:'cert',what:'Lean',state:'Studying'}});
     L.t.setSettings({hubShown:Object.assign({},L.get.settings().hubShown||{},{Career:['sidebiz']})});window.__career.crMigrate();});
-  {const r=await ev(()=>{const L=window.__lifeos,E=L.get.all('entry');const f=(h,t)=>E.filter(x=>x.hub===h&&x.tool===t&&!(x.f&&x.f.t==='cfg'));return{people:f('Career','network').map(x=>[x.f.what,x.f.last,x.f.v391,(x.f.notes||[]).length]),sb:f('Finances','sidebiz').length,sbC:f('Career','sidebiz').length,story:f('Career','jobs').filter(x=>x.f.t==='story').map(x=>x.f.what),win:f('Career','wins').map(x=>x.f.what),rev:(L.get.settings().career||{}).revNotes,lv:f('Career','skills').filter(x=>!x.f.t).map(x=>x.f.lv),cert:f('Career','skills').filter(x=>x.f.t==='cert').map(x=>x.f.state),fin:(L.get.settings().hubShown||{}).Finances};});
+  {const r=await ev(()=>{const L=window.__lifeos,E=L.get.all('entry');const f=(h,t)=>E.filter(x=>x.hub===h&&x.tool===t&&!(x.f&&x.f.t==='cfg'));return{people:f('Career','network').map(x=>[x.f.what,x.f.last,x.f.v391,(x.f.notes||[]).length]),sb:f('Finances','sidebiz').length,sbC:f('Career','sidebiz').length,story:f('Career','jobs').filter(x=>x.f.t==='story').map(x=>x.f.what),win:f('Career','wins').map(x=>x.f.what),rev:(L.get.settings().career||{}).revNotes,lv:f('Learning','lskills').map(x=>x.f.lv),cert:f('Career','skills').filter(x=>x.f.t==='cert').map(x=>x.f.state),fin:(L.get.settings().hubShown||{}).Finances};});
     ok('Networking contacts become People with last in touch and notes',r.people.length===1&&r.people[0][1]==='2026-01-10'&&r.people[0][2]===1&&r.people[0][3]>=2,r.people);
     ok('Side business moves to Finances and stays on',r.sb===1&&r.sbC===0&&(r.fin||[]).includes('sidebiz'),r);
     ok('Interview prep becomes stories in Job search',r.story.includes('Tell me about yourself'),r.story);
@@ -54,13 +54,15 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   {const r=await ev(()=>{const L=window.__lifeos,g=L.create('goal',{title:'Reach senior consultant',area:'Career',steps:[],track:'milestones'});const w=window.__career.crWinsAll().find(x=>x.f.what==='Closed three awards early');w.f.goal=g.id;L.put(w);const g2=L.get.id(g.id);const a=(g2.steps||[]).filter(s=>s.win===w.id&&s.d).length;w.f.goal=null;L.put(w);const b2=(L.get.id(g.id).steps||[]).filter(s=>s.win===w.id).length;return[a,b2];});ok('a win linked to a goal moves it, and unlinking takes it back',r[0]===1&&r[1]===0,r);}
   ok('wins show filter chips',await ev(()=>[...document.querySelectorAll('#view .chip')].some(c=>c.textContent.trim()==='Feedback')));
   await ev(()=>window.__career.sh.win(null,{preset:{fb:true}}));await p.waitForTimeout(500);
-  ok('the win sheet has Type, Date, Role, Skills and Evidence',await ev(()=>{const s=document.querySelector('.sheet.on').innerText;return /Type/.test(s)&&/Date/.test(s)&&/Role/.test(s)&&/Skills/.test(s)&&/Evidence/.test(s)&&/From/.test(s);}));
+  ok('the win sheet has Type, Date, Role and Evidence, and no Skills',await ev(()=>{const s=document.querySelector('.sheet.on').innerText;return /Type/.test(s)&&/Date/.test(s)&&/Role/.test(s)&&!/Skills/.test(s)&&/Evidence/.test(s)&&/From/.test(s);}));
   await closeAll();
 
   /* skills and credentials */
   await ev(()=>{const C=window.__lifeos.create,ad=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};C('entry',{hub:'Career',tool:'skills',f:{t:'cert',what:'CRA',state:'Held',renew:ad(70),cneed:80,cgot0:40,log:[{id:'a',t:'Webinar',n:2,date:ad(-5)}],steps:[]}});});
   await go('tool',{hub:'Career',tool:'skills'});
-  {const t=await view();ok('credentials show CE hours toward renewal',/42 of 80 CE hours/.test(t),t);ok('skills show a level word',/Strong|Capable|Learning|Can teach/.test(t),t);}
+  {const t=await view();ok('credentials show CE hours toward renewal',/42 of 80 CE hours/.test(t),t);ok('v450 Career has credentials only',/Credentials/.test(t)&&!/Strong|Capable|Can teach|SQL/.test(t),t);}
+  await go('tool',{hub:'Learning',tool:'lskills'});{const t=await view();ok('v450 Skills live in Learning under a status, and no wins',/SQL/.test(t)&&/Developing/.test(t)&&!/\bwins?\b/i.test(t),t);}
+  ok('v450 the résumé keeps its own skills when Skills is emptied',await ev(()=>{const L=window.__lifeos;L.get.all('entry').filter(x=>x.tool==='lskills').forEach(x=>L.remove?L.remove(x.id):null);return (window.__career.crS().me.skills||'').includes('SQL')&&window.__career.crResumeModel({}).skills.includes('SQL');}));
   ok('CE hours add up from the log',await ev(()=>{const A=window.__career,c=A.crCerts().find(x=>x.f.what==='CRA');return A.crRenewSoon().c.id===c.id&&/38 CE hours to go/.test(A.crRenewSoon().text);}));
 
   /* calendar */

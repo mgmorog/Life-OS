@@ -1,5 +1,5 @@
 /* ---------- v391 · Career, rebuilt (part 1 of 3): data, migration, modules and their pages ----------
-   Six core modules (Wins, Roles, Skills & credentials, Job search, People, Documents) and one optional (1:1s).
+   Six core modules (Wins, Roles, Credentials, Job search, People, Documents) and one optional (1:1s).
    Side business moved to Finances, Interview prep into Job search, Review prep became an output, Networking became People.
    Part 2 (career2.js) is the Career page, outputs and the hooks into the rest of Life OS. Part 3 (career3.js) is Claude. */
 const CR='Career';
@@ -17,7 +17,6 @@ Object.assign(P,{
   eye:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff:'<path d="M3 3l18 18M10.6 6.2A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3 3.6M6.6 7.7A15 15 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 4-.9"/>',
   sparkc:'<path d="M12 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7z"/>'});
-const CR_LV=['Learning','Capable','Strong','Can teach'];
 const CR_SIZE=[['small','Small'],['notable','Notable'],['big','Big']];
 const CR_PTS={small:2,notable:3,big:8};
 const CR_STAGES=['Saved','Applied','Interviewing','Offer'];
@@ -55,7 +54,6 @@ const crRoles=()=>ofType(CR,'roles','').sort((a,b)=>(b.f.end?b.f.start||'':'9'+(
 /* v436 · a role with an end date still ahead is current until that day */const crOpenRole=r=>!r.f.end||r.f.end>=todayK();const crCurRole=()=>{const L=crRoles().filter(r=>!crSoonRole(r)&&crOpenRole(r));return L.find(r=>!r.f.par)||L[0]||null;};
 function crRoleOf(w){if(w.f.role){const r=get.id(w.f.role);if(r&&!r.deleted)return r;}const d=w.f.date;if(!d)return null;return crRoles().filter(r=>!r.f.par).find(r=>(r.f.start||'0')<=d&&(!r.f.end||r.f.end>=d))||null;}
 const crRoleWins=r=>crWinsOnly().filter(w=>{const o=crRoleOf(w);return !!o&&o.id===r.id;});
-const crSkills=()=>ofType(CR,'skills','').sort((a,b)=>crLv(b)-crLv(a)||(a.f.what||'').localeCompare(b.f.what||''));
 const crCerts=()=>ofType(CR,'skills','cert');
 const crCourses=()=>lnCourses().filter(c=>c.f.work).sort((a,b)=>(b.f.finOn||'9').localeCompare(a.f.finOn||'9'));
 const crJobs=()=>ofType(CR,'jobs','');
@@ -63,11 +61,6 @@ const crStories=()=>ofType(CR,'jobs','story');
 const crPeople=()=>ofType(CR,'network','').sort((a,b)=>(a.f.what||'').localeCompare(b.f.what||''));
 const crDocs=()=>ofType(CR,'cdocs','').sort(crByDate);
 const crLv=x=>x.f.lv!=null&&x.f.lv!==''?Math.max(0,Math.min(3,+x.f.lv)):(+x.f.level>=5?3:+x.f.level===4?2:+x.f.level===3?1:0);
-const crProof=s=>crWinsOnly().filter(w=>(w.f.skills||[]).includes(s.id));
-const crEndorse=s=>crFbAll().filter(w=>(w.f.skills||[]).includes(s.id));
-/* a skill with no linked win in 12 months has gone quiet: the number of months, or 0 */
-function crQuiet(s){const p=crProof(s).map(w=>w.f.date).filter(Boolean).sort(),last=p[p.length-1],tk=todayK();
-  if(last)return daysBetween(last,tk)>365?Math.floor(daysBetween(last,tk)/30.4):0;const born=s.createdAt?k(new Date(s.createdAt)):tk;return daysBetween(born,tk)>365?Math.floor(daysBetween(born,tk)/30.4):0;}
 const crCe=c=>Math.round(((+c.f.cgot0||0)+(c.f.log||[]).reduce((n,e)=>n+(+e.n||0),0)+lnCeFor(c.id).reduce((n,e)=>n+(+e.n||0),0))*10)/10;
 const crCertHeld=c=>(c.f.state||'Held')!=='Working toward'&&c.f.state!=='Studying';
 const crPersonDue=x=>{const ev=+x.f.every||0;if(!ev)return null;if(!x.f.last)return{over:true,days:null};const n=addK(x.f.last,ev);return{over:n<=todayK(),on:n,days:daysBetween(n,todayK())};};
@@ -146,7 +139,7 @@ const crSwipe=(node,{right,left})=>{try{return swipeAct(node,{right,left});}catc
 const crDel=(x,word)=>{const c=clone(x);remove(x.id);App.refresh();toast(`${word} deleted`,()=>{put(c);App.refresh();});};
 
 /* ---------- migration: old Career modules move into the new ones, once, on every device ---------- */
-function crMigrate(){const s=get.settings(),moved={n:0},sh=Object.assign({},s.hubShown||{}),hid=Object.assign({},s.hubHidden||{});let chS=false;
+function crMigrate(){const s=get.settings(),moved={n:0},sh=Object.assign({},s.hubShown||{}),hid=Object.assign({},s.hubHidden||{});let chS=false;const resSk=[];
   get.all('entry').forEach(x=>{if(x.hub!==CR||isCfg(x))return;const f=x.f||{};let ch=false;
     if(x.tool==='sidebiz'){x.hub='Finances';ch=true;}
     else if(x.tool==='interview'){x.tool='jobs';x.f={t:'story',what:f.what,kind:f.status||'Story',co:f.co||'',note:f.note||''};ch=true;}
@@ -157,7 +150,10 @@ function crMigrate(){const s=get.settings(),moved={n:0},sh=Object.assign({},s.hu
     else if(x.tool==='skills'&&f.t==='cert'&&f.state==='Studying'){f.state='Working toward';ch=true;}
     else if(x.tool==='skills'&&f.t==='cert'&&f.cgot!=null&&f.cgot!==''&&f.cgot0==null){f.cgot0=(+f.cgot||0)-(f.log||[]).reduce((n,e)=>n+(+e.n||0),0);if(f.cgot0<0)f.cgot0=0;ch=true;}
     else if(x.tool==='wins'&&!f.fb&&/^Feedback from /.test(f.impact||'')){f.fb=true;f.from=f.impact.replace(/^Feedback from /,'');f.impact='';ch=true;}
+    /* v450 · skills move to Learning; the résumé keeps its own list of them */
+    if(x.tool==='skills'&&!f.t){if(crLv(x)>=1)resSk.push(x.f.what);x.hub='Learning';x.tool='lskills';ch=true;}
     if(ch){put(x,{silent:true});moved.n++;}});
+  if(resSk.length&&(crS().me||{}).skills==null)crSet({me:Object.assign({},crS().me||{},{skills:resSk.join('\n')})});
   /* modules that were on stay on in their new home */
   if((sh[CR]||[]).includes('sidebiz')){sh.Finances=[...new Set([...(sh.Finances||[]),'sidebiz'])];sh[CR]=(sh[CR]||[]).filter(x=>x!=='sidebiz');chS=true;}
   if(entries(CR,'oneonones').length&&!(sh[CR]||[]).includes('oneonones')&&!(hid[CR]||[]).includes('oneonones')){sh[CR]=[...(sh[CR]||[]),'oneonones'];chS=true;}
@@ -186,8 +182,7 @@ const crSegRow=(ctx,box,D,key,label,opts,{icon='list',redraw})=>{box.append(ctx.
 const crPickRow=(ctx,box,D,key,label,opts,{icon='list',none='None',redraw})=>{const cur=opts.find(o=>o[0]===D[key]);box.append(ctx.row(key,icon,label,cur?cur[1]:none,{tap:()=>{const L=[[null,none],...opts];menuAt(L.map(([v,l])=>({label:l,onclick:()=>{D[key]=v;redraw();}})));}}));};
 
 /* ---------- Wins ---------- */
-const crSugMap=new WeakMap();
-const crWinF=(o={})=>Object.assign({what:'',fb:false,from:'',date:todayK(),size:'notable',role:null,skills:[],goal:null,impB:'',impA:'',impU:'',sit:'',act:'',res:'',note:'',photos:[],files:[]},o);
+const crWinF=(o={})=>Object.assign({what:'',fb:false,from:'',date:todayK(),size:'notable',role:null,goal:null,impB:'',impA:'',impU:'',sit:'',act:'',res:'',note:'',photos:[],files:[]},o);
 function crWinSheet(rec,{preset=null,after=null}={}){const isEdit=!!rec,D=isEdit?Object.assign(crWinF(),clone(rec.f)):crWinF(preset||{});if(!D.role&&!isEdit){const r=crCurRole();if(r)D.role=r.id;}let storyOpen=!!(D.sit||D.act||D.res);
   return crForm({title:isEdit?(D.fb?'Edit feedback':'Edit win'):(D.fb?'New feedback':'New win'),word:D.fb?'feedback':'win',D,isEdit,label:D.fb?'What they said':'Win',ph:D.fb?'Their words, as close as you can':'What did you get done?',area:true,
     details:(ctx,box,D,rd)=>{box.append(ctx.row('type','list','Type',seg([['win','Win'],['fb','Feedback']],D.fb?'fb':'win',v=>{D.fb=v==='fb';rd();}),{expand:false}));
@@ -195,7 +190,6 @@ function crWinSheet(rec,{preset=null,after=null}={}){const isEdit=!!rec,D=isEdit
       crDateRow(ctx,box,D,'date','Date',{blank:false,redraw:rd});
       if(!D.fb)box.append(ctx.row('size','star','Size',seg(CR_SIZE,D.size||'notable',v=>{D.size=v;rd();}),{expand:false}));
       crPickRow(ctx,box,D,'role','Role',crRoles().map(r=>[r.id,`${r.f.what}${r.f.co?' · '+r.f.co:''}`]),{icon:'steps',none:'Not linked',redraw:rd});
-      const sk=(D.skills||[]).map(crName).filter(Boolean);box.append(ctx.row('skills','bolt','Skills',sk.length?sk.join(', '):'None'),ctx.panel('skills','crskp',crChipsPick(()=>[...crSkills().map(s=>[s.id,s.f.what]),...(crSugMap.get(D)||[]).filter(n=>!crSkills().some(s=>s.f.what.toLowerCase()===n.toLowerCase())).map(n=>['new:'+n,'+ '+n,true])],()=>D.skills||[],v=>{if(String(v).startsWith('new:')){const s=create('entry',{hub:CR,tool:'skills',f:{what:v.slice(4),lv:0,note:''}});D.skills=[...(D.skills||[]),s.id];crSugMap.set(D,(crSugMap.get(D)||[]).filter(n=>n!==v.slice(4)));return;}D.skills=(D.skills||[]).includes(v)?D.skills.filter(x=>x!==v):[...(D.skills||[]),v];},{add:draw=>askFields({title:'New skill',addLabel:'Add',isEdit:false,word:'skill',fields:[F('what','Skill')],save:F2=>{const s=create('entry',{hub:CR,tool:'skills',f:{what:F2.what,lv:0,note:''}});D.skills=[...(D.skills||[]),s.id];draw();}})})));
       if(!D.fb){crPickRow(ctx,box,D,'goal','Counts toward',crGoals().filter(g=>!g.finished).map(g=>[g.id,g.title]),{icon:'target',none:'No goal',redraw:rd});
         const imp=crImpact({f:D});box.append(ctx.row('imp','chart','Impact',imp||'None'),ctx.panel('imp','crimp',el('div',{class:'crimpg',onclick:e=>e.stopPropagation()},...[['impB','Before','30'],['impA','After','14'],['impU','Unit','days']].map(([kk,l,p])=>el('label',{class:'field'},el('span',{class:'eyebrow'},l),el('input',{value:D[kk]??'',placeholder:p,inputmode:kk==='impU'?null:'decimal',oninput:e=>{D[kk]=e.target.value;}}))))));}},
     extra:(body,D,update)=>{if(D.fb){body.append(SectionLabel('Evidence'),photosEditor(D,{compact:true}),crFilesEditor(D,{word:'file'}));return;}const sb=el('div');const drawS=()=>{sb.replaceChildren(el('button',{class:'ob-more',type:'button','aria-expanded':String(storyOpen),onclick:()=>{storyOpen=!storyOpen;drawS();}},el('span',{class:'grow'},el('b',{style:'font-weight:var(--fw-medium)'},'Story'),el('small',{},'Situation, action, result · for interviews')),el('span',{class:'chev',style:storyOpen?'transform:rotate(90deg)':'',html:ic('chevr',IC.sm)})),
@@ -206,9 +200,9 @@ function crWinSheet(rec,{preset=null,after=null}={}){const isEdit=!!rec,D=isEdit
     del:isEdit?()=>crDel(rec,D.fb?'Feedback':'Win'):null});}
 function crAfterWin(r){try{if(typeof crAiAfterWin==='function')crAiAfterWin(r);}catch(e){}try{crCalSync();}catch(e){}}
 function crQuickWin(text,{date=null,role=null}={}){const D=crWinF({what:text.trim(),date:date||todayK()});const cr0=crCurRole();if(role)D.role=role;else if(cr0)D.role=cr0.id;const r=create('entry',{hub:CR,tool:'wins',f:D});crAfterWin(r);return r;}
-function crWinRow(x,{sub=null,plain=false}={}){const fb=crIsFb(x),imp=crImpact(x),sk=(x.f.skills||[]).map(crName).filter(Boolean),sz=crSize(x);
-  const n=Row({as:'div',cls:'crwin'+(fb?' fb':''),style:''},el('span',{class:'crwi',html:ic(fb?'mail':'trophy',IC.md)}),el('button',{class:'grow',type:'button',style:'text-align:left;min-width:0',onclick:()=>crWinSheet(x)},el('b',{style:'font-weight:var(--fw-medium)'},fb?`“${x.f.what}”`:x.f.what),el('small',{},sub||(plain?[fb?(x.f.from?'from '+x.f.from:'Feedback'):null,imp||null]:null)?.filter(Boolean).join(' · ')||[plain?null:crMY(x.f.date),fb?(x.f.from?'from '+x.f.from:'Feedback'):(sz!=='notable'&&!plain?CR_SIZE.find(s=>s[0]===sz)[1]:null),imp||null,plain?null:sk.slice(0,2).join(', ')||null].filter(Boolean).join(' · '))),((x.f.photos||[]).length||(x.f.files||[]).length)?el('span',{class:'crclip',title:'Has evidence',html:ic('image',IC.xs)}):null);
-  crPeek(n,()=>[el('b',{},fb?`“${x.f.what}”`:x.f.what),el('small',{},[crFull(x.f.date),fb?x.f.from:CR_SIZE.find(s=>s[0]===sz)[1],imp].filter(Boolean).join(' · ')),x.f.res?el('p',{},x.f.res):null,sk.length?el('div',{class:'chips'},sk.map(s=>el('span',{class:'chip'},s))):null]);
+function crWinRow(x,{sub=null,plain=false}={}){const fb=crIsFb(x),imp=crImpact(x),sz=crSize(x);
+  const n=Row({as:'div',cls:'crwin'+(fb?' fb':''),style:''},el('span',{class:'crwi',html:ic(fb?'mail':'trophy',IC.md)}),el('button',{class:'grow',type:'button',style:'text-align:left;min-width:0',onclick:()=>crWinSheet(x)},el('b',{style:'font-weight:var(--fw-medium)'},fb?`“${x.f.what}”`:x.f.what),el('small',{},sub||(plain?[fb?(x.f.from?'from '+x.f.from:'Feedback'):null,imp||null]:null)?.filter(Boolean).join(' · ')||[plain?null:crMY(x.f.date),fb?(x.f.from?'from '+x.f.from:'Feedback'):(sz!=='notable'&&!plain?CR_SIZE.find(s=>s[0]===sz)[1]:null),imp||null].filter(Boolean).join(' · '))),((x.f.photos||[]).length||(x.f.files||[]).length)?el('span',{class:'crclip',title:'Has evidence',html:ic('image',IC.xs)}):null);
+  crPeek(n,()=>[el('b',{},fb?`“${x.f.what}”`:x.f.what),el('small',{},[crFull(x.f.date),fb?x.f.from:CR_SIZE.find(s=>s[0]===sz)[1],imp].filter(Boolean).join(' · ')),x.f.res?el('p',{},x.f.res):null]);
   return crSwipe(n,{right:{label:'Edit',color:'var(--accent)',run:()=>crWinSheet(x)},left:{label:'Delete',color:'var(--red)',run:()=>crDel(x,fb?'Feedback':'Win')}});}
 function crVWins(page,hub,t){const f0=sVal('crWF','all'),all=crWinsAll(),rl=crRoles().filter(r=>all.some(w=>{const o=crRoleOf(w);return o&&o.id===r.id;})).slice(0,4);
   toolHead(page,hub,t,{actions:[moreB('Wins options',e=>Menu([{label:'Tell Claude about your week',icon:'spark',onclick:()=>crAiWeek()},{label:'Feedback from a pasted email',icon:'mail',onclick:()=>crFbEmail()},{label:'Review summary',icon:'clip',onclick:()=>crReviewSheet()},{label:'Interview stories',icon:'mic',onclick:()=>crStoriesSheet()}],{at:e})),plusB('win',()=>crWinSheet())]});
@@ -218,7 +212,7 @@ function crVWins(page,hub,t){const f0=sVal('crWF','all'),all=crWinsAll(),rl=crRo
     if(sug.length){const {x,at}=sug[0],pj=x.part&&get.id(x.part);page.append(Card({cls:'winq'},Caption('Was this a win?',{as:'p'}),el('b',{class:'winqt'},x.title),Caption([pj?pj.title:null,`done ${relDay(k(new Date(at))).toLowerCase()}`].filter(Boolean).join(' · '),{as:'p'}),el('div',{class:'chips',style:'margin-top:var(--s3)'},Chip('Log it',{selected:true,onclick:()=>crWinSheet(null,{preset:{what:x.title,date:k(new Date(at)),src:x.id}})}),Chip('Not a win',{onclick:()=>{const c=cfg(hub,'wins');c.f.noSug=Object.assign({},c.f.noSug,{[x.id]:true});put(c);}}))));}}
   try{if(typeof crAiWinsCard==='function')crAiWinsCard(page);}catch(e){}
   if(all.length)page.append(chipsH([['all','All'],['win','Wins'],['fb','Feedback'],...rl.map(r=>['r:'+r.id,r.f.co||r.f.what])],f0,v=>sSet('crWF',v)));
-  const list=all.filter(x=>f0==='all'||(f0==='win'&&!crIsFb(x))||(f0==='fb'&&crIsFb(x))||(f0.startsWith('s:')&&(x.f.skills||[]).includes(f0.slice(2)))||(f0.startsWith('r:')&&(()=>{const o=crRoleOf(x);return o&&o.id===f0.slice(2);})()));
+  const list=all.filter(x=>f0==='all'||(f0==='win'&&!crIsFb(x))||(f0==='fb'&&crIsFb(x))||(f0.startsWith('r:')&&(()=>{const o=crRoleOf(x);return o&&o.id===f0.slice(2);})()));
   const byM={};list.forEach(x=>{const m=(x.f.date||todayK()).slice(0,7);(byM[m]=byM[m]||[]).push(x);});
   Object.keys(byM).sort().reverse().forEach(m=>page.append(lblRow(`${MONL[+m.slice(5)-1]} ${m.slice(0,4)}`),el('div',{class:'list'},byM[m].map(x=>crWinRow(x,{plain:true})))));
   if(!list.length)page.append(crEmpty('trophy','Wins big and small, ready for your next review or résumé.','Log your first win',()=>crWinSheet()));}
@@ -262,13 +256,7 @@ function crPasteRoles(){askFields({title:'Paste from LinkedIn',addLabel:'Find ro
 function crConfirmRoles(L){if(!L.length){toast('No roles found. Each role needs a line like “Oct 2024 – Present”.',null,'OK',{force:true});return;}
   c3Review({title:`Found ${L.length} role${L.length===1?'':'s'}`,intro:'Tick the ones to add. You can edit each one after.',applyLabel:'Add the ones I ticked',items:L.map(r=>({label:`${r.what}${r.co?' · '+r.co:''}`,sub:`${crMY(r.start)} – ${r.end?crMY(r.end):'now'}`,on:!crRoles().some(x=>x.f.what.toLowerCase()===String(r.what).toLowerCase()&&(x.f.co||'').toLowerCase()===String(r.co||'').toLowerCase()),run:()=>{const x=create('entry',{hub:CR,tool:'roles',f:crRoleF({what:c4Str(r.what,120),co:c4Str(r.co||'',120),start:isDk(r.start)?r.start:'',end:isDk(r.end)?r.end:'',note:c4Str(r.note||'',600)})});return()=>remove(x.id,{silent:true,hard:true});}}))});}
 
-/* ---------- Skills & credentials ---------- */
-function crSkillSheet(rec){const isEdit=!!rec,D=isEdit?Object.assign({lv:crLv(rec),note:''},clone(rec.f)):{what:'',lv:0,note:''};const lv0=D.lv;
-  return crForm({title:isEdit?'Edit skill':'New skill',word:'skill',D,isEdit,label:'Skill',ph:'Workday Grants configuration',
-    details:(ctx,box,D,rd)=>{box.append(ctx.row('lv','bolt','Level',null,{expand:false}),el('div',{class:'crlvseg'},seg(CR_LV.map((l,i)=>[i,l]),+D.lv||0,v=>{D.lv=v;rd();})));},
-    extra:(body,D)=>{body.append(fieldNotes('f-cr-snote','How you’re building it','Optional',D.note,v=>D.note=v,{rows:1,min:26}));if(isEdit){const p=crProof(rec),e2=crEndorse(rec);if(p.length||e2.length)body.append(SectionLabel('Proof'),el('div',{class:'list'},[...p,...e2].slice(0,8).map(w=>crWinRow(w))));}},
-    save:D=>{if(+D.lv!==+lv0||!isEdit)D.lvHist=[...(D.lvHist||[]),{d:todayK(),lv:+D.lv}];delete D.level;delete D.target;if(isEdit){rec.f=D;put(rec);toast('Saved');}else{create('entry',{hub:CR,tool:'skills',f:D});toast('Skill added');}},
-    del:isEdit?()=>crDel(rec,'Skill'):null});}
+/* ---------- credentials ---------- */
 function crCertSheet(rec,{preset=null}={}){const isEdit=!!rec,D=isEdit?Object.assign({state:'Held',log:[],steps:[]},clone(rec.f)):Object.assign({t:'cert',what:'',state:'Held',org:'',renew:'',cneed:'',cgot0:0,log:[],steps:[],exam:'',doc:null,goal:null,note:''},preset||{});const held0=isEdit&&crCertHeld(rec),renew0=isEdit?rec.f.renew:'';
   return crForm({title:isEdit?'Edit credential':'New credential',word:'credential',D,isEdit,label:'Credential',ph:'Certified Research Administrator',
     details:(ctx,box,D,rd)=>{box.append(ctx.row('state','badge','Status',seg([['Held','Held'],['Working toward','Working toward']],D.state==='Studying'?'Working toward':D.state||'Held',v=>{D.state=v;rd();}),{expand:false}));
@@ -284,20 +272,14 @@ function crCeEditor(D){const box=el('div',{class:'crfiles'});const draw=()=>{con
     el('button',{class:'qempty addrow',type:'button',onclick:()=>crCeAdd(D,draw)},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Log CE hours'));};draw();return box;}
 function crCeAdd(D,after){askFields({title:'CE hours',addLabel:'Log',isEdit:false,word:'entry',fields:[F('t','What (webinar, course, conference)'),F('src','Source or provider'),F('n','Hours','number'),F('date','Date','date')],save:E=>{D.log=[...(D.log||[]),{id:uid('ce'),t:E.t,src:E.src||'',n:+E.n||0,date:E.date||todayK()}];after&&after();}});}
 function crCourseSheet(rec){return lnCourseSheet(rec&&rec.hub==='Learning'?rec:null,{preset:{work:true}});}
-function crSkillRow(s){const lv=crLv(s),p=crProof(s),e2=crEndorse(s);
-  const n=Row({as:'div',cls:'crskill',style:''},el('button',{class:'grow',type:'button',style:'text-align:left;min-width:0',onclick:()=>crSkillSheet(s)},el('b',{style:'font-weight:var(--fw-medium)'},s.f.what),el('small',{},[p.length?`${p.length} win${p.length===1?'':'s'}`:'No wins linked yet',e2.length?`${e2.length} endorsement${e2.length===1?'':'s'}`:null].filter(Boolean).join(' · '))),
-    el('span',{class:'crlv l'+lv},CR_LV[lv]));
-  crPeek(n,()=>[el('b',{},s.f.what),el('small',{},CR_LV[lv]),p.slice(0,3).map(w=>el('p',{class:'small'},'• '+w.f.what)),e2.slice(0,1).map(w=>el('p',{class:'small'},`“${w.f.what}”`))]);
-  return crSwipe(n,{right:{label:'Edit',color:'var(--accent)',run:()=>crSkillSheet(s)},left:{label:'Delete',color:'var(--red)',run:()=>crDel(s,'Skill')}});}
 function crCertRow(c){const held=crCertHeld(c),got=crCe(c),need=+c.f.cneed||0,dl=c.f.renew?daysBetween(todayK(),c.f.renew):null;
   return crPeek(Row({as:'div',cls:'crcert',style:''},el('span',{class:'crri',html:ic('badge',IC.md)}),el('button',{class:'grow',type:'button',style:'text-align:left;min-width:0',onclick:()=>crCertSheet(c)},el('b',{style:'font-weight:var(--fw-medium)'},c.f.what),
       el('small',{},held?[c.f.renew?(dl<0?`Lapsed ${crFull(c.f.renew)}`:`Renews by ${crFull(c.f.renew)}`):'No renewal date',need?`${got} of ${need} CE hours`:null,c.f.doc?'Certificate on file':null].filter(Boolean).join(' · '):[c.f.exam?`Exam ${crFull(c.f.exam)}`:'Working toward',(c.f.steps||[]).length?`${(c.f.steps||[]).filter(x=>x.d).length} of ${c.f.steps.length} steps`:null].filter(Boolean).join(' · ')),need&&held?meter(Math.min(1,got/need)):null),
     held&&dl!=null&&dl<=183?pill(dl<0?'Lapsed':dl<=31?`${dl} days`:`${Math.round(dl/30.4)} mo`,dl<=92?'warn':'soft'):null),()=>[el('b',{},c.f.what),el('small',{},[c.f.org,held?'Held':'Working toward'].filter(Boolean).join(' · ')),(c.f.steps||[]).filter(x=>!x.d).slice(0,3).map(x=>el('p',{class:'small'},'○ '+x.t))]);}
-function crVSkills(page,hub,t){const S=crSkills(),C=crCerts(),held=C.filter(crCertHeld),want=C.filter(c=>!crCertHeld(c)),co=crCourses();
-  toolHead(page,hub,t,{actions:[plusB('skill',e=>Menu([{label:'Skill',icon:'bolt',onclick:()=>crSkillSheet()},{label:'Credential',icon:'badge',onclick:()=>crCertSheet()},{label:'Credential to work toward',icon:'target',onclick:()=>crCertSheet(null,{preset:{state:'Working toward'}})},{label:'Course or training',icon:'books',onclick:()=>crCourseSheet()}],{at:e}))]});
-  if(!S.length&&!C.length&&!co.length){page.append(crEmpty('bolt','Work skills with proof, and the credentials you keep current.','Add a skill',()=>crSkillSheet()));return;}
-  if(S.length)page.append(lblRow('Skills',lnk('Add',()=>crSkillSheet(),'plus')),el('div',{class:'list'},S.map(crSkillRow)));
-  page.append(lblRow('Credentials',lnk('Add',()=>crCertSheet(),'plus')),held.length?el('div',{class:'list'},held.map(crCertRow)):el('div',{class:'list'},el('button',{class:'qempty',onclick:()=>crCertSheet()},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Add a credential you hold')));
+function crVSkills(page,hub,t){const C=crCerts(),held=C.filter(crCertHeld),want=C.filter(c=>!crCertHeld(c)),co=crCourses();
+  toolHead(page,hub,t,{actions:[plusB('credential',e=>Menu([{label:'Credential',icon:'badge',onclick:()=>crCertSheet()},{label:'Credential to work toward',icon:'target',onclick:()=>crCertSheet(null,{preset:{state:'Working toward'}})},{label:'Course or training',icon:'books',onclick:()=>crCourseSheet()}],{at:e}))]});
+  if(!C.length&&!co.length){page.append(crEmpty('badge','Certifications and licenses, with renewals and CE hours.','Add a credential',()=>crCertSheet()));return;}
+  page.append(lblRow('Held',lnk('Add',()=>crCertSheet(),'plus')),held.length?el('div',{class:'list'},held.map(crCertRow)):el('div',{class:'list'},el('button',{class:'qempty',onclick:()=>crCertSheet()},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Add a credential you hold')));
   if(want.length)page.append(lblRow('Working toward'),el('div',{class:'list'},want.map(crCertRow)));
   page.append(lblRow('Courses and trainings',lnk('Add',()=>crCourseSheet(),'plus')),co.length?el('div',{class:'list'},co.map(c=>rowX({t:c.f.what,s:[c.f.org,lnCHours(c)?`${lnCHours(c)} h`:null,lnCDone(c)?crMY(c.f.finOn):'In progress',c.f.cert||(c.f.files||[]).length?'certificate on file':null].filter(Boolean).join(' · '),on:()=>crCourseSheet(c)}))):el('div',{class:'list'},el('button',{class:'qempty',onclick:()=>crCourseSheet()},el('span',{class:'pplus',html:ic('plus',IC.xs)}),'Add a course you finished')));}
 
@@ -445,10 +427,10 @@ function crPickDocs(kinds,sel,on){const L=crDocs().filter(d=>kinds.includes(d.f.
   const wins={id:'wins',name:'Wins',icon:'trophy',word:'win',view:(...a)=>crVWins(...a),fields:[F('what','What you got done','area'),DATE],title:x=>crIsFb(x)?`“${x.f.what}”`:x.f.what,sub:x=>[crMY(x.f.date),crImpact(x)].filter(Boolean).join(' · '),
     sum:l=>{const r=crReview(),n=l.filter(x=>!crIsFb(x)&&(x.f.date||'')>=r.since).length;return n?`${n} since ${r.last?'your review':'January'}`:'';},tile:()=>({v:crWinsOnly().length,sub:'wins'}),statusX:()=>{const r=crReview(),n=crWinsOnly().filter(x=>(x.f.date||'')>=r.since).length;return n?`${n} this half`:null;}};
   const roles={id:'roles',name:'Roles',icon:'steps',word:'role',view:(...a)=>crVRoles(...a),fields:[F('what','Title'),F('co','Employer'),F('start','Started','date'),F('end','Ended','date',{blank:true})],title:x=>x.f.what,sub:x=>[x.f.co,crSpan(x)].filter(Boolean).join(' · '),sum:l=>{const c=crCurRole();return c?`${c.f.what}${c.f.co?' · '+c.f.co:''}`:'';},tile:()=>({v:crRoles().length,sub:'roles'})};
-  const skills=Object.assign({},sk0||{},{id:'skills',name:'Skills & credentials',icon:'bolt',word:'skill',view:(...a)=>crVSkills(...a),fields:[F('what','Skill'),F('note','How you’re building it')],
+  const skills=Object.assign({},sk0||{},{id:'skills',name:'Credentials',icon:'badge',word:'credential',t:'cert',view:(...a)=>crVSkills(...a),fields:[F('what','Credential'),F('renew','Renews by','date',{blank:true}),F('note','Note')],
     types:{cert:{word:'credential',fields:[F('what','Credential'),F('renew','Renews by','date',{blank:true}),F('note','Note')]},course:{word:'course',fields:[F('what','Course'),F('hours','Hours','number',{blank:true}),DATE]}},
-    title:x=>x.f.what,sub:x=>x.f.t==='cert'?(crCertHeld(x)?'Held':'Working toward'):x.f.t==='course'?'Course':CR_LV[crLv(x)],
-    sum:()=>{const c=crCerts().filter(crCertHeld).filter(x=>x.f.renew).sort((a,b)=>a.f.renew.localeCompare(b.f.renew))[0];if(c){const d=daysBetween(todayK(),c.f.renew);if(d<=183)return d<0?`${c.f.what} lapsed`:`Renew in ${d<=31?d+' days':Math.round(d/30.4)+' mo'}`;}const n=crSkills().length;return n?`${n} skill${n===1?'':'s'}`:'';},tile:()=>({v:crSkills().length,sub:'skills'})});
+    title:x=>x.f.what,sub:x=>x.f.t==='cert'?(crCertHeld(x)?'Held':'Working toward'):x.f.t==='course'?'Course':'',
+    sum:()=>{const c=crCerts().filter(crCertHeld).filter(x=>x.f.renew).sort((a,b)=>a.f.renew.localeCompare(b.f.renew))[0];if(c){const d=daysBetween(todayK(),c.f.renew);if(d<=183)return d<0?`${c.f.what} lapsed`:`Renew in ${d<=31?d+' days':Math.round(d/30.4)+' mo'}`;}const n=crCerts().length;return n?`${n} credential${n===1?'':'s'}`:'';},tile:()=>({v:crCerts().length,sub:'credentials'})});
   const jobs={id:'jobs',name:'Job search',icon:'brief',word:'application',view:(...a)=>crVJobs(...a),fields:[F('what','Role'),F('co','Company'),F('status','Stage','select',{opts:JOB_ST}),F('url','Link'),F('note','Notes','area'),DATE],
     types:{story:{word:'story',fields:[F('what','Question, story or company'),F('kind','Kind','select',{opts:['Story','Question','Company']}),F('co','Company'),F('note','Your answer or notes','area')]}},
     title:x=>x.f.what,sub:x=>[x.f.co,crStage(x)].filter(Boolean).join(' · '),sum:l=>{if(!crSearchOn()&&!l.filter(x=>x.f.t!=='story'&&crStage(x)!=='Closed').length)return '';const L=crJobs().filter(x=>crStage(x)!=='Closed'),iv=L.filter(x=>crStage(x)==='Interviewing').length;return L.length?`${L.length} open${iv?` · ${iv} interviewing`:''}`:'';},tile:jobTile};
@@ -463,5 +445,6 @@ function crPickDocs(kinds,sel,on){const L=crDocs().filter(d=>kinds.includes(d.f.
   /* Side business lives in Finances now */if(sb&&HUBS.Finances&&!HUBS.Finances.tools.some(t=>t.id==='sidebiz'))HUBS.Finances.tools.push(sb);
   hub.up=null;hub.high=()=>{const n=crWinsOnly().filter(x=>(x.f.date||'')>=crReview().since).length;return n?['star',`${n} win${n>1?'s':''} since your last review`]:null;};})();
 Object.assign(TOOL_INTRO,{roles:{say:'Your roles, with dates and scope. They build your timeline and résumé.',shows:[['R','Your story so far']],add:'Add your current role'},cdocs:{say:'Résumés, recommendation letters, reviews and offers, in one private place.',shows:[['R','Your current résumé']],add:'Add a document'},network:{say:'Mentors, references and the people who help your career, with a nudge to keep in touch.',shows:[['T','Who to catch up with']],add:'Add a person'}});
-TOOL_INTRO.skills={say:'Work skills with proof, and the credentials you keep current.',shows:[['R','Renewals coming up']],add:'Add a skill'};
+TOOL_INTRO.skills={say:'Certifications and licenses, with renewals and CE hours.',shows:[['R','Renewals coming up']],add:'Add a credential'};
+TOOL_INTRO.lskills={say:'What you’re learning or already good at, and how confident you feel in each.',shows:[['R','Your skills']],add:'Add a skill'};
 TOOL_INTRO.jobs={say:'Applications from saved to offer, with follow-ups, prep and stories.',shows:[['T','Follow-ups that are due']],add:'Add an application'};

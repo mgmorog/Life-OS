@@ -5278,8 +5278,6 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 /* v436 */.crrole .grow>b{display:block;-webkit-line-clamp:none;overflow:visible}
 /* v436 · every role icon sits in one column, and the divider starts at the text */
 .list>:is(.swr,.li)+.swr:has(.crrole)::before{left:calc(var(--pad-row) + var(--size-36) + var(--s3) + var(--s3))!important}
-.crlv{flex:none;font-size:var(--fs-micro);font-weight:var(--fw-medium);padding:3px var(--s2);border-radius:var(--r-full);background:var(--n2);color:var(--text-muted);white-space:nowrap}
-.crlv.l1{background:var(--sage-50);color:var(--action-text)}.crlv.l2{background:var(--sage-100);color:var(--action-text)}.crlv.l3{background:var(--action);color:var(--on-accent)}
 .crquiet{background:var(--n2);color:var(--text-muted);font-size:var(--fs-micro);padding:3px var(--s2);border-radius:var(--r-full);white-space:nowrap}
 .crold{background:var(--amber-soft);color:var(--on-amber-soft);font-size:var(--fs-micro);padding:3px var(--s2);border-radius:var(--r-full);white-space:nowrap}
 .crcert .progress,.crcebar .progress{margin-top:var(--s1)}
@@ -5310,7 +5308,6 @@ button.crstat:active{transform:scale(var(--press));background:var(--n2)}
 .panel.crpin{padding:var(--s2) var(--s4) var(--s3)}
 .crchips{flex-wrap:wrap;padding:var(--s2) var(--s4) var(--s3)}
 .crchips .chip.ghost{background:transparent;border:var(--ring) dashed var(--sage-400);color:var(--action-text)}
-.crlvseg{padding:0 var(--s4) var(--s3)}.crlvseg .seg{width:100%}
 .crfiles{display:flex;flex-direction:column;gap:var(--s1)}
 .crfile{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-row);background:var(--surface-raised);border:var(--hairline) solid var(--edge)}
 .crfile b{display:block;font-weight:var(--fw-medium)}.crfile small{color:var(--text-muted);font-size:var(--fs-small)}
@@ -5878,3 +5875,13 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .bgkey span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:var(--r-full);margin-right:6px}
 .bgkey b{font-weight:var(--fw-medium);color:var(--text)}
 .bgtot{font-size:var(--fs-row);font-weight:var(--fw-medium);color:var(--text)}
+
+/* v450 · Skills */
+.skldots{display:inline-flex;gap:5px;flex:none}
+.skldots i{width:9px;height:9px;border-radius:var(--r-full);background:var(--n2);box-shadow:inset 0 0 0 1px var(--border)}
+.skldots i.on{background:var(--action);box-shadow:none}
+.sklrate{display:flex;justify-content:space-between;max-width:320px;padding:0 var(--s1)}
+.sklrate button{width:var(--size-48);height:var(--size-48);flex:none;border-radius:var(--r-full);display:grid;place-items:center;background:var(--surface-raised);border:var(--hairline) solid var(--border);color:var(--text-muted);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;transition:background var(--dur-fast),color var(--dur-fast)}
+.sklrate button.on{background:var(--action);border-color:var(--action);color:var(--on-dark)}
+.list>:is(.swr,.li)+.swr:has(>.crskill)::before,.list>.swr+.swr:has(.crskill)::before{left:0!important;margin-left:calc(var(--s4) + var(--s3))}
+.list .crskill{padding-right:var(--s1)!important}

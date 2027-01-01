@@ -2,7 +2,7 @@
    Modules as a row of circles you swipe, then one switch for Goals, Habits and Tasks.
    The area's own cards (hero, week, care…) keep their order underneath. */
 const AT_TABS=[['goals','Goals'],['habits','Habits'],['tasks','Tasks']];
-const AT_SHORT={'Meds and supplements':'Meds',Measurements:'Measure',Certifications:'Certificates','Daily check-in':'Check-in','Commonplace book':'Quotes','Emergency info':'Emergency','Faith practice':'Faith','Home improvements':'Projects','Home inventory':'Inventory','Important documents':'Documents','Insurance policies':'Insurance','Language practice':'Languages','Letters to future self':'Letters','Personal curriculum':'Curriculum','School planner':'School','Shareable wishlists':'Wishlists','Symptoms log':'Symptoms','Travel documents':'Documents','Year in review':'Year','Places I’ve been':'Places'};
+const AT_SHORT={'Meds and supplements':'Meds',Measurements:'Measure',Certifications:'Certificates','Daily check-in':'Check-in','Commonplace book':'Quotes','Faith practice':'Faith','Home improvements':'Projects','Home inventory':'Inventory','Important documents':'Documents','Language practice':'Languages','Letters to future self':'Letters','Personal curriculum':'Curriculum','School planner':'School','Shareable wishlists':'Wishlists','Symptoms log':'Symptoms','Travel documents':'Documents','Year in review':'Year','Places I’ve been':'Places'};
 const atOff=(name,id)=>!!AREA_SECS[name]&&secHidden(name).includes(id);
 const atShort=n=>AT_SHORT[n]||(n.length>13?n.split(/ and | & |, /)[0]:n);
 /* a module counts as used once it holds anything, its own settings record included */

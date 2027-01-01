@@ -47,8 +47,8 @@ const DEMO_BANK={
   compass:['Honesty','Health first','Family time','Craft','Curiosity'],
   experiments:['No phone before 9','Cold showers','Walking 1:1s'],lessons:['Ask for help earlier','Write things down'],
   journal:['Morning pages','Gratitude','Weekly reflection'],decisions:['Take the promotion','Lease vs buy car'],letters:['To me in 2030'],
-  renewals:['Driver’s license','Passport','Car registration','Amazon Prime'],documents:['Birth certificate','Lease','Car title'],
-  accounts:['M&T Bank','Fidelity','Verizon'],insurance:['Renters','Auto','Health'],emergency:['Emergency contacts'],estate:['Will','Beneficiaries'],
+  documents:['Birth certificate','Lease','Car title'],
+  
   school:['Soccer practice','Parent-teacher night'],familyinfo:['Shoe sizes','Allergies'],allowance:['Weekly allowance'],
   petcare:['Heartworm pill','Vet checkup','Flea treatment'],walks:['Morning walk','Park loop'],
   volunteer:['Food bank shift','Habitat build'],giving:['Red Cross','Local food bank'],faith:['Sunday service','Evening prayer']

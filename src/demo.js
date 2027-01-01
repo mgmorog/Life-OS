@@ -224,7 +224,6 @@ function clearDemo(){const s=get.settings(),snap=s.demoSnap,n=demoSweep().length
     setSettings(back);
     /* rewards earned on demo history: start fresh and rebuild quietly from your own data */
     if(recs.has('rewards'))remove('rewards',{silent:true,hard:true});try{rwCheck({quiet:true});}catch(e){console.warn(e);}
-    try{nwAutoSnap();}catch(e){}
     App.refresh();toast(`Demo cleared · ${ids.length} item${ids.length===1?'':'s'} removed`);}});}
 
 /* refresh an already-loaded demo with the current generator, keeping the original settings snapshot */

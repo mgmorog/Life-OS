@@ -13,8 +13,7 @@ const AREA_SETUP={
     asG('sleep','Sleep better','When you went to bed, when you got up, how rested you feel',['sleep'])],
   Finances:[asG('pay','Know when I get paid and what’s due','Your next payday and the bills before it',['income','bills'],{today:['income'],ask:{tool:'income',type:'source',head:'When do you get paid?',keys:['every','amount','start','acct','what'],labels:{every:'How often you’re paid',amount:'Take-home each payday',start:'Your next payday',what:'Source'},defs:{what:'Paycheck'}}}),
     asG('spend','See where my money goes','Log spending and watch it by category',['spending'],{today:['spending']}),
-    asG('save','Save for something','A goal, a date, and how much to put aside',['savings'],{ask:{tool:'savings',head:'What are you saving for?',keys:['what','target','by']}}),
-    asG('worth','Track what I own and owe','Accounts and debts in one number',['networth'])],
+    asG('save','Save for something','A goal, a date, and how much to put aside',['savings'],{ask:{tool:'savings',head:'What are you saving for?',keys:['what','target','by']}})],
   Home:[asG('chores','Keep up with chores','A light rotation so nothing piles up',['chores'],{ask:{tool:'chores',head:'One chore to start with',keys:['what','room','every'],labels:{every:'Every how many days'},defs:{every:7}}}),
     asG('upkeep','Remember home upkeep','Filters, gutters and smoke alarms on a schedule',['upkeep'],{ask:{tool:'upkeep',head:'One upkeep job',keys:['what','every'],labels:{every:'Every how many days'},defs:{every:90}}}),
     asG('info','Keep home info in one place','Warranties, models and who to call',['info'])],
@@ -140,8 +139,6 @@ const AREA_TODO={
     {key:'payday',tool:'income',t:'Add your payday',sub:'How often, how much and where it lands',done:()=>ofType('Finances','income','source').length>0,go:()=>paydaySheet()},
     {key:'bills',tool:'bills',t:'Add your bills',sub:'Rent, utilities, subscriptions',done:()=>entries('Finances','bills').some(x=>!isCfg(x)),go:()=>entrySheet('Finances',toolOf('Finances','bills'))},
     {key:'budget',tool:'spending',t:'Set a budget',sub:'A monthly amount for the categories you care about',done:()=>Object.keys(spendPlanMap()).length>0,go:()=>budgetSheet()},
-    {key:'accts',tool:'networth',t:'Add your accounts',sub:'Checking and savings, with today’s balance',done:()=>{try{return nwAccts().some(a=>a.f.group!=='Debts');}catch(e){return false;}},go:()=>entrySheet('Finances',toolOf('Finances','networth'),null,{type:'acct',preset:{group:'Cash'}})},
-    {key:'debts',tool:'networth',t:'Add any debts',sub:'Loans and cards, so net worth is the real number',done:()=>{try{return nwAccts().some(a=>a.f.group==='Debts');}catch(e){return false;}},go:()=>entrySheet('Finances',toolOf('Finances','networth'),null,{type:'acct',preset:{group:'Debts'}})},
     {key:'savings',tool:'savings',t:'Add a savings goal',sub:'What it’s for and how much',done:()=>entries('Finances','savings').some(x=>!isCfg(x)),go:()=>entrySheet('Finances',toolOf('Finances','savings'))}],
 };
 function budgetSheet(){const c=cfg('Finances','spending'),plan=Object.assign({},c.f.plan||{});askFields({title:'Monthly budget',addLabel:'Save',fields:SPEND_CATS.map(n=>F(n,n,'number',{blank:true})),D:plan,save:D=>{c.f.plan={};SPEND_CATS.forEach(n=>{if(+D[n]>0)c.f.plan[n]=+D[n];});put(c);App.refresh();}});}

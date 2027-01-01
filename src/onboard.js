@@ -133,7 +133,6 @@ const TOOL_INTRO={
  income:{say:'Your paychecks and other income, counted on each payday.',shows:[['T','Your next payday and what’s due before it'],['I','Money in vs. money out']],add:'Set up payday',run:()=>paydaySheet(),inline:(box)=>paydayForm(box,{intro:true}),inlineHead:'Set up your payday'},
  bills:{say:'Every bill and when it’s due, so nothing sneaks up on you.',shows:[['T','Bills due in the next two days'],['S','Paid bills count toward spending']],add:'Add your first bill'},
  savings:{say:'Savings goals, with progress toward each one.',shows:[['I','Progress over time']],add:'Add a savings goal'},
- networth:{say:'Your accounts and debts, so you can watch your net worth grow.',shows:[['I','A monthly snapshot']],add:'Add an account'},
  chores:{say:'Chores that come back on their own schedule, so the house never falls behind.',shows:[['T','Chores that are due'],['R','Chores done this week']],add:'Add your first chore'},
  upkeep:{say:'Seasonal checks and home maintenance, from filters to gutters.',shows:[['T','Upkeep that’s due']],add:'Add a recurring task'},
  info:{say:'Appliances, warranties, the plumber’s number and the Wi-Fi details, in one place.',shows:[['F','Find any of it from search']],add:'Add an appliance'},

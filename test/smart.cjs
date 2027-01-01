@@ -42,8 +42,6 @@ const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/
   // 23 · subscription learner
   await ev(()=>{for(let i=1;i<=3;i++){const d=new Date();d.setMonth(d.getMonth()-i+1);d.setDate(Math.min(d.getDate(),20));window.__lifeos.create('entry',{hub:'Finances',tool:'spending',f:{what:'Streamly',amount:15.99,cat:'Other',date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}});}});
   ok('subscription spotter flags Streamly',(await ev(()=>window.__lifeos.sm.learnSubs().map(x=>x.title).join('|'))).includes('Streamly'));
-  // 24 · set aside
-  await ev(()=>window.__lifeos.t.setSettings({yearlyCosts:[{what:'Car insurance',amount:840,month:2}]}));ok('set-aside totals yearly costs',(await ev(()=>window.__lifeos.sm.yearly().reduce((n,x)=>n+x.amount,0)))>=840);
   // Today shows the rows
   await ev(()=>{const S=window.__lifeos.App.state;S._sugOpen={[window.__lifeos.todayK()]:true};});await go('today');const tt=await ev(()=>document.querySelector('#view').innerText);
   ok('Today shows smart rows',/3 calls/.test(tt)&&/Start Grant report today/.test(tt)&&/overlap/.test(tt),tt.slice(0,600));

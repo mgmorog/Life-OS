@@ -4621,7 +4621,6 @@ body.sheet-open .fab.fabfloat,body:has(.sheet.open) .fab.fabfloat{opacity:0;poin
 .smbusy{display:flex;align-items:center;gap:var(--s3);padding:var(--s5) var(--s2);color:var(--ink-2)}
 .smbusy .spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--selected);border-top-color:var(--accent);animation:smspin .8s linear infinite;flex:none}
 @keyframes smspin{to{transform:rotate(360deg)}}
-.smaside{margin-bottom:var(--s4)}.smaside .bl{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
 .smdraft{line-height:var(--lh-ui)}.smgoal{margin-bottom:var(--s3)}
 @media (prefers-reduced-motion:reduce){.smbusy .spin{animation-duration:var(--dur-breathe)}}
 

@@ -5872,3 +5872,8 @@ body:has(.rvf) :is(#fab,.fabfloat){display:none}
 .list>.qempty.addrow{border-top:0}
 .hmthumb{flex:none;width:64px;height:42px;border-radius:var(--r-chip,8px);background:var(--n2) center/cover;border:var(--hairline) solid var(--edge)}
 .hmaddlic{margin:0 0 var(--s3)}.hmaddlic p{margin:var(--s1) 0 0}
+
+/* v443 · dated rows: every divider starts at the text, and bill amounts share one column */
+.list>.li+.li:has(>:is(.dbadge,.hdtile):first-child)::before{left:calc(var(--pad) + var(--size-52) + var(--s3))!important}
+.blamt{flex:none;text-align:right}
+.blauto{flex:none;margin-right:calc(var(--s3) * -1);width:var(--size-44);text-align:center;font-size:var(--fs-small);color:var(--text-muted)}
